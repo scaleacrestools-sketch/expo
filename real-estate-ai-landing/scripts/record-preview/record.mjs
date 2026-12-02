@@ -109,6 +109,7 @@ if (!mobile) {
   await visit('#performance', 500, { step: 6500, ms: 400 });
   await visit('#how-it-works', 7000, { walk: false });
   await click('[data-testid="step-1"]', 6000); await click('[data-testid="step-2"]', 6000); await click('[data-testid="step-4"]', 6000);
+  await click('[data-testid="step-0"]', 2500);                // back to step 1: its demo has a fixed height, so the sections below stay still
   await visit('#voice-agents', 6000, { walk: false });
   await focus('[role="tablist"][aria-label="Sample call scenarios"]', 2500, 130);   // player and transcript fully in view
   await click('[data-testid="voice-play"]', 9000); await click('[data-testid="voice-play"]', 1500);
@@ -147,6 +148,7 @@ if (!mobile) {
   await visit('#performance', 6500, { step: 6000 });
   await visit('#how-it-works', 6500, { walk: false });
   await click('[data-testid="step-m-1"]', 6000); await click('[data-testid="step-m-2"]', 6000); await click('[data-testid="step-m-4"]', 6000);
+  await click('[data-testid="step-m-0"]', 2500);              // back to step 1 (fixed-height demo)
   await visit('#voice-agents', 5000, { walk: false });
   await click('[data-testid="voice-tab-2"]', 2500); await click('[data-testid="voice-lang-hinglish"]', 2500);
   await click('[data-testid="voice-play"]', 7000); await click('[data-testid="voice-play"]', 1500);
