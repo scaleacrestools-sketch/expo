@@ -65,7 +65,9 @@ async function visit(sel, holdMs = 4000, opts = {}) {
 /** Scroll so one element is fully in view (used for panels that sit low in a tall section). */
 async function focus(sel, holdMs = 1500, off = mobile ? 76 : 110) { const y = await topOf(sel); if (y == null) { console.warn('missing', sel); return; } await scrollY(Math.max(0, y - off), 2000); await wait(holdMs); }
 async function point(loc) {
-  await loc.scrollIntoViewIfNeeded().catch(() => {});
+  // Never jump: if the target is outside the comfortable part of the screen, glide to it.
+  { const b0 = await loc.boundingBox({ timeout: 4000 }).catch(() => null);
+    if (b0 && (b0.y < (mobile ? 76 : 100) || b0.y + b0.height > H - 60)) { const cur = await page.evaluate(() => scrollY); await scrollY(Math.max(0, cur + b0.y - H * 0.42), 1600); await wait(500); } }
   if (!(await loc.count())) return null; const b = await loc.boundingBox({ timeout: 4000 }).catch(() => null); if (!b) return null;
   const x = b.x + b.width / 2, y = b.y + b.height / 2;
   if (!mobile) { await page.evaluate(([x, y]) => { document.getElementById('rec-cursor').style.transform = `translate(${x - 4}px,${y - 2}px)`; }, [x, y]); await wait(950); await page.mouse.move(x, y, { steps: 8 }); }
