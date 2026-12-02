@@ -5,7 +5,7 @@
  * FFmpeg rebuilds a constant 30 fps video with each frame held for exactly as long as it was on screen.
  * Nothing is sped up. A visible cursor (desktop) / tap ripple (mobile) is injected only during recording.
  * Usage: node scripts/record-preview/record.mjs desktop|mobile [baseUrl]
- * Output: preview/landing-page-desktop-preview-v4.mp4 · preview/landing-page-mobile-preview-v4.mp4
+ * Output: preview/full-website-desktop-preview.mp4 · preview/full-website-mobile-preview.mp4
  */
 import { chromium, devices } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -27,7 +27,7 @@ const page = await ctx.newPage();
 await page.goto(base, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 await page.addStyleTag({ content: `
-  #rec-cursor{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;transition:transform .7s cubic-bezier(.22,1,.36,1);transform:translate(960px,700px)}
+  #rec-cursor{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;pointer-events:none;transition:transform .9s cubic-bezier(.45,0,.2,1);transform:translate(960px,700px)}
   #rec-cursor svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
   .rec-tap{position:fixed;z-index:2147483647;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(164,139,255,.45);border:2px solid rgba(255,255,255,.85);animation:rec-tap .6s ease-out forwards}
   @keyframes rec-tap{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
@@ -44,18 +44,18 @@ const topOf = (sel) => page.evaluate((sel) => { const e = document.querySelector
 const heightOf = (sel) => page.evaluate((sel) => document.querySelector(sel)?.getBoundingClientRect().height ?? 0, sel);
 /** Scroll to a section, then step through it so tall sections are fully shown. */
 async function visit(sel, holdMs = 4000, opts = {}) {
-  const off = mobile ? 60 : 70;
+  const off = mobile ? 72 : 96; // keeps section headings clear of the sticky navbar
   const y = await topOf(sel); if (y == null) { console.warn('missing', sel); return; }
-  await scrollY(Math.max(0, y - off), opts.ms ?? 1500); await wait(holdMs);
+  await scrollY(Math.max(0, y - off), opts.ms ?? 2400); await wait(holdMs);
   if (opts.walk === false) return;
   const h = await heightOf(sel); let pos = y - off;
-  while (pos + H < y + h - 40) { pos = Math.min(pos + H * 0.75, y + h - H); await scrollY(pos, 1200); await wait(opts.step ?? 2600); }
+  while (pos + H < y + h - 40) { pos = Math.min(pos + H * 0.7, y + h - H); await scrollY(pos, 2200); await wait(opts.step ?? 5500); }
 }
 async function point(loc) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   if (!(await loc.count())) return null; const b = await loc.boundingBox({ timeout: 4000 }).catch(() => null); if (!b) return null;
   const x = b.x + b.width / 2, y = b.y + b.height / 2;
-  if (!mobile) { await page.evaluate(([x, y]) => { document.getElementById('rec-cursor').style.transform = `translate(${x - 4}px,${y - 2}px)`; }, [x, y]); await wait(750); await page.mouse.move(x, y); }
+  if (!mobile) { await page.evaluate(([x, y]) => { document.getElementById('rec-cursor').style.transform = `translate(${x - 4}px,${y - 2}px)`; }, [x, y]); await wait(950); await page.mouse.move(x, y, { steps: 8 }); }
   return { x, y };
 }
 async function click(sel, after = 2500) {
@@ -77,74 +77,77 @@ cdp.on('Page.screencastFrame', async (f) => {
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
 const t0 = Date.now();
 
+// Review pacing: every section is held 6–10 s, tall sections are walked in steps, scrolling takes 2+ s.
 if (!mobile) {
-  await wait(17500);                                        // full hero story (17 s cycle)
-  await hover('[data-testid="hero-demo"]', 1200);
-  await click('[data-testid="hero-video"]', 1800);          // demo modal
-  await click('[data-testid="video-play-overlay"]', 6000);
-  await page.keyboard.press('Escape'); await wait(1200);
-  await visit('#trusted', 3500, { walk: false });
-  await visit('#problem', 4500);
-  await visit('#funnel', 2500, { walk: false });
-  await click('[data-testid="funnel-manual"]', 3000); await click('[data-testid="funnel-ai"]', 3000);
-  await visit('#performance', 3500, { walk: false });
-  await hover('[data-testid="performance-dashboard"] svg', 2500);
-  await visit('#how-it-works', 3000, { walk: false });
-  await click('[data-testid="step-2"]', 4000);
-  await visit('#voice-agents', 2500, { walk: false });
-  await click('[data-testid="voice-tab-1"]', 2000); await click('[data-testid="voice-lang-hi"]', 1500);
-  await click('[data-testid="voice-play"]', 5000); await click('[data-testid="voice-play"]', 1500);
-  await visit('#omnichannel', 7000, { walk: false });
-  await visit('#features', 3500, { step: 3200 });
-  await visit('#use-cases', 2500, { walk: false });
-  await click('[data-testid="uc-tab-1"]', 3000); await click('[data-testid="uc-tab-3"]', 3000);
-  await visit('#qualification', 7000);
-  await visit('#integrations', 4500, { walk: false });
-  await hover('[data-testid="integration-card"] >> nth=8', 3000); await hover('[data-testid="integration-engine"]', 3500);
-  await visit('#mobile', 2500, { walk: false });
-  await click('[data-testid="mobile-tab-1"]', 3000); await click('[data-testid="mobile-tab-0"]', 3000);
-  await visit('#compare', 3000);
-  await visit('#faq', 2000, { walk: false });
-  await click('[data-testid="faq-q-1"]', 3000); await click('[data-testid="faq-q-3"]', 3000);
-  await visit('#cta', 3000, { walk: false });
-  await hover('[data-testid="cta-demo"]', 2000);
-  await scrollY(await page.evaluate(() => document.body.scrollHeight - innerHeight), 1800); await wait(5000);  // full footer
+  await wait(19000);                                        // navigation + hero: one full 17 s product story
+  await hover('[data-testid="hero-demo"]', 1500); await hover('[data-testid="hero-video"]', 1500);
+  await click('[data-testid="hero-demo"]', 5000);           // demo booking modal opens
+  await page.keyboard.press('Escape'); await wait(2000);    // and closes
+  await visit('#top', 1000, { step: 6000 });                // rest of the hero dashboard
+  await visit('#trusted', 6500, { walk: false });
+  await visit('#problem', 9000, { step: 6000 });
+  await visit('#funnel', 6000, { walk: false });
+  await click('[data-testid="funnel-manual"]', 4000); await click('[data-testid="funnel-ai"]', 4000);
+  await visit('#performance', 7000, { walk: false });
+  await hover('[data-testid="performance-dashboard"] svg', 3500);
+  await click('[data-testid="range-30d"]', 4000);
+  await visit('#performance', 500, { step: 6500, ms: 400 });
+  await visit('#how-it-works', 7000, { walk: false });
+  await click('[data-testid="step-1"]', 6000); await click('[data-testid="step-2"]', 6000); await click('[data-testid="step-4"]', 6000);
+  await visit('#voice-agents', 6000, { walk: false });
+  await click('[data-testid="voice-play"]', 9000); await click('[data-testid="voice-play"]', 1500);
+  await click('[data-testid="voice-tab-1"]', 3000); await click('[data-testid="voice-lang-hi"]', 3500);
+  await visit('#omnichannel', 14000, { walk: false });      // the seven-step sequence
+  await hover('[data-testid="oc-node-1"]', 3000);
+  await visit('#features', 7000, { step: 7000 });
+  await visit('#use-cases', 6000, { walk: false });
+  await click('[data-testid="uc-tab-1"]', 5000); await click('[data-testid="uc-tab-2"]', 5000); await click('[data-testid="uc-tab-3"]', 5000);
+  await visit('#qualification', 12000, { step: 6000 });
+  await visit('#integrations', 10000, { walk: false });     // one full 9 s integration cycle
+  await hover('[data-testid="integration-card"] >> nth=8', 3500);
+  await visit('#mobile', 6000, { walk: false });
+  await click('[data-testid="mobile-tab-1"]', 5000); await click('[data-testid="mobile-tab-0"]', 3500);
+  await visit('#compare', 8000, { step: 6000 });
+  await visit('#faq', 5000, { walk: false });
+  await click('[data-testid="faq-q-1"]', 5000); await click('[data-testid="faq-q-3"]', 5000);
+  await visit('#cta', 7000, { walk: false });
+  await hover('[data-testid="cta-demo"]', 2500);
+  await scrollY(await page.evaluate(() => document.body.scrollHeight - innerHeight), 2600); await wait(8000);  // full footer
 } else {
-  await wait(5000);
-  await click('[data-testid="mobile-menu-button"]', 2500);  // nav open
-  await click('[data-testid="mobile-menu-button"]', 1500);  // nav close
-  await wait(9000);                                         // hero story
-  await visit('#top', 2500, { step: 4000 });
-  await visit('#trusted', 3000, { walk: false });
-  await visit('#problem', 3000);
-  await visit('#funnel', 2500);
-  await click('[data-testid="funnel-manual"]', 2500); await click('[data-testid="funnel-ai"]', 2000);
-  await visit('#performance', 3000);
-  await visit('#how-it-works', 3000, { walk: false });
-  await click('[data-testid="step-m-2"]', 3500); await click('[data-testid="step-m-3"]', 3500);
-  await visit('#voice-agents', 2500, { walk: false });
-  await click('[data-testid="voice-tab-2"]', 1800); await click('[data-testid="voice-lang-hinglish"]', 1500);
-  await click('[data-testid="voice-play"]', 4500); await click('[data-testid="voice-play"]', 1000);
-  await visit('#voice-agents', 1500, { ms: 600 });
-  await visit('#omnichannel', 5000);
-  await visit('#features', 2500, { step: 2600 });
-  await visit('#use-cases', 2500, { walk: false });
-  await click('[data-testid="uc-tab-1"]', 3000);
-  await visit('#use-cases', 1000, { ms: 600 });
-  await visit('#qualification', 5000);
-  await visit('#integrations', 4000);
-  await visit('#mobile', 2500);
-  await click('[data-testid="mobile-tab-1"]', 3000);
-  await visit('#compare', 2500, { walk: false });
-  await click('[data-testid="compare-vs-2"]', 2500);
-  await visit('#compare', 1500, { ms: 600 });
-  await visit('#faq', 2000, { walk: false });
-  await click('[data-testid="faq-q-1"]', 3000);
-  await visit('#faq', 1500, { ms: 600 });
-  await visit('#cta', 2500, { walk: false });
-  await click('[data-testid="cta-demo"]', 3500);             // demo modal
-  await page.keyboard.press('Escape'); await wait(1500);
-  await scrollY(await page.evaluate(() => document.body.scrollHeight - innerHeight), 1800); await wait(5000);
+  await wait(6000);                                         // navigation + hero top
+  await click('[data-testid="mobile-menu-button"]', 4500);  // mobile navigation opens
+  await click('[data-testid="mobile-menu-button"]', 2500);  // and closes
+  await visit('#top', 3000, { step: 8000 });                // complete mobile hero and dashboard story
+  await visit('#trusted', 6500, { walk: false });
+  await visit('#problem', 6500, { step: 6500 });
+  await visit('#funnel', 6000, { step: 5500 });
+  await visit('#funnel', 1500, { walk: false, ms: 1200 });
+  await click('[data-testid="funnel-manual"]', 4000); await click('[data-testid="funnel-ai"]', 3000);
+  await visit('#performance', 6500, { step: 6000 });
+  await visit('#how-it-works', 6500, { walk: false });
+  await click('[data-testid="step-m-1"]', 6000); await click('[data-testid="step-m-2"]', 6000); await click('[data-testid="step-m-4"]', 6000);
+  await visit('#voice-agents', 5000, { walk: false });
+  await click('[data-testid="voice-tab-2"]', 2500); await click('[data-testid="voice-lang-hinglish"]', 2500);
+  await click('[data-testid="voice-play"]', 7000); await click('[data-testid="voice-play"]', 1500);
+  await visit('#voice-agents', 1500, { step: 5500, ms: 1000 });
+  await visit('#omnichannel', 7000, { step: 7000 });
+  await visit('#features', 6500, { step: 5500 });
+  await visit('#use-cases', 6000, { walk: false });
+  await click('[data-testid="uc-tab-1"]', 4500);
+  await visit('#use-cases', 1500, { step: 5500, ms: 1000 });
+  await visit('#qualification', 7000, { step: 6000 });
+  await visit('#integrations', 7000, { step: 7000 });
+  await visit('#mobile', 6000, { step: 5500 });
+  await click('[data-testid="mobile-tab-1"]', 5000);
+  await visit('#compare', 6500, { walk: false });
+  await click('[data-testid="compare-vs-2"]', 4000);        // comparison: switch the compared column
+  await visit('#compare', 1500, { step: 5500, ms: 1000 });
+  await visit('#faq', 5000, { walk: false });
+  await click('[data-testid="faq-q-1"]', 5000); await click('[data-testid="faq-q-2"]', 5000);
+  await visit('#cta', 6000, { walk: false });
+  await click('[data-testid="cta-demo"]', 6000);            // demo booking form opens
+  await page.keyboard.press('Escape'); await wait(2000);
+  await scrollY(await page.evaluate(() => document.body.scrollHeight - innerHeight), 2600); await wait(8000);  // complete footer
 }
 await cdp.send('Page.stopScreencast');
 const realSecs = (Date.now() - t0) / 1000;
@@ -154,7 +157,7 @@ await browser.close();
 const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1]?.t ?? f.t + 1) - f.t)).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1).file}'\n`;
 writeFileSync(join(frameDir, 'list.txt'), list);
 mkdirSync(join(root, 'preview'), { recursive: true });
-const out = join(root, `preview/landing-page-${mode}-preview-v4.mp4`);
+const out = join(root, `preview/full-website-${mode}-preview.mp4`);
 const scale = mobile ? 'scale=780:1688:flags=lanczos' : 'scale=1920:1080:flags=lanczos';
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(frameDir, 'list.txt'), '-vf', `${scale},fps=30,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-movflags', '+faststart', '-r', '30', out]);
 console.log(mode, 'frames', frames.length, 'wall-clock', realSecs.toFixed(1), 's →', out);

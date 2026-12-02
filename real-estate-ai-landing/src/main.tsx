@@ -13,7 +13,7 @@ const path = window.location.pathname;
 if (/^\/concept(s|-[abc])\/?$/i.test(path)) {
   // V5 hero concept prototypes (/concepts, /concept-a, /concept-b, /concept-c). Code-split; the homepage does not load them.
   const ConceptApp = lazy(() => import('./concepts/ConceptApp'));
-  document.title = 'Hero concepts · V5';
+  document.title = 'Hero options';
   root.render(<Suspense fallback={null}><ConceptApp path={path} /></Suspense>);
 } else if (renderMode) {
   // Media render surface (used only by scripts/render-video). Code-split so it never loads for visitors.

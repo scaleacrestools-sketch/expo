@@ -1,4 +1,4 @@
-import { CalendarCheck2, Check, CheckCheck, FileText, MessageCircle, PhoneCall, Target, UserCheck, UserPlus, type LucideIcon } from 'lucide-react';
+import { CalendarCheck2, Check, CheckCheck, FileText, MessageCircle, PhoneCall, RefreshCw, Target, UserCheck, UserPlus, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { hero } from '../data/content';
 import { brand } from '../config/brand';
@@ -11,11 +11,11 @@ import { ConceptFooter, ConceptNav, HeroCtas, VoiceOrb } from './shared';
 type Step = { key: string; title: string; icon: LucideIcon; tint: string; caption: string };
 const steps: Step[] = [
   { key: 'enquiry', title: 'New Enquiry', icon: UserPlus, tint: '#0284c7', caption: `${story.buyer.name} enquires about ${story.project.name} through ${story.buyer.source}.` },
-  { key: 'agent', title: 'AI Agent', icon: PhoneCall, tint: '#6a3ff0', caption: `${story.agent.name} calls back within permitted hours and holds a natural conversation.` },
-  { key: 'qualify', title: 'Lead Qualification', icon: Target, tint: '#16a34a', caption: 'Answers become structured CRM fields and a lead score.' },
+  { key: 'agent', title: 'AI Calling', icon: PhoneCall, tint: '#6a3ff0', caption: `${story.agent.name} calls back within permitted hours and holds a natural conversation.` },
+  { key: 'qualify', title: 'Buyer Qualification', icon: Target, tint: '#16a34a', caption: 'Answers become structured CRM fields and a lead score.' },
   { key: 'whatsapp', title: 'WhatsApp Follow-up', icon: MessageCircle, tint: '#128c7e', caption: 'The project brochure follows on WhatsApp without anyone lifting a finger.' },
-  { key: 'visit', title: 'Site Visit', icon: CalendarCheck2, tint: '#d97706', caption: `${story.buyer.name.split(' ')[0]} picks ${story.visit.label} at ${story.visit.time}.` },
-  { key: 'handover', title: 'CRM Handover', icon: UserCheck, tint: '#16a34a', caption: `The qualified buyer is assigned to ${story.executive.name} with the full summary.` },
+  { key: 'visit', title: 'Site Visit Booking', icon: CalendarCheck2, tint: '#d97706', caption: `${story.buyer.name.split(' ')[0]} picks ${story.visit.label} at ${story.visit.time}.` },
+  { key: 'handover', title: 'CRM Sync', icon: UserCheck, tint: '#16a34a', caption: `Every field syncs to the CRM and the buyer is assigned to ${story.executive.name} with the full summary.` },
 ];
 const STEP_MS = 2800;
 // Node centres on the desktop canvas, as % of its width/height (a gentle serpentine).
@@ -28,7 +28,12 @@ function Visual({ k, on }: { k: string; on: boolean }) {
   if (k === 'qualify') return <div className={f}><div className="flex items-baseline justify-between"><p className="text-[11.5px] text-[#667085]">Lead score</p><p className="text-[15px] font-semibold tabular-nums text-[#171923]">{on ? story.score : 0}<span className="text-[11px] font-normal text-[#667085]">/100</span></p></div><div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#eaecf0]"><div className="h-full origin-left rounded-full bg-[#16a34a] transition-transform duration-1000" style={{ transform: `scaleX(${on ? story.score / 100 : 0})` }} /></div><div className="mt-2 flex flex-wrap gap-1">{[story.requirement.configuration, story.requirement.budgetShort, story.requirement.timeline].map((t) => <span key={t} className="rounded bg-[#f3efff] px-1.5 py-0.5 text-[10.5px] font-medium text-[#5b34d6]">{t}</span>)}</div></div>;
   if (k === 'whatsapp') return <div className={f}><p className="ml-auto flex w-fit items-center gap-1.5 rounded-lg rounded-tr-sm bg-[#d9fdd3] px-2 py-1.5 text-[11.5px] text-[#111b21]"><FileText size={13} className="text-red-500" />Skyline brochure.pdf</p><p className="mt-1 flex items-center justify-end gap-1 text-[10.5px] text-[#667085]">Delivered <CheckCheck size={12} className="text-sky-500" /></p></div>;
   if (k === 'visit') return <div className={f}><p className="text-[12.5px] font-semibold text-[#171923]">{story.visit.label}</p><div className="mt-1.5 flex gap-1">{['10:00', '11:00', '2:30'].map((s) => <span key={s} className={`rounded-md border px-1.5 py-0.5 text-[10.5px] tabular-nums transition-colors duration-500 ${s === '11:00' && on ? 'border-[#6a3ff0] bg-[#6a3ff0] font-semibold text-white' : 'border-[#e5e7eb] text-[#667085]'}`}>{s}</span>)}</div></div>;
-  return <div className={`flex items-center gap-2 ${f}`}><Avatar name={story.executive.name} size={28} hue={150} /><div><p className="text-[12.5px] font-semibold text-[#171923]">{story.executive.name}</p><p className="text-[11px] font-medium text-[#15803d]">{on ? 'Assigned · summary attached' : 'Awaiting buyer'}</p></div></div>;
+  return (
+    <div className={f}>
+      <div className="flex items-center gap-2"><Avatar name={story.executive.name} size={26} hue={150} /><div className="min-w-0"><p className="truncate text-[12.5px] font-semibold text-[#171923]">{story.executive.name}</p><p className="text-[11px] font-medium text-[#15803d]">{on ? 'Assigned · summary attached' : 'Awaiting buyer'}</p></div></div>
+      <p className="mt-1.5 flex items-center gap-1 text-[10.5px] text-[#667085]"><RefreshCw size={11} className={on ? 'text-[#6a3ff0]' : ''} style={on ? { animation: 'cx-spin 2.4s linear infinite' } : undefined} />{on ? '6 fields synced to CRM' : 'Sync pending'}</p>
+    </div>
+  );
 }
 
 /**
@@ -51,16 +56,16 @@ export function HeroB() {
   const cur = steps[step];
 
   return (
-    <div className="cx relative min-h-screen overflow-hidden bg-[#0c0a1d] text-white" data-testid="concept-b">
+    <div className="cx cx-hero relative min-h-screen overflow-hidden bg-[#0c0a1d] text-white" data-testid="concept-b">
       <ConceptNav dark id="b" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[linear-gradient(180deg,#1a1245_0%,#0c0a1d_100%)]" />
 
-      <div className="relative mx-auto max-w-[1240px] px-5 pb-12 pt-[92px] sm:px-8 lg:pt-[120px]">
+      <div className="relative mx-auto max-w-[1240px] px-5 pb-10 pt-[92px] sm:px-8 lg:pt-[100px]">
         {/* Heading: headline left, description and CTAs right */}
         <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <p className="cx-label flex items-center gap-2 text-[#cbbdff] max-sm:text-[9.5px] max-sm:tracking-[0.1em]"><span className="h-px w-5 flex-none bg-[#8f6bff]" />{brand.tagline}</p>
-            <h1 className="cx-display mt-4 text-[38px] sm:text-[56px] lg:text-[68px]">From property enquiries to qualified buyers.</h1>
+            <h1 className="cx-display mt-4 text-[38px] sm:text-[52px] lg:text-[60px]">From property enquiries to qualified buyers.</h1>
           </div>
           <div className="lg:pb-2">
             <p className="max-w-[440px] text-[16.5px] leading-relaxed text-white/70 sm:text-[18px]">{hero.description}</p>
@@ -69,15 +74,16 @@ export function HeroB() {
         </div>
 
         {/* The journey canvas */}
-        <div ref={ref} data-paused={!inView} className="relative mt-9 rounded-[28px] bg-[#f4f3ef] p-3 text-[#475467] shadow-[0_40px_90px_-40px_rgba(0,0,0,.8)] sm:p-5 lg:mt-12" data-testid="cx-b-canvas" data-step={step}>
+        <div ref={ref} data-paused={!inView} className="relative mt-9 rounded-[28px] bg-[#f4f3ef] p-3 text-[#475467] shadow-[0_40px_90px_-40px_rgba(0,0,0,.8)] sm:p-5 lg:mt-8" data-testid="cx-b-canvas" data-step={step}>
           <div aria-hidden="true" className="absolute inset-0 rounded-[28px] opacity-70 [background-image:radial-gradient(rgba(12,10,29,.13)_1px,transparent_1.2px)] [background-size:20px_20px] [mask-image:linear-gradient(180deg,#000,transparent_85%)]" />
           <div className="relative flex flex-wrap items-center justify-between gap-2 px-1 pb-3 sm:px-2">
             <p className="flex items-center gap-2 text-[12.5px] font-semibold text-[#171923]"><span className="h-2 w-2 rounded-full bg-[#16a34a]" style={{ animation: 'cx-breathe 1.8s ease-in-out infinite' }} />One lead, end to end</p>
-            <p className="text-[11.5px] text-[#667085]">{story.buyer.name} · {story.project.name} <span className="ml-1 rounded border border-dashed border-[#c9c7c0] px-1 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em]">Demo data</span></p>
+            <p key={step === 0 ? 'n' : 'x'} className={`flex items-center gap-2 rounded-full border bg-white px-2.5 py-1 text-[11.5px] font-medium shadow-[0_8px_20px_-12px_rgba(12,10,29,.5)] transition-[opacity,transform,border-color] duration-500 ${step === 0 ? 'cx-in border-[#7dd3fc] text-[#0369a1] opacity-100' : 'border-[#e5e2da] text-[#667085] opacity-100'}`} data-testid="cx-b-toast"><span className={`h-1.5 w-1.5 rounded-full ${step === 0 ? 'bg-[#0284c7]' : 'bg-[#16a34a]'}`} style={step === 0 ? { animation: 'cx-breathe 1s ease-in-out infinite' } : undefined} />{step === 0 ? `Incoming lead · ${story.buyer.source}` : step === steps.length - 1 ? 'Synced to CRM' : `In progress · ${steps[step].title}`}</p>
+            <p className="hidden text-[11.5px] text-[#667085] sm:block">{story.buyer.name} · {story.project.name} <span className="ml-1 rounded border border-dashed border-[#c9c7c0] px-1 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.08em]">Demo data</span></p>
           </div>
 
           {/* Desktop: serpentine path */}
-          <div className="relative hidden h-[360px] lg:block">
+          <div className="relative hidden h-[330px] lg:block">
             <svg viewBox="0 0 1000 360" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <path d={d} fill="none" stroke="#d6d3cb" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               <path d={d} fill="none" stroke="#6a3ff0" strokeWidth="2.5" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - step / (steps.length - 1)} style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)' }} />
@@ -120,7 +126,7 @@ export function HeroB() {
           </div>
         </div>
 
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-white/60">
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[13.5px] text-white/60">
           {hero.features.map((f) => <li key={f} className="flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#8f6bff]" />{f}</li>)}
         </ul>
       </div>

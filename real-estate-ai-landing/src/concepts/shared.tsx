@@ -6,9 +6,9 @@ import { LogoMark } from '../components/ui/Logo';
 import { useApp } from '../components/ui/AppContext';
 
 export const conceptMeta = {
-  a: { name: 'Voice-First Experience', path: '/concept-a', note: 'Recommended' },
-  b: { name: 'Intelligent Sales Journey', path: '/concept-b', note: '' },
-  c: { name: 'Enterprise Editorial', path: '/concept-c', note: '' },
+  a: { n: 1, name: 'Premium Voice-First Hero', path: '/concept-a', note: 'Recommended' },
+  b: { n: 2, name: 'Intelligent AI Sales Workflow', path: '/concept-b', note: '' },
+  c: { n: 3, name: 'Modern Enterprise SaaS Hero', path: '/concept-c', note: '' },
 } as const;
 export type ConceptId = keyof typeof conceptMeta;
 
@@ -78,9 +78,9 @@ export function ConceptNav({ dark, id }: { dark: boolean; id: ConceptId }) {
         <ul className="ml-4 hidden items-center gap-6 text-[14px] md:flex">
           {links.map(([l, h]) => <li key={l}><a href={h} className={`transition-colors duration-200 ${dark ? 'text-white/70 hover:text-white' : 'text-[#0c0a1d]/65 hover:text-[#0c0a1d]'}`}>{l}</a></li>)}
         </ul>
-        <span className={`ml-auto hidden rounded-full px-2.5 py-1 text-[11.5px] font-medium sm:inline ${dark ? 'bg-white/10 text-white/80' : 'bg-[#0c0a1d]/[0.06] text-[#0c0a1d]/70'}`}>Concept {id.toUpperCase()} · {conceptMeta[id].name}</span>
+        <span className={`ml-auto hidden rounded-full px-2.5 py-1 text-[11.5px] font-medium sm:inline ${dark ? 'bg-white/10 text-white/80' : 'bg-[#0c0a1d]/[0.06] text-[#0c0a1d]/70'}`}>Option {conceptMeta[id].n} · {conceptMeta[id].name}</span>
         <button type="button" onClick={openDemo} className={`ml-auto hidden h-9 items-center rounded-xl px-4 text-[13.5px] font-medium sm:ml-0 sm:flex ${dark ? 'bg-white text-[#0c0a1d]' : 'bg-[#0c0a1d] text-white'}`}>Book a Demo</button>
-        <a href="/concepts" aria-label="Back to concept selection" className={`ml-auto grid h-9 w-9 place-items-center rounded-xl border sm:hidden ${dark ? 'border-white/15' : 'border-[rgba(12,10,29,.14)]'}`}><Menu size={17} /></a>
+        <a href="/concepts" aria-label="Back to hero options" className={`ml-auto grid h-9 w-9 place-items-center rounded-xl border sm:hidden ${dark ? 'border-white/15' : 'border-[rgba(12,10,29,.14)]'}`}><Menu size={17} /></a>
       </nav>
     </header>
   );
@@ -89,8 +89,8 @@ export function ConceptNav({ dark, id }: { dark: boolean; id: ConceptId }) {
 export function ConceptFooter({ dark, id, children }: { dark: boolean; id: ConceptId; children?: ReactNode }) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 border-t px-5 py-4 text-[12.5px] sm:px-8 ${dark ? 'border-white/10 text-white/55' : 'border-[rgba(12,10,29,.1)] text-[#0c0a1d]/60'}`}>
-      <a href="/concepts" className={`inline-flex items-center gap-1.5 font-medium ${dark ? 'text-white/85 hover:text-white' : 'text-[#0c0a1d] hover:opacity-70'}`}><ArrowLeft size={14} />All concepts</a>
-      <span>Concept {id.toUpperCase()} hero prototype · demonstration data · the rest of the page is designed after a concept is chosen{children}</span>
+      <a href="/concepts" className={`inline-flex items-center gap-1.5 font-medium ${dark ? 'text-white/85 hover:text-white' : 'text-[#0c0a1d] hover:opacity-70'}`}><ArrowLeft size={14} />All hero options</a>
+      <span>Hero option {conceptMeta[id].n} · working prototype · demonstration data{children}</span>
       <a href="/" className="underline underline-offset-4">Current website</a>
     </div>
   );

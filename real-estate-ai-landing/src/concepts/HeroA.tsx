@@ -22,20 +22,20 @@ export function HeroA() {
   const first = story.buyer.name.split(' ')[0];
 
   return (
-    <div className="cx relative min-h-screen overflow-hidden bg-[#080515] text-white" data-testid="concept-a">
+    <div className="cx cx-hero relative min-h-screen overflow-hidden bg-[linear-gradient(160deg,#1b1147_0%,#120a33_42%,#0a0620_100%)] text-white" data-testid="concept-a">
       <ConceptNav dark id="a" />
       {/* Background: fine grid + the voice ribbon crossing behind the call interface. No glow blobs. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.045)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_80%_70%_at_70%_40%,#000_10%,transparent_75%)]" />
-        <div className="absolute right-[-10%] top-[8%] h-[720px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(106,63,240,.28),transparent)]" />
+        <div className="absolute right-[-10%] top-[4%] h-[760px] w-[760px] rounded-full bg-[radial-gradient(closest-side,rgba(128,87,255,.26),transparent)]" />
         <VoiceRibbon className="absolute left-[30%] top-[38%] h-[340px] w-[80%]" lines={9} amp={60} opacity={0.55} />
       </div>
 
-      <div ref={ref} data-paused={!inView} className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-12 pt-[92px] sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-14 lg:pb-20 lg:pt-[132px]">
+      <div ref={ref} data-paused={!inView} className="relative mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-12 pt-[92px] sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-start lg:gap-14 lg:pb-16 lg:pt-[124px]">
         {/* Left: approved content */}
-        <div className="lg:pr-2">
+        <div className="lg:pr-2 lg:pt-10">
           <p className="cx-label flex items-center gap-2 text-[#cbbdff] max-sm:text-[9.5px] max-sm:tracking-[0.1em]"><span className="h-px w-5 flex-none bg-[#8f6bff]" />{brand.tagline}</p>
-          <h1 className="cx-display mt-4 text-[38px] sm:text-[56px] lg:text-[64px]">From property enquiries to <span className="text-[#cbbdff]">qualified buyers.</span></h1>
+          <h1 className="cx-display mt-4 text-[38px] sm:text-[56px] lg:text-[66px] xl:text-[70px]">From property enquiries to <span className="bg-gradient-to-r from-[#cbbdff] to-[#9f85ff] bg-clip-text text-transparent">qualified buyers.</span></h1>
           <p className="mt-5 max-w-[470px] text-[16.5px] leading-relaxed text-white/70 sm:text-[18px]">{hero.description}</p>
           <HeroCtas dark className="mt-7" />
 
@@ -106,7 +106,7 @@ export function HeroA() {
                     <span className={`flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors duration-200 ${v.speaker === 'buyer' ? 'bg-[#e0f2fe] text-[#0369a1]' : 'text-[#98a2b3]'}`}><span className={`h-1.5 w-1.5 rounded-full ${v.speaker === 'buyer' ? 'bg-[#0284c7]' : 'bg-[#d0d5dd]'}`} />{first}</span>
                   </div>
                 </div>
-                <ol className="mt-2.5 space-y-2 md:min-h-[212px]" lang={LANGS.find((l) => l.id === v.lang)!.htmlLang} data-testid="cx-a-transcript">
+                <ol className="mt-2.5 min-h-[136px] space-y-2 md:min-h-[268px]" lang={LANGS.find((l) => l.id === v.lang)!.htmlLang} data-testid="cx-a-transcript">
                   {v.conv.lines.slice(0, Math.max(1, v.linesShown)).map((l, i) => {
                     const on = i === v.activeLine;
                     return (
@@ -132,7 +132,7 @@ export function HeroA() {
                       </div>); })}
                   </dl>
                 </div>
-                <div className={`rounded-2xl border p-3 transition-colors duration-500 ${v.finished ? 'border-[#86efac] bg-[#f0fdf4]' : 'border-[#e5e7eb] bg-[#f7f8fc]'}`} data-testid="cx-a-outcome">
+                <div className={`min-h-[112px] rounded-2xl border p-3 transition-colors duration-500 ${v.finished ? 'border-[#86efac] bg-[#f0fdf4]' : 'border-[#e5e7eb] bg-[#f7f8fc]'}`} data-testid="cx-a-outcome">
                   <p className="cx-label flex items-center gap-1.5 text-[#667085]"><Sparkles size={12} />Call outcome</p>
                   {v.finished ? <div className="cx-in"><p className="mt-1.5 text-[13px] font-medium leading-snug text-[#171923]">{v.conv.outcome}</p><div className="mt-2"><StatusBadge tone={v.conv.result.tone}>{v.conv.result.value}</StatusBadge></div></div>
                     : <p className="mt-1.5 text-[12.5px] text-[#98a2b3]">Written when the call ends</p>}
