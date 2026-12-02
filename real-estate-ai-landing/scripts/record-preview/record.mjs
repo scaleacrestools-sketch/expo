@@ -77,7 +77,9 @@ async function click(sel, after = 2500) {
   const loc = page.locator(sel).filter({ visible: true }).first();
   const p = await point(loc); if (!p) { console.warn('no target', sel); return; }
   if (mobile) await page.evaluate(([x, y]) => { const t = document.createElement('div'); t.className = 'rec-tap'; t.style.left = x + 'px'; t.style.top = y + 'px'; document.body.appendChild(t); setTimeout(() => t.remove(), 700); }, [p.x, p.y]);
-  await loc.click(); await wait(after);
+  // Click exactly where the cursor is. (locator.click() may auto-scroll the page, which shows up as a jump.)
+  if (mobile) await page.touchscreen.tap(p.x, p.y); else { await page.mouse.down(); await wait(70); await page.mouse.up(); }
+  await wait(after);
 }
 async function hover(sel, after = 2500) { const p = await point(page.locator(sel).filter({ visible: true }).first()); if (p) await wait(after); }
 
