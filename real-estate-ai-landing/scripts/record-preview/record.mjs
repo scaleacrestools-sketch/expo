@@ -6,7 +6,7 @@
  * Nothing is sped up. A visible cursor (desktop) / tap ripple (mobile) is injected only during recording.
  * Usage: node scripts/record-preview/record.mjs desktop|mobile [baseUrl]   (captures frames)
  *        node scripts/record-preview/record.mjs encode desktop|mobile     (builds the MP4)
- * Output: preview/full-website-desktop-preview.mp4 · preview/full-website-mobile-preview.mp4
+ * Output: preview/hero-options/full-website-desktop-preview.mp4 · preview/hero-options/full-website-mobile-preview.mp4
  */
 import { chromium, devices } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -26,8 +26,8 @@ rmSync(frameDir, { recursive: true, force: true }); mkdirSync(frameDir, { recurs
 
 /** Rebuild a constant 30 fps video from the captured frames and their real timestamps (no speed change). */
 function encode() {
-  mkdirSync(join(root, 'preview'), { recursive: true });
-  const out = join(root, `preview/full-website-${mode}-preview.mp4`);
+  mkdirSync(join(root, 'preview/hero-options'), { recursive: true });
+  const out = join(root, `preview/hero-options/full-website-${mode}-preview.mp4`);
   const scale = mobile ? 'scale=780:1688:flags=lanczos' : 'scale=1920:1080:flags=lanczos';
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(frameDir, 'list.txt'), '-vf', `${scale},fps=30,format=yuv420p`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-movflags', '+faststart', '-r', '30', out]);
   console.log(mode, 'encoded', out);

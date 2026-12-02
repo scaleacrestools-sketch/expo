@@ -59,14 +59,14 @@ All eight were recorded from the working pages in a real browser. Frames are cap
 
 | File | Size | Duration | What it shows |
 |---|---|---|---|
-| `hero-option-01-desktop.mp4` | 1920 × 1080 | DUR_1D | 6 s of the initial design, hover on both buttons, play the call, switch to Hinglish, choose the Site Visit Booking call through to its outcome |
-| `hero-option-02-desktop.mp4` | 1920 × 1080 | DUR_2D | 6 s initial, hover on both buttons, the journey runs through all six steps, then three steps are picked by hand |
-| `hero-option-03-desktop.mp4` | 1920 × 1080 | DUR_3D | 6 s initial, hover on both buttons, play, switch to Hinglish, choose another call from the list |
-| `hero-option-01-mobile.mp4` | 780 × 1688 | DUR_1M | Real 390 × 844 viewport at 2×: hero top, scroll to the player, play, transcript and captured fields, Hindi, another sample call |
-| `hero-option-02-mobile.mp4` | 780 × 1688 | DUR_2M | Hero top, the vertical journey runs, three steps tapped |
-| `hero-option-03-mobile.mp4` | 780 × 1688 | DUR_3M | Hero top, voice tile played, Hindi, qualification, site-visit and pipeline tiles |
-| `full-website-desktop-preview.mp4` | 1920 × 1080 | DUR_FD | The current website from navigation to footer; see the list below |
-| `full-website-mobile-preview.mp4` | 780 × 1688 | DUR_FM | The current website on a real 390 × 844 viewport; see the list below |
+| `hero-option-01-desktop.mp4` | 1920 × 1080 | 38.5 s | 6 s of the initial design, hover on both buttons, play the call, switch to Hinglish, choose the Site Visit Booking call through to its outcome |
+| `hero-option-02-desktop.mp4` | 1920 × 1080 | 39.5 s | 6 s initial, hover on both buttons, the journey runs through all six steps, then three steps are picked by hand |
+| `hero-option-03-desktop.mp4` | 1920 × 1080 | 37.8 s | 6 s initial, hover on both buttons, play, switch to Hinglish, choose another call from the list |
+| `hero-option-01-mobile.mp4` | 780 × 1688 | 38.5 s | Real 390 × 844 viewport at 2×: hero top, scroll to the player, play, transcript and captured fields, Hindi, another sample call |
+| `hero-option-02-mobile.mp4` | 780 × 1688 | 35.5 s | Hero top, the vertical journey runs, three steps tapped |
+| `hero-option-03-mobile.mp4` | 780 × 1688 | 36.5 s | Hero top, voice tile played, Hindi, qualification, site-visit and pipeline tiles |
+| `full-website-desktop-preview.mp4` | 1920 × 1080 | 6 min 56 s | The current website from navigation to footer; see the list below |
+| `full-website-mobile-preview.mp4` | 780 × 1688 | 7 min 39 s | The current website on a real 390 × 844 viewport; see the list below |
 
 ### Full website, desktop — order of events
 
@@ -105,4 +105,38 @@ In `preview/hero-options/`:
 
 ## Checks made before delivery
 
-QA_SECTION
+Each video was checked by extracting frames at regular intervals (every 4–5 seconds for the hero videos, every 10 seconds for the full-website videos, and every 4 seconds through the voice section) and inspecting them. Durations and resolutions in the table were read from the files with ffprobe.
+
+| Check | Result |
+|---|---|
+| Durations | Hero videos 35.5–39.5 s (target 30–40 s). Desktop website 6 min 56 s and mobile 7 min 39 s; both run longer than the suggested 3–5 minutes because every section is held 6–10 s and tall sections are walked in steps. |
+| Initial design held 5 s or more | Yes, 6 s in every hero video |
+| Speed | Real time; nothing accelerated |
+| Sections | All 18 appear in both full-website videos |
+| Headings under the sticky navbar | None; sections stop 96 px (desktop) or 72 px (mobile) below the top |
+| Interactions shown | Buttons hovered, demo modal, funnel toggle, date range, workflow steps, voice play and pause, tab and language, use-case tabs, integration hover, phone tabs, comparison switch, FAQ, mobile menu |
+| Horizontal overflow | None in any hero option at 320, 360, 375, 390, 430, 768, 1280 and 1440 px (automated) |
+| Automated tests | 94 passed; 4 mobile-only tests skip themselves on desktop. 33 cover the hero options; the other 61 confirm the current website is unchanged. |
+
+### Problems found while reviewing, and what was done
+
+| Problem | Action |
+|---|---|
+| Option 1: the page shifted when the call outcome appeared | Fixed (the card now has a fixed height); video re-recorded |
+| Option 3: the pipeline status flipped between states | Fixed (status now follows the call only); video re-recorded |
+| Options 2 and 3 were taller than one 1080 px screen | Tightened to fit; videos recorded after the change |
+| Hero videos first came out at 47 s | Cursor timing corrected; re-recorded at 36–40 s |
+| Desktop website video: the voice section was framed with the player cut off, and the page jumped when a control was clicked | The recorder now scrolls each panel fully into view and clicks without auto-scrolling; re-recorded three times until steady |
+| Mobile website video: the footer was on screen for about one second | The final hold was being dropped; fixed and re-encoded (the footer is now held for about 8 s) |
+
+### Findings about the current website (not changed, for your decision)
+
+1. **How It Works shifts the page.** The step 5 demo changes height as it animates, which moves every section below it. In the recordings that section is left on step 1 to avoid it. It should be fixed when the page is redesigned.
+2. **The mobile comparison is a switch, not a sideways-scrolling table.** The video shows the switch.
+3. **Netlify Forms is still not enabled** on the Netlify project, so the demo form cannot submit on the live site.
+
+## Not done, by instruction
+
+- No section of the existing website was redesigned or modified.
+- No new voice recordings were made; the sample calls are the existing licensed clips.
+- Retell, Linear and Clay still could not be inspected (their style CDNs are blocked here); see `REFERENCE-RESEARCH.md`.
