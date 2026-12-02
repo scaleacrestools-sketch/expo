@@ -1,0 +1,36 @@
+/* V5 concept prototypes. Loaded only on /concepts and /concept-* (separate chunk). */
+@font-face { font-family: 'Instrument Serif'; src: url('/assets/fonts/instrument-serif-italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; }
+.cx { --ink: #0c0a1d; --paper: #f6f5f1; --violet: #6a3ff0; --violet-2: #8f6bff; --lilac: #cbbdff; font-family: 'Inter V2', Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.cx-display { font-family: 'Inter Display V2', 'Inter V2', Inter, system-ui, sans-serif; font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
+.cx-serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+.cx-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; }
+/* Signature motif: the voice ribbon — stacked sine lines that drift slowly. */
+@keyframes cx-drift { from { transform: translateX(0); } to { transform: translateX(-1200px); } }
+.cx-ribbon path { animation: cx-drift 28s linear infinite; }
+.cx-ribbon path:nth-child(2n) { animation-duration: 36s; animation-direction: reverse; }
+.cx-ribbon path:nth-child(3n) { animation-duration: 44s; }
+@keyframes cx-spin { to { transform: rotate(360deg); } }
+@keyframes cx-breathe { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.06); opacity: .9; } }
+@keyframes cx-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cx-in { animation: cx-in .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes cx-dash { to { stroke-dashoffset: -28; } }
+.cx-flow { stroke-dasharray: 4 10; animation: cx-dash 1.4s linear infinite; }
+@keyframes cx-tick { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+.cx-tick { animation: cx-tick .4s cubic-bezier(.22,1,.36,1) both; }
+.cx [data-paused='true'] *, .cx [data-paused='true'] { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .cx *, .cx *::before, .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+html.reduce-motion .cx *, html.reduce-motion .cx *::before, html.reduce-motion .cx *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+.cx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 14px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; transition: transform .2s cubic-bezier(.22,1,.36,1), background-color .2s, box-shadow .25s, border-color .2s; }
+.cx-btn:active { transform: scale(.98); }
+.cx-btn-primary { color: #fff; background: var(--violet); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 24px -10px rgba(106,63,240,.9); }
+.cx-btn-primary:hover { background: #5b34d6; transform: translateY(-1px); }
+.cx-btn-ghost-dark { color: #fff; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); }
+.cx-btn-ghost-dark:hover { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.08); }
+.cx-btn-ghost-light { color: var(--ink); border: 1px solid rgba(12,10,29,.16); background: #fff; }
+.cx-btn-ghost-light:hover { border-color: rgba(12,10,29,.4); }
+.cx-btn-ink { color: #fff; background: var(--ink); }
+.cx-btn-ink:hover { background: #1c1838; transform: translateY(-1px); }
+.cx-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 24px 60px -28px rgba(8,5,21,.55); color: #475467; }
+.cx-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #f2f4f7; border: 1px solid #e5e7eb; }
+.cx-seg button { min-height: 32px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: #667085; transition: background-color .2s, color .2s, box-shadow .2s; }
+.cx-seg button[aria-checked='true'] { background: #fff; color: #171923; font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.14); }
