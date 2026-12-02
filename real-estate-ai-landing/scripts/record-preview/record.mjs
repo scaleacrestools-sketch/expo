@@ -62,6 +62,8 @@ async function visit(sel, holdMs = 4000, opts = {}) {
   const h = await heightOf(sel); let pos = y - off;
   while (pos + H < y + h - 40) { pos = Math.min(pos + H * 0.7, y + h - H); await scrollY(pos, 2200); await wait(opts.step ?? 5500); }
 }
+/** Scroll so one element is fully in view (used for panels that sit low in a tall section). */
+async function focus(sel, holdMs = 1500, off = mobile ? 76 : 110) { const y = await topOf(sel); if (y == null) { console.warn('missing', sel); return; } await scrollY(Math.max(0, y - off), 2000); await wait(holdMs); }
 async function point(loc) {
   await loc.scrollIntoViewIfNeeded().catch(() => {});
   if (!(await loc.count())) return null; const b = await loc.boundingBox({ timeout: 4000 }).catch(() => null); if (!b) return null;
@@ -106,15 +108,21 @@ if (!mobile) {
   await visit('#how-it-works', 7000, { walk: false });
   await click('[data-testid="step-1"]', 6000); await click('[data-testid="step-2"]', 6000); await click('[data-testid="step-4"]', 6000);
   await visit('#voice-agents', 6000, { walk: false });
+  await focus('[role="tablist"][aria-label="Sample call scenarios"]', 2500, 130);   // player and transcript fully in view
   await click('[data-testid="voice-play"]', 9000); await click('[data-testid="voice-play"]', 1500);
   await click('[data-testid="voice-tab-1"]', 3000); await click('[data-testid="voice-lang-hi"]', 3500);
-  await visit('#omnichannel', 14000, { walk: false });      // the seven-step sequence
+  await visit('#omnichannel', 5000, { walk: false });
+  await focus('[data-testid="omnichannel"]', 13000, 120);   // the seven-step sequence, diagram fully in view
   await hover('[data-testid="oc-node-1"]', 3000);
   await visit('#features', 7000, { step: 7000 });
   await visit('#use-cases', 6000, { walk: false });
+  await focus('[role="tablist"][aria-label="Audiences"]', 2000, 130);
   await click('[data-testid="uc-tab-1"]', 5000); await click('[data-testid="uc-tab-2"]', 5000); await click('[data-testid="uc-tab-3"]', 5000);
-  await visit('#qualification', 12000, { step: 6000 });
-  await visit('#integrations', 10000, { walk: false });     // one full 9 s integration cycle
+  await visit('#qualification', 5000, { walk: false });
+  await focus('[data-testid="qualification-demo"]', 13000, 120); // conversation filling the CRM record
+  await visit('#qualification', 500, { step: 6000, ms: 400 });
+  await visit('#integrations', 5000, { walk: false });
+  await focus('[data-testid="integrations"]', 10000, 120);  // one full 9 s integration cycle
   await hover('[data-testid="integration-card"] >> nth=8', 3500);
   await visit('#mobile', 6000, { walk: false });
   await click('[data-testid="mobile-tab-1"]', 5000); await click('[data-testid="mobile-tab-0"]', 3500);
