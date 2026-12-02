@@ -4,7 +4,8 @@
  * Captures Chrome's compositor frames via CDP Page.startScreencast with their real timestamps, then
  * FFmpeg rebuilds a constant 30 fps video with each frame held for exactly as long as it was on screen.
  * Nothing is sped up. A visible cursor (desktop) / tap ripple (mobile) is injected only during recording.
- * Usage: node scripts/record-preview/record.mjs desktop|mobile [baseUrl]
+ * Usage: node scripts/record-preview/record.mjs desktop|mobile [baseUrl]   (captures frames)
+ *        node scripts/record-preview/record.mjs encode desktop|mobile     (builds the MP4)
  * Output: preview/full-website-desktop-preview.mp4 · preview/full-website-mobile-preview.mp4
  */
 import { chromium, devices } from 'playwright';
@@ -14,14 +15,24 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const mode = process.argv[2] || 'desktop';
-const base = process.argv[3] || 'http://localhost:4173/';
+const encodeOnly = process.argv[2] === 'encode';
+const mode = (encodeOnly ? process.argv[3] : process.argv[2]) || 'desktop';
+const base = (!encodeOnly && process.argv[3]) || 'http://localhost:4173/';
 const mobile = mode === 'mobile';
 const W = mobile ? 390 : 1920, H = mobile ? 844 : 1080, DSF = mobile ? 2 : 1;
 const frameDir = join(root, `.cache/rec-${mode}`);
+if (encodeOnly) { encode(); process.exit(0); }
 rmSync(frameDir, { recursive: true, force: true }); mkdirSync(frameDir, { recursive: true });
 
-const browser = await chromium.launch();
+/** Rebuild a constant 30 fps video from the captured frames and their real timestamps (no speed change). */
+function encode() {
+  mkdirSync(join(root, 'preview'), { recursive: true });
+  const out = join(root, `preview/full-website-${mode}-preview.mp4`);
+  const scale = mobile ? 'scale=780:1688:flags=lanczos' : 'scale=1920:1080:flags=lanczos';
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(frameDir, 'list.txt'), '-vf', `${scale},fps=30,format=yuv420p`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-movflags', '+faststart', '-r', '30', out]);
+  console.log(mode, 'encoded', out);
+}
+const browser = encodeOnly ? null : await chromium.launch();
 const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13'], deviceScaleFactor: DSF } : { viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 await page.goto(base, { waitUntil: 'networkidle' });
@@ -156,8 +167,4 @@ await browser.close();
 // Rebuild a constant-frame-rate video from the real frame timestamps (no speed change).
 const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1]?.t ?? f.t + 1) - f.t)).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1).file}'\n`;
 writeFileSync(join(frameDir, 'list.txt'), list);
-mkdirSync(join(root, 'preview'), { recursive: true });
-const out = join(root, `preview/full-website-${mode}-preview.mp4`);
-const scale = mobile ? 'scale=780:1688:flags=lanczos' : 'scale=1920:1080:flags=lanczos';
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(frameDir, 'list.txt'), '-vf', `${scale},fps=30,format=yuv420p`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-movflags', '+faststart', '-r', '30', out]);
-console.log(mode, 'frames', frames.length, 'wall-clock', realSecs.toFixed(1), 's →', out);
+console.log(mode, 'captured', frames.length, 'frames in', realSecs.toFixed(1), 's of wall clock. Run: node scripts/record-preview/record.mjs encode', mode);
