@@ -174,11 +174,12 @@ if (!mobile) {
   await page.keyboard.press('Escape'); await wait(2000);
   await scrollY(await page.evaluate(() => document.body.scrollHeight - innerHeight), 2600); await wait(8000);  // complete footer
 }
+const stopAt = Date.now() / 1000; // the browser sends no frames while nothing moves, so the last frame is held until here
 await cdp.send('Page.stopScreencast');
 const realSecs = (Date.now() - t0) / 1000;
 await browser.close();
 
 // Rebuild a constant-frame-rate video from the real frame timestamps (no speed change).
-const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1]?.t ?? f.t + 1) - f.t)).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1).file}'\n`;
+const list = frames.map((f, i) => `file '${f.file}'\nduration ${Math.max(0.001, ((frames[i + 1]?.t ?? Math.max(f.t + 1, stopAt)) - f.t)).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1).file}'\n`;
 writeFileSync(join(frameDir, 'list.txt'), list);
 console.log(mode, 'captured', frames.length, 'frames in', realSecs.toFixed(1), 's of wall clock. Run: node scripts/record-preview/record.mjs encode', mode);
