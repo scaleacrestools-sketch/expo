@@ -66,8 +66,8 @@ export function CinematicScene({ scene, index, priority, overlapPrevious, holdEn
         const el = nodes[i];
         if (!el) return;
         if (c.at <= 0) gsap.set(el, { autoAlpha: 1, y: 0 });
-        else tl.fromTo(el, { autoAlpha: 0, y: dy }, { autoAlpha: 1, y: 0, duration: Math.min(0.08, c.at) }, c.at - Math.min(0.08, c.at));
-        if (c.until < 1) tl.to(el, { autoAlpha: 0, y: -dy * 0.66, duration: 0.05, ease: "power1.in" }, c.until);
+        else tl.fromTo(el, { autoAlpha: 0, y: dy }, { autoAlpha: 1, y: 0, duration: Math.min(0.05, c.at) }, c.at - Math.min(0.05, c.at));
+        if (c.until < 1) tl.to(el, { autoAlpha: 0, y: -dy * 0.66, duration: 0.03, ease: "power1.in" }, c.until);
       });
       timeline.current = tl;
     }, stage);

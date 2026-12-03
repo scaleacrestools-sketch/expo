@@ -65,10 +65,10 @@ export const scenes: Scene[] = [
     alt: "Official daytime rendering of the single Neo-Classical Ellington 86 tower.",
     credit: "Tower elevation · Artistic impression",
     captions: [
-      { at: 0.1, until: 0.3, stat: "58", statLabel: "Exclusive Residences", align: "left" },
-      { at: 0.32, until: 0.5, stat: "01", statLabel: "Single Landmark Tower", align: "right" },
-      { at: 0.54, until: 0.72, eyebrow: "Architecture", title: "Neo-Classical", align: "left", level: 2 },
-      { at: 0.76, until: 0.97, stat: "17", statLabel: "Storeys", align: "right" },
+      { at: 0.1, until: 0.28, stat: "58", statLabel: "Exclusive Residences", align: "left" },
+      { at: 0.37, until: 0.5, stat: "01", statLabel: "Single Landmark Tower", align: "right" },
+      { at: 0.59, until: 0.72, eyebrow: "Architecture", title: "Neo-Classical", align: "left", level: 2 },
+      { at: 0.81, until: 0.97, stat: "17", statLabel: "Storeys", align: "right" },
     ],
   },
   {
@@ -88,8 +88,8 @@ export const scenes: Scene[] = [
         align: "left",
         level: 2,
       },
-      { at: 0.5, until: 0.72, stat: "MIVAN", statLabel: "Construction technology", align: "right" },
-      { at: 0.76, until: 0.97, stat: "45 m + 24 m", statLabel: "Two premium road frontages", align: "left" },
+      { at: 0.5, until: 0.7, stat: "MIVAN", statLabel: "Construction technology", align: "right" },
+      { at: 0.79, until: 0.97, stat: "45 m + 24 m", statLabel: "Two premium road frontages", align: "left" },
     ],
   },
   {
@@ -127,7 +127,7 @@ export const scenes: Scene[] = [
         align: "left",
         level: 2,
       },
-      { at: 0.58, until: 0.95, stat: "4", statLabel: "Residences per floor", align: "right" },
+      { at: 0.6, until: 0.95, stat: "4", statLabel: "Residences per floor", align: "right" },
     ],
   },
   {
@@ -140,14 +140,14 @@ export const scenes: Scene[] = [
     captions: [
       {
         at: 0.06,
-        until: 0.34,
+        until: 0.32,
         eyebrow: "Lifestyle",
         title: "A World of Luxury — Reserved for the Few",
         align: "left",
         level: 2,
       },
-      { at: 0.4, until: 0.64, stat: "10,000 sq ft", statLabel: "Private clubhouse", align: "right" },
-      { at: 0.7, until: 0.97, stat: "17th floor", statLabel: "Wellness sanctuary at the top of the tower", align: "left" },
+      { at: 0.41, until: 0.62, stat: "10,000 sq ft", statLabel: "Private clubhouse", align: "right" },
+      { at: 0.71, until: 0.97, stat: "17th floor", statLabel: "Wellness sanctuary at the top of the tower", align: "left" },
     ],
   },
   {
@@ -167,7 +167,7 @@ export const scenes: Scene[] = [
         align: "left",
         level: 2,
       },
-      { at: 0.56, until: 0.96, stat: "500 m", statLabel: "From the Mumbai Expressway", align: "right" },
+      { at: 0.59, until: 0.96, stat: "500 m", statLabel: "From the Mumbai Expressway", align: "right" },
     ],
   },
   {

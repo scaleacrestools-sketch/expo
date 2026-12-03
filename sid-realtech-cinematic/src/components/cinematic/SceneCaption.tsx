@@ -1,9 +1,9 @@
 import type { Caption } from "@/data/scenes";
 
 const alignClass: Record<NonNullable<Caption["align"]>, string> = {
-  left: "items-start text-left mr-auto",
-  right: "items-end text-right ml-auto",
-  center: "items-center text-center mx-auto",
+  left: "items-start text-left mr-auto max-w-[34rem]",
+  right: "items-end text-right ml-auto max-w-[34rem]",
+  center: "items-center text-center mx-auto max-w-[52rem]",
 };
 
 export function SceneCaption({ caption }: { caption: Caption }) {
@@ -12,7 +12,7 @@ export function SceneCaption({ caption }: { caption: Caption }) {
   return (
     <div
       data-caption
-      className={`flex max-w-[34rem] has-[h1]:max-w-none flex-col gap-4 ${alignClass[align]}`}
+      className={`flex has-[h1]:max-w-none flex-col gap-4 ${alignClass[align]}`}
       // Captions start hidden for the timeline; the first caption of a scene at 0 is shown by GSAP.
     >
       {caption.eyebrow && (
@@ -29,7 +29,7 @@ export function SceneCaption({ caption }: { caption: Caption }) {
           className={`font-display text-cream ${
             caption.level === 1
               ? "text-[clamp(2.8rem,8vw,7rem)] leading-[0.95] tracking-[0.04em] uppercase sm:whitespace-nowrap"
-              : "text-[clamp(2rem,4.6vw,4rem)] leading-[1.05]"
+              : "text-[clamp(2rem,3.8vw,3.5rem)] leading-[1.06]"
           }`}
         >
           {caption.title}

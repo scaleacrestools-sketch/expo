@@ -6,7 +6,7 @@ import { scrollToAnchor } from "@/lib/animations";
 /** Explore control, scroll cue and Skip Intro for the opening scene. */
 export function OpeningControls() {
   return (
-    <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-5 pb-6 sm:px-10 lg:px-20">
+    <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-5 pb-14 sm:px-10 sm:pb-6 lg:px-20">
       <button type="button" className="btn-outline" onClick={() => scrollToAnchor("explore")}>
         Explore
       </button>
