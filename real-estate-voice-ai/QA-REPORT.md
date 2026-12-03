@@ -51,7 +51,16 @@ Measured by `scripts/test-website/viewports.js` (results in `preview/viewports.j
 
 ## 3. Review recordings (measured with ffprobe)
 
-RECORDINGS_TABLE
+| File | Resolution | Length | Content |
+|---|---|---|---|
+| `preview/videos/hero-desktop-preview.mp4` | 1920×1080, 25 fps, H.264 | 58 s | one full 27 s hero story loop, button hovers, demo form open/fill/validate/close, second loop |
+| `preview/videos/hero-mobile-preview.mp4` | 780×1688 (real 390×844 viewport at 2×), portrait | 60 s | hero story, stacked cards under the building, scroll, demo form |
+| `preview/videos/full-website-desktop-preview.mp4` | 1920×1080, 25 fps | 10 min 45 s | all 18 sections top to bottom with slow eased scrolling; nav dropdowns; funnel stages; 5 dashboard screens; 5 workflow steps; voice player play/language/pause + 4 conversation tabs; use-case tabs; FAQ (all 7); demo form open/close; back to top |
+| `preview/videos/full-website-mobile-preview.mp4` | 780×1688 (390×844 at 2×), portrait | 13 min 34 s | mobile menu open/close, every section with in-section scrolling, comparison table horizontal scroll, FAQ, demo form |
+| `public/assets/videos/product-walkthrough.mp4` / `.webm` | 1920×1080, H.264 / VP9 | 80 s | 11 captioned scenes recorded from the live site, ends with the demo form and a Book a Demo end card; opened by "Watch Product Demo", poster shown, no autoplay |
+
+The hero-mobile clip was trimmed to exactly 60 s at encode time. Recordings are real-time
+Playwright captures (not slideshows); scroll speed is deliberately slow, as requested.
 
 All recordings were watched by sampling frames at fixed timestamps (contact sheets kept in the
 scratch folder during QA) to confirm that the page, not a slideshow, is shown and that
@@ -85,7 +94,14 @@ interactions (tabs, modals, voice playback, FAQ) occur on screen.
 5. **Attio and Agenly could not be inspected** from this environment (see DESIGN-RESEARCH.md).
 6. **Reference images were not available** in the session; the hero building and voice sphere are
    original interpretations of the brief's descriptions.
-7. **Netlify deployment**: DEPLOY_STATUS
+7. **Netlify deployment**: a Netlify project named `real-estate-voice-ai-preview`
+   (https://app.netlify.com/projects/real-estate-voice-ai-preview, URL
+   `https://real-estate-voice-ai-preview.netlify.app`) was created through the Netlify connector,
+   but the upload step could not run: the build environment's network policy blocks the Netlify
+   upload host, so the `@netlify/mcp` deploy command failed with `fetch failed`. **The site is
+   therefore still empty and the URL above is not live yet.** Either drop `netlify-preview.zip`
+   onto that project's *Deploys* page, or run `npx netlify-cli deploy --dir=out --prod --site c76475a5-356d-405e-ab47-bfbb19be1519`
+   from a machine with normal network access (see NETLIFY-DROP.md).
 
 ## 6. Performance
 See PERFORMANCE-REPORT.md for measured Lighthouse results.
