@@ -1,0 +1,62 @@
+/* V6 design options. Loaded only on /v6 routes (separate chunk). The site at "/" never loads this file. */
+@font-face { font-family: 'Fraunces'; src: url('/assets/fonts/fraunces.woff2') format('woff2'); font-style: normal; font-weight: 300 600; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url('/assets/fonts/fraunces-italic.woff2') format('woff2'); font-style: italic; font-weight: 300 600; font-display: swap; }
+@font-face { font-family: 'Geist'; src: url('/assets/fonts/geist.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/assets/fonts/geist-mono.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+
+.v6 { --ink: #15121f; --ink-2: #4a4658; --ink-3: #7b778a; --paper: #f5f2ec; --paper-2: #ece7de; --rule: rgba(21,18,31,.14); --violet: #5b3df5; --violet-d: #4527d6; --lilac: #c9bcff; --mist: #ebe7ff; --ok: #15803d; --wa: #128c5e;
+  font-family: 'Geist', 'Inter V2', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01', 'cv11'; }
+:where(.v6) { color: var(--ink); }
+.v6 *, .v6 *::before, .v6 *::after { box-sizing: border-box; }
+.v6-serif { font-family: 'Fraunces', Georgia, serif; font-optical-sizing: auto; font-weight: 380; letter-spacing: -0.035em; line-height: .98; font-variation-settings: 'SOFT' 0, 'WONK' 0; }
+.v6-serif em, em.v6-serif { font-style: italic; font-weight: 340; letter-spacing: -0.03em; }
+.v6-sans { font-family: 'Geist', system-ui, sans-serif; font-weight: 550; letter-spacing: -0.045em; line-height: 1; }
+.v6-mono { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.v6-balance { text-wrap: balance; }
+.v6-pretty { text-wrap: pretty; }
+
+/* Buttons: each concept sets its own colours through variables. */
+.v6-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 0 22px; border-radius: var(--btn-r, 999px); font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; border: 1px solid transparent; cursor: pointer; transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .2s, border-color .2s, color .2s, box-shadow .2s; }
+.v6-btn:active { transform: scale(.98); }
+.v6-btn:focus-visible, .v6 a:focus-visible, .v6 button:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.v6-btn-solid { background: var(--btn-bg, var(--ink)); color: var(--btn-fg, #fff); }
+.v6-btn-solid:hover { background: var(--btn-bg-h, var(--violet)); transform: translateY(-1px); }
+.v6-btn-line { border-color: var(--btn-line, var(--rule)); color: inherit; background: var(--btn-line-bg, transparent); }
+.v6-btn-line:hover { border-color: currentColor; }
+.v6-btn-text { padding: 0 4px; min-height: 44px; border-radius: 6px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.v6-btn-text:hover { text-decoration-color: currentColor; }
+
+/* Motion vocabulary. Each concept uses a different subset, so they do not all "fade up". */
+@keyframes v6-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes v6-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes v6-word { from { opacity: 0; filter: blur(6px); transform: translateY(.18em); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes v6-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes v6-slide-l { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes v6-ring { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes v6-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes v6-dash { to { stroke-dashoffset: -32; } }
+@keyframes v6-type { from { width: 0; } to { width: 100%; } }
+@keyframes v6-spin { to { transform: rotate(360deg); } }
+@keyframes v6-marquee { to { transform: translateX(-50%); } }
+@keyframes v6-bar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.v6-rise { animation: v6-rise .6s cubic-bezier(.22,1,.36,1) both; }
+.v6-wipe { animation: v6-wipe .9s cubic-bezier(.65,0,.35,1) both; }
+.v6-pop { animation: v6-pop .45s cubic-bezier(.22,1,.36,1) both; }
+.v6-slide-l { animation: v6-slide-l .55s cubic-bezier(.22,1,.36,1) both; }
+.v6-word { display: inline-block; animation: v6-word .7s cubic-bezier(.22,1,.36,1) both; }
+.v6-live-dot { width: 7px; height: 7px; border-radius: 99px; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: v6-blink 1.6s ease-in-out infinite; flex: none; }
+.v6-flow { stroke-dasharray: 3 9; animation: v6-dash 1.6s linear infinite; }
+.v6 [data-paused='true'], .v6 [data-paused='true'] * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .v6 *, .v6 *::before, .v6 *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+html.reduce-motion .v6 *, html.reduce-motion .v6 *::before, html.reduce-motion .v6 *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+
+/* White product surface used inside every concept (kept consistent with the product design system). */
+.v6-surface { background: #fff; border: 1px solid #e7e5ee; border-radius: 18px; color: #475467; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 18px 40px -24px rgba(21,18,31,.28); }
+.v6-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 99px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.v6-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(21,18,31,.06); }
+.v6-seg button { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); transition: background-color .2s, color .2s; }
+.v6-seg button[aria-checked='true'] { background: var(--ink); color: #fff; }
+.v6-hair { background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px); }
+/* Large desktops: scale each hero so it fills a 1920 x 1080 display. */
+@media (min-width: 1800px) { .v6-hero { zoom: 1.25; } }
+.v6-scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .v6-scroll-x::-webkit-scrollbar { display: none; }

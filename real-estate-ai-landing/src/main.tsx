@@ -10,7 +10,12 @@ const params = new URLSearchParams(window.location.search);
 const renderMode = params.get('render');
 const root = createRoot(document.getElementById('root')!);
 const path = window.location.pathname;
-if (/^\/concept(s|-[abc])\/?$/i.test(path)) {
+if (/^\/v6(\/|$)/i.test(path)) {
+  // V6 design options (/v6, /v6/concept-01 … /v6/concept-05, /v6/site). Code-split; the homepage does not load them.
+  const V6App = lazy(() => import('./v6/V6App'));
+  document.title = 'Design options — V6';
+  root.render(<Suspense fallback={null}><V6App path={path} /></Suspense>);
+} else if (/^\/concept(s|-[abc])\/?$/i.test(path)) {
   // V5 hero concept prototypes (/concepts, /concept-a, /concept-b, /concept-c). Code-split; the homepage does not load them.
   const ConceptApp = lazy(() => import('./concepts/ConceptApp'));
   document.title = 'Hero options';
