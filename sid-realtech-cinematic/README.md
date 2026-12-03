@@ -1,127 +1,76 @@
-# Ellington 86 · SID Realtech — cinematic website
+# Ellington 86 — cinematic virtual experience
 
-A video-first, scroll-driven website for **Ellington 86 by SID Realtech** (Sector 86, Faridabad).
-Every visual is an original official rendering. Scene videos are camera moves over those
-stills: crops, pans, push-ins and cross-fades only. No architecture, interior or surrounding
-is generated, altered or replaced.
+A single full-screen, scene-driven journey for SID Realtech's Ellington 86: sky → flight → approach → tower reveal → floor explorer → fly-in → residence tour → floor plans. It is not a scrolling page; the page never scrolls. One persistent `100dvh` stage changes state.
 
-Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger ·
-native HTML5 video · Lucide icons · FFmpeg · Netlify.
-
-## Quick start
+## Run
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm run build        # production build (type-checks)
-npm run audit:assets # verifies every scene video, poster and referenced path exists
+npm run build        # production build
+npm run lint         # type-check
+npm run audit:assets # every clip + poster the controller can request exists
 ```
 
-Node 20.9+ is required (Netlify uses Node 22).
+Node 20.9+. Regenerating the clips needs Python 3 with Pillow and NumPy, and FFmpeg:
 
-## How the experience works
+```bash
+bash scripts/fetch-source-assets.sh   # downloads the originals listed in asset-manifest.json into source-assets/
+npm run videos                        # renders every clip, desktop and mobile
+```
 
-| Piece | File |
+## How it is built
+
+| Part | File |
 | --- | --- |
+| Scene state machine (Zustand) | `src/scene/store.ts` |
+| Scene → clip mapping, matched cuts, preload prediction | `src/scene/media.ts` |
+| Floor geometry measured on the official render | `src/scene/floors.ts` |
+| Two-layer video transition engine | `src/components/stage/VideoEngine.tsx` |
+| Stage, scroll / touch / keyboard input | `src/components/stage/` |
+| Floating navigation and menu | `src/components/nav/` |
+| Per-scene panels and the SVG floor selector | `src/components/overlays/` |
 | Verified project facts and feature flags | `src/data/project.ts` |
-| Scene order, scroll lengths and captions | `src/data/scenes.ts` |
-| Full-screen scene: poster, lazy video, captions, dip-to-black | `src/components/cinematic/CinematicScene.tsx` |
-| Scroll progress → `video.currentTime`, slow-seek fallback | `src/hooks/useScrollVideo.ts` |
-| Desktop vs mobile composition, reduced motion, data saver | `src/hooks/useDeviceVideo.ts` |
-| Camera paths per scene (source image + start/end framing) | `scripts/scenes.json` |
-| Renderer (Pillow sub-pixel crops piped to FFmpeg) | `scripts/render_scenes.py` |
+| Clip renderer | `scripts/render_experience.py` |
 
-- **One ScrollTrigger per scene.** It drives both the video time and a single GSAP caption
-  timeline, so there are no competing timelines. Everything is created in effects and
-  killed or reverted on unmount.
-- **Pinning.** Each scene's stage is `position: sticky` inside a tall section, and its
-  progress comes from ScrollTrigger. Sticky pinning avoids the pin-spacer jumps that
-  ScrollTrigger's `pin` causes with mobile browser address bars.
-- **Seams.** Consecutive scenes overlap by one viewport and dip through the near-black
-  stage colour, so there are no white flashes and no dead scroll between scenes.
-- **Loading.** The first scene's poster is preloaded per breakpoint. Other scenes attach
-  their video sources only when within about 1.5 viewports. Only the variant for the
-  current screen shape is ever requested. MP4 (H.264) is listed first, WebM (VP9) second.
-- **Fallbacks.**
-  - Reduced motion or data saver: still posters only, captions still reveal.
-  - Slow seeking (average seek latency above 220 ms): the scene switches to muted looped playback.
-  - Video error: the poster stays.
-- **Mobile.** Videos are `muted` and `playsInline`. They are primed with one `play()` and
-  `pause()` so iOS Safari paints seeked frames. Mobile cuts are composed separately as 9:16
-  framings of the same stills, not crops of the desktop video.
-- **Skip intro.** The opening has *Explore* and *Skip intro*, and navigation scrolls to
-  each scene with GSAP `ScrollTo`.
+**Scene states:** `INTRO`, `CLOUD_FLIGHT`, `CITY_APPROACH`, `TOWER_REVEAL`, `BUILDING_EXPLORER`, `FLOOR_SELECTION`, `FACADE`, `FLOOR_FLY_IN`, `INTERIOR_TOUR`, `FLOOR_PLATE`, `UNIT_DETAILS`, `LIFESTYLE`, `LOCATION`, `ABOUT`, `CONTACT`.
 
-## Regenerating the scene videos
+**Video engine.** Two `<video>` elements stay mounted for the life of the page, over a poster layer. While one plays, the other preloads the clip most likely to come next. A scene change starts the idle layer and either crossfades or, where the previous clip's last frame equals the next clip's first frame (flight → approach → reveal → explorer, fly-in → arrival → living room), cuts on the first decoded frame. Only the desktop or the mobile file is ever requested, and only for scenes the visitor reaches.
 
-```bash
-pip install pillow       # ffmpeg with libx264 and libvpx-vp9 must be on PATH
-npm run videos           # fetches originals into source-assets/, renders all scenes, audits
-python3 scripts/render_scenes.py s05-interior --variant mobile   # one scene / one variant
-```
+**Input.** Scroll, swipe, arrow keys, Enter and Escape all drive the controller: start the journey, skip ahead, step floors, change rooms, go back. Floor selection and the fly-in are click-triggered. Deep links: `#explore`, `#tour`, `#plans`, `#lifestyle`, `#location`, `#about`, `#contact`.
 
-Output per scene and variant: `public/videos/{desktop|mobile}/<scene>.mp4` and `.webm`
-(30 fps, GOP of 15 frames for responsive seeking, no audio) plus a WebP poster in
-`public/assets/posters/`. Desktop is 1920×1080, mobile is 1080×1920.
+**Fallbacks.** With reduced motion or data saver on, no video is requested: the flight is skipped and scenes change as stills. If a clip fails to load, its still is shown and the journey continues. Ultra-wide and near-square screens letterbox instead of cropping, so the whole tower stays in frame.
 
-To change a camera move, edit `scripts/scenes.json`. In each `from`/`to`, `cx` and `cy` are
-the frame centre and `w` is the frame width, all as fractions of the source image. Keep
-moves slow, and keep the full facade or crown in frame where the scene is about the tower.
+## Clips
 
-## Content rules this codebase enforces
+All in `public/videos/{desktop,mobile}/`, H.264 MP4, 30 fps, 1920×1080 and 1080×1920, with nothing baked in (no text, logos or buttons).
 
-- Facts live only in `src/data/project.ts`, each traceable to `asset-manifest.json`.
-  Travel times are exactly as published by SID Realtech.
-- `flags.floorPlansAvailable` is **false**. The only published plan is blurred and is the
-  same file for 3 BHK and 4 BHK. Add the client's plans to `floorPlans` and flip the flag
-  to show the zoom-and-pan viewer.
-- Lead capture is **off**. The enquiry form renders with disabled fields and points
-  visitors to phone or WhatsApp. To enable it after approval, set both
-  `NEXT_PUBLIC_LEAD_CAPTURE_ENABLED=true` and `NEXT_PUBLIC_LEAD_ENDPOINT`. A thank-you
-  message appears only after that endpoint returns 2xx. UTM, `gclid` and `fbclid` are kept
-  for the session and sent with the lead.
-- Indexing is **off** (`noindex`, robots disallow) until `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+| # | Clip | Made from |
+| --- | --- | --- |
+| 01 | `c01-cloud-opening` (loop) | Procedural sky, illustrative |
+| 02 | `c02-cloud-flight` | Procedural sky, illustrative |
+| 03 | `c03-aerial-approach` | Cloud descent onto the official aerial render |
+| 04 | `c04-tower-reveal` | Official aerial render |
+| 05 | `c05-building-idle` (loop) | Official aerial render, light drift only |
+| 06 | `c06-building-closeup` | Official elevation render |
+| 07 | `c07-flyin-z1` … `z5` | Aerial render pushed to the chosen storeys, window mask into the official interior render |
+| 08 | `c08-interior-arrival` | Official interior render |
+| 09 | `c09-room-living`, `-bedroom`, `-balcony` (loops) | Official interior render; caption-free frames of the official film |
+| 10 | `c10-amenity-*` (loops) | Official renders; caption-free frames and one real camera move from the official film |
+| — | `c11-location-aerial`, `c12-closing-evening`, `c13-about-street` | Official renders |
 
-## Deploying to Netlify
+No frame is AI-generated and no architecture is redrawn: every building and interior shot is a camera move (crop, push, pan, blur, mask) over an original image. WebM is not produced; every target browser plays H.264 and a second format would double the deploy.
 
-The preview runs on the Netlify project `ellington-86-cinematic-preview` (team `scaleacres`)
-at https://ellington-86-cinematic-preview.netlify.app.
+## Content rules
 
-- **Private access.** Netlify's site-level password protection is enabled for all deploys.
-  The password is shared outside the repository. As a second, plan-independent option,
-  setting the `PREVIEW_PASSWORD` environment variable turns on the HTTP Basic auth gate in
-  `src/proxy.ts`.
-- **Runtime.** `netlify.toml` pins `@netlify/plugin-nextjs`. Without it, upload-based
-  deploys published the raw `.next` folder with no server runtime, and `/` returned 404.
-- **Going public.** After client approval, turn off password protection, remove
-  `PREVIEW_PASSWORD` if set, and set `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+- Facts live in `src/data/project.ts` with their source. The RERA block was read from the Haryana RERA portal on 3 December 2026.
+- `flags.unitBoundariesConfirmed` and `flags.floorPlansAvailable` are off: the only published plan image is blurred, and no floor-plate drawing is public. The plan viewer shows the published image as released and hides per-apartment outlines.
+- The floor selector is labelled a concept preview. Its 14 levels are the balcony levels counted on the render, not official floor numbers.
+- The enquiry form stays disabled until `NEXT_PUBLIC_LEAD_CAPTURE_ENABLED=true` and a real `NEXT_PUBLIC_LEAD_ENDPOINT` are set. It never shows a fake confirmation.
+- `asset-manifest.json` lists every source file, where it is used, and what is still unverified or missing.
 
-To connect the repository for continuous deploys, set **Base directory** to
-`sid-realtech-cinematic`; the build command and publish directory come from `netlify.toml`.
-The CLI also works from this folder:
+## Deploy (Netlify)
 
-```bash
-npx netlify-cli deploy --build             # draft deploy
-npx netlify-cli deploy --build --prod      # production
-```
+`netlify.toml` builds with `@netlify/plugin-nextjs`. The preview is not indexed (`NEXT_PUBLIC_ALLOW_INDEXING=false`) and should stay behind Netlify password protection until the client approves release.
 
-Scene media is roughly 80–90 MB across both formats, well within Netlify's limits. Each
-visitor downloads about 2–4 MB per scene they reach. If the media library grows, move
-`public/videos` to a CDN and update `videoSources` in `src/lib/assets.ts`.
-
-## Netlify Drop (drag-and-drop) package
-
-```bash
-bash scripts/build-drop.sh   # writes ellington-86-netlify-drop.zip
-```
-
-This makes a fully static export with no server. Drag the zip onto https://app.netlify.com/drop.
-A static site cannot run the Basic-auth gate, so turn on Netlify password protection for
-the new site straight after the drop (Site configuration > Access & security).
-
-## Assets, gaps and fallbacks
-
-`asset-manifest.json` lists every official file found, with its source URL, type, use or
-exclusion reason, and local path, plus the list of assets still needed from the client.
-Original source files are not committed. `scripts/fetch-source-assets.sh` downloads them
-again.
+For a drag-and-drop deploy, `bash scripts/build-drop.sh` writes a static copy to `ellington-86-netlify-drop.zip`. A dropped site is public until a password is set in Netlify.

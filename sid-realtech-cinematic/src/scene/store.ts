@@ -1,0 +1,171 @@
+"use client";
+
+import { create } from "zustand";
+import { AMENITIES, ROOMS } from "./content";
+import { LEVELS } from "./floors";
+import type { Mode, SceneId, TransitionState, UnitId, Variant } from "./types";
+
+/** The opening journey, in order. Everything after the reveal is driven by clicks. */
+const JOURNEY: SceneId[] = ["INTRO", "CLOUD_FLIGHT", "CITY_APPROACH", "TOWER_REVEAL", "BUILDING_EXPLORER"];
+const TOP = LEVELS[LEVELS.length - 1].n;
+
+interface SceneState {
+  scene: SceneId;
+  /** Scene the stage is heading to while a transition is in flight. */
+  targetScene: SceneId;
+  /** Where "back" returns to from a secondary scene. */
+  returnTo: SceneId;
+  transition: TransitionState;
+  /** 0..1 progress through the current one-shot clip. */
+  progress: number;
+  level: number | null;
+  hoverLevel: number | null;
+  unit: UnitId | null;
+  room: number;
+  roomPhase: "arrival" | "loop";
+  amenity: number;
+  variant: Variant | null;
+  mode: Mode;
+  /** Letterbox instead of crop on very wide or squarish screens so the whole tower stays in frame. */
+  contain: boolean;
+  menuOpen: boolean;
+
+  setDevice: (d: { variant: Variant; mode: Mode; contain: boolean }) => void;
+  setTransition: (t: TransitionState) => void;
+  setProgress: (p: number) => void;
+  setMenu: (open: boolean) => void;
+  go: (scene: SceneId) => void;
+  start: () => void;
+  skipIntro: () => void;
+  forward: () => void;
+  backward: () => void;
+  back: () => void;
+  clipEnded: (clipId: string) => void;
+  selectLevel: (n: number | null) => void;
+  hover: (n: number | null) => void;
+  stepLevel: (d: 1 | -1) => void;
+  exploreResidence: () => void;
+  setRoom: (i: number) => void;
+  setAmenity: (i: number) => void;
+  selectUnit: (u: UnitId | null) => void;
+}
+
+const SECONDARY: SceneId[] = ["LIFESTYLE", "LOCATION", "ABOUT", "CONTACT"];
+const wrap = (i: number, n: number) => ((i % n) + n) % n;
+
+export const useScene = create<SceneState>((set, get) => ({
+  scene: "INTRO",
+  targetScene: "INTRO",
+  returnTo: "BUILDING_EXPLORER",
+  transition: "idle",
+  progress: 0,
+  level: null,
+  hoverLevel: null,
+  unit: null,
+  room: 0,
+  roomPhase: "loop",
+  amenity: 0,
+  variant: null,
+  mode: "video",
+  contain: false,
+  menuOpen: false,
+
+  setDevice: (d) => set(d),
+  setTransition: (transition) => set({ transition }),
+  setProgress: (progress) => set({ progress }),
+  setMenu: (menuOpen) => set({ menuOpen }),
+
+  go: (scene) => {
+    const s = get();
+    if (scene === s.scene) return set({ menuOpen: false });
+    const patch: Partial<SceneState> = { scene, targetScene: scene, progress: 0, menuOpen: false, hoverLevel: null };
+    if (SECONDARY.includes(scene) && !SECONDARY.includes(s.scene)) {
+      patch.returnTo = JOURNEY.includes(s.scene) || s.scene === "FLOOR_FLY_IN" || s.scene === "FACADE" ? "BUILDING_EXPLORER" : s.scene;
+    }
+    if (scene === "BUILDING_EXPLORER") patch.scene = patch.targetScene = s.level ? "FLOOR_SELECTION" : "BUILDING_EXPLORER";
+    if (scene === "INTERIOR_TOUR") patch.roomPhase = "loop";
+    if (scene === "FLOOR_PLATE") patch.unit = null;
+    if (scene === "INTRO") Object.assign(patch, { level: null, unit: null, room: 0 });
+    set(patch);
+  },
+
+  start: () => {
+    // Reduced motion / data saver: no flight, go straight to the building.
+    if (get().mode === "poster") return get().go("BUILDING_EXPLORER");
+    get().go("CLOUD_FLIGHT");
+  },
+  skipIntro: () => get().go("BUILDING_EXPLORER"),
+
+  forward: () => {
+    const s = get();
+    const i = JOURNEY.indexOf(s.scene);
+    if (s.scene === "INTRO") return s.start();
+    if (i > 0 && i < JOURNEY.length - 1) return s.go(JOURNEY[i + 1]);
+    if (s.scene === "BUILDING_EXPLORER" || s.scene === "FLOOR_SELECTION") return s.stepLevel(-1);
+    if (s.scene === "INTERIOR_TOUR") return s.setRoom(s.room + 1);
+    if (s.scene === "LIFESTYLE") return s.setAmenity(s.amenity + 1);
+  },
+  backward: () => {
+    const s = get();
+    if (s.scene === "BUILDING_EXPLORER" || s.scene === "FLOOR_SELECTION") return s.stepLevel(1);
+    if (s.scene === "INTERIOR_TOUR") return s.setRoom(s.room - 1);
+    if (s.scene === "LIFESTYLE") return s.setAmenity(s.amenity - 1);
+  },
+
+  back: () => {
+    const s = get();
+    if (s.menuOpen) return set({ menuOpen: false });
+    switch (s.scene) {
+      case "UNIT_DETAILS":
+        return s.go("FLOOR_PLATE");
+      case "FLOOR_PLATE":
+        return s.go(s.returnTo === "INTERIOR_TOUR" ? "INTERIOR_TOUR" : "BUILDING_EXPLORER");
+      case "FLOOR_SELECTION":
+        return set({ level: null, scene: "BUILDING_EXPLORER", targetScene: "BUILDING_EXPLORER" });
+      case "INTERIOR_TOUR":
+      case "FACADE":
+      case "FLOOR_FLY_IN":
+        return s.go("BUILDING_EXPLORER");
+      case "LIFESTYLE":
+      case "LOCATION":
+      case "ABOUT":
+      case "CONTACT":
+        return s.go(s.returnTo);
+      case "CLOUD_FLIGHT":
+      case "CITY_APPROACH":
+      case "TOWER_REVEAL":
+        return s.go("INTRO");
+    }
+  },
+
+  clipEnded: (clipId) => {
+    const s = get();
+    if (clipId === "c02-cloud-flight" && s.scene === "CLOUD_FLIGHT") return s.go("CITY_APPROACH");
+    if (clipId === "c03-aerial-approach" && s.scene === "CITY_APPROACH") return s.go("TOWER_REVEAL");
+    if (clipId === "c04-tower-reveal" && s.scene === "TOWER_REVEAL") return s.go("BUILDING_EXPLORER");
+    if (clipId.startsWith("c07-flyin") && s.scene === "FLOOR_FLY_IN") {
+      return set({ scene: "INTERIOR_TOUR", targetScene: "INTERIOR_TOUR", room: 0, roomPhase: "arrival", progress: 0 });
+    }
+    if (clipId === "c08-interior-arrival" && s.scene === "INTERIOR_TOUR") return set({ roomPhase: "loop" });
+  },
+
+  selectLevel: (n) =>
+    set((s) =>
+      s.scene === "BUILDING_EXPLORER" || s.scene === "FLOOR_SELECTION"
+        ? { level: n, scene: n ? "FLOOR_SELECTION" : "BUILDING_EXPLORER", targetScene: n ? "FLOOR_SELECTION" : "BUILDING_EXPLORER" }
+        : { level: n },
+    ),
+  hover: (hoverLevel) => set({ hoverLevel }),
+  stepLevel: (d) => {
+    const { level, selectLevel } = get();
+    selectLevel(level === null ? (d === 1 ? 1 : TOP) : Math.min(TOP, Math.max(1, level + d)));
+  },
+  exploreResidence: () => {
+    const s = get();
+    if (!s.level) return;
+    set({ scene: "FLOOR_FLY_IN", targetScene: "FLOOR_FLY_IN", progress: 0, room: 0, hoverLevel: null });
+  },
+  setRoom: (i) => set({ room: wrap(i, ROOMS.length), roomPhase: "loop" }),
+  setAmenity: (i) => set({ amenity: wrap(i, AMENITIES.length) }),
+  selectUnit: (unit) => set({ unit, scene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE", targetScene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE" }),
+}));

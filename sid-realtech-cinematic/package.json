@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "videos": "bash scripts/build-videos.sh",
+    "videos": "python3 -I scripts/render_experience.py --no-webm",
     "audit:assets": "node scripts/check-assets.mjs"
   },
   "engines": {
@@ -19,7 +19,8 @@
     "lucide-react": "^1.87.0",
     "next": "^16.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.10",

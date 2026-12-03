@@ -1,14 +1,17 @@
 {
   "generated": "2026-12-03",
   "project": "Ellington 86 by SID Realtech",
-  "method": "Assets were read from the public sidrealtech.com website, its public project API and the public media hosts it references. No access restrictions were bypassed.",
+  "method": "Assets were read from the public sidrealtech.com website, its public project API, the public media hosts it references and the public Haryana RERA portal. No access restrictions were bypassed. Instagram (instagram.com/sidrealtech) serves a login wall to automated clients, so nothing was taken from it.",
   "sources": {
     "projectPage": "https://sidrealtech.com/projects/ellington-86",
     "projectApi": "https://admin.sidrealtech.com/api/projects/slug/ellington-86",
     "homePage": "https://sidrealtech.com/",
     "disclaimer": "https://sidrealtech.com/disclaimer",
     "contact": "https://sidrealtech.com/contact-us",
-    "about": "https://sidrealtech.com/about-us"
+    "about": "https://sidrealtech.com/about-us",
+    "rera": "https://haryanarera.gov.in/view_project/searchprojectDetail/4188",
+    "reraForm": "https://haryanarera.gov.in/view_project/project_preview_open/4188",
+    "instagram": "https://www.instagram.com/sidrealtech/ (not accessible without login; not used)"
   },
   "assets": [
     {
@@ -17,8 +20,8 @@
       "assetType": "render",
       "description": "Lobby interior render",
       "status": "used",
-      "usedIn": "s04-enter (Enter the residence)",
-      "localPath": "source-assets/hero-1.webp"
+      "localPath": "source-assets/hero-1.webp",
+      "usedIn": "c10-amenity-lobby-lounge"
     },
     {
       "sourceFile": "hero-2.webp",
@@ -26,8 +29,8 @@
       "assetType": "render",
       "description": "Tower elevation render, daytime",
       "status": "used",
-      "usedIn": "s02-reveal; Open Graph image",
-      "localPath": "source-assets/hero-2.webp"
+      "localPath": "source-assets/hero-2.webp",
+      "usedIn": "c06-building-closeup; Open Graph image"
     },
     {
       "sourceFile": "hero-3.webp",
@@ -35,8 +38,8 @@
       "assetType": "render",
       "description": "Aerial render of tower in context",
       "status": "used",
-      "usedIn": "s07-location",
-      "localPath": "source-assets/hero-3.webp"
+      "localPath": "source-assets/hero-3.webp",
+      "usedIn": "c03-aerial-approach, c04-tower-reveal, c05-building-idle, c07-flyin-z1..z5 (exterior half), c11-location-aerial; floor-explorer SVG geometry"
     },
     {
       "sourceFile": "hero-4.webp",
@@ -44,8 +47,8 @@
       "assetType": "render",
       "description": "Interior render, living and dining",
       "status": "used",
-      "usedIn": "s05-interior",
-      "localPath": "source-assets/hero-4.webp"
+      "localPath": "source-assets/hero-4.webp",
+      "usedIn": "c07-flyin (interior half), c08-interior-arrival, c09-room-living"
     },
     {
       "sourceFile": "hero-5.webp",
@@ -53,8 +56,8 @@
       "assetType": "render",
       "description": "Podium / street-level render",
       "status": "used",
-      "usedIn": "s03-architecture (second shot)",
-      "localPath": "source-assets/hero-5.webp"
+      "localPath": "source-assets/hero-5.webp",
+      "usedIn": "c13-about-street"
     },
     {
       "sourceFile": "hl-floors.webp",
@@ -143,8 +146,8 @@
       "assetType": "render",
       "description": "Evening podium and tower render",
       "status": "used",
-      "usedIn": "s03-architecture (first shot); s09-closing",
-      "localPath": "source-assets/am-elevation.webp"
+      "localPath": "source-assets/am-elevation.webp",
+      "usedIn": "c12-closing-evening"
     },
     {
       "sourceFile": "am-gym.webp",
@@ -170,8 +173,8 @@
       "assetType": "render",
       "description": "Common hall render (file name \"part-lobbly\")",
       "status": "used",
-      "usedIn": "s06-lifestyle (first shot)",
-      "localPath": "source-assets/am-lobbly.webp"
+      "localPath": "source-assets/am-lobbly.webp",
+      "usedIn": "c10-amenity-dining"
     },
     {
       "sourceFile": "am-citizen.webp",
@@ -188,8 +191,8 @@
       "assetType": "render",
       "description": "Arched podium arcade render",
       "status": "used",
-      "usedIn": "s06-lifestyle (second shot)",
-      "localPath": "source-assets/am-shop.webp"
+      "localPath": "source-assets/am-shop.webp",
+      "usedIn": "c10-amenity-retail"
     },
     {
       "sourceFile": "am-yoga.webp",
@@ -259,9 +262,9 @@
       "sourceUrl": "https://sidrealtech.com/images/projectbanner.jpg",
       "assetType": "site-image",
       "description": "Wide aerial render",
-      "status": "used",
-      "usedIn": "s01-opening",
-      "localPath": "source-assets/projectbanner.jpg"
+      "status": "excluded",
+      "localPath": "source-assets/projectbanner.jpg",
+      "reason": "Same aerial composition as hero-3.webp at lower resolution; hero-3 is used instead"
     },
     {
       "sourceFile": "about-sidrealtech.png",
@@ -304,9 +307,9 @@
       "sourceUrl": "https://ik.imagekit.io/scalemiles/website%20final%20video%20H%20with%20Clubhouse%20text%20.mp4",
       "assetType": "video",
       "description": "Official 26 s promotional film, 1920x1080",
-      "status": "excluded",
-      "reason": "Contains burned-in captions and stock lifestyle clips (car, yoga, retail shopper); clean tower footage under 2 s. Raw walkthrough footage requested from client",
-      "localPath": "source-assets/video-hero-clubhouse.mp4"
+      "status": "used",
+      "localPath": "source-assets/video-hero-clubhouse.mp4",
+      "usedIn": "Caption-free moments only: 3.62-4.95 s real camera move -> c10-amenity-lobby-walk; stills at 5.15 s -> c09-room-bedroom, 14.8 s -> c09-room-balcony, 11.3 s -> c10-amenity-clubhouse, 16.15 s -> c10-amenity-partyhall. Captioned and stock lifestyle passages (car, yoga, retail shopper) are not used."
     },
     {
       "sourceFile": "video-ellington-square.mp4",
@@ -326,247 +329,55 @@
       "usedIn": "Display headings",
       "localPath": "public/assets/fonts/against-regular.otf",
       "note": "Font licence for this new site must be confirmed by the client"
+    },
+    {
+      "sourceFile": "(procedural)",
+      "sourceUrl": null,
+      "assetType": "generated",
+      "description": "Sky and cloud passages rendered in code (scripts/render_experience.py). Illustrative; contains no architecture.",
+      "status": "used",
+      "usedIn": "c01-cloud-opening, c02-cloud-flight, cloud layer of c03-aerial-approach",
+      "localPath": null
     }
   ],
-  "sceneVideos": [
-    {
-      "scene": "s01-opening",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "projectbanner.jpg"
-      ],
-      "files": [
-        "public/videos/desktop/s01-opening.mp4",
-        "public/videos/desktop/s01-opening.webm",
-        "public/assets/posters/s01-opening-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s01-opening",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "projectbanner.jpg"
-      ],
-      "files": [
-        "public/videos/mobile/s01-opening.mp4",
-        "public/videos/mobile/s01-opening.webm",
-        "public/assets/posters/s01-opening-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s02-reveal",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "hero-2.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s02-reveal.mp4",
-        "public/videos/desktop/s02-reveal.webm",
-        "public/assets/posters/s02-reveal-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s02-reveal",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "hero-2.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s02-reveal.mp4",
-        "public/videos/mobile/s02-reveal.webm",
-        "public/assets/posters/s02-reveal-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s03-architecture",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "am-elevation.webp",
-        "hero-5.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s03-architecture.mp4",
-        "public/videos/desktop/s03-architecture.webm",
-        "public/assets/posters/s03-architecture-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s03-architecture",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "am-elevation.webp",
-        "hero-5.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s03-architecture.mp4",
-        "public/videos/mobile/s03-architecture.webm",
-        "public/assets/posters/s03-architecture-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s04-enter",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "hero-1.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s04-enter.mp4",
-        "public/videos/desktop/s04-enter.webm",
-        "public/assets/posters/s04-enter-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s04-enter",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "hero-1.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s04-enter.mp4",
-        "public/videos/mobile/s04-enter.webm",
-        "public/assets/posters/s04-enter-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s05-interior",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "hero-4.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s05-interior.mp4",
-        "public/videos/desktop/s05-interior.webm",
-        "public/assets/posters/s05-interior-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s05-interior",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "hero-4.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s05-interior.mp4",
-        "public/videos/mobile/s05-interior.webm",
-        "public/assets/posters/s05-interior-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s06-lifestyle",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "am-lobbly.webp",
-        "am-shop.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s06-lifestyle.mp4",
-        "public/videos/desktop/s06-lifestyle.webm",
-        "public/assets/posters/s06-lifestyle-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s06-lifestyle",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "am-lobbly.webp",
-        "am-shop.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s06-lifestyle.mp4",
-        "public/videos/mobile/s06-lifestyle.webm",
-        "public/assets/posters/s06-lifestyle-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s07-location",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "hero-3.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s07-location.mp4",
-        "public/videos/desktop/s07-location.webm",
-        "public/assets/posters/s07-location-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s07-location",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "hero-3.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s07-location.mp4",
-        "public/videos/mobile/s07-location.webm",
-        "public/assets/posters/s07-location-mobile.webp"
-      ]
-    },
-    {
-      "scene": "s09-closing",
-      "variant": "desktop",
-      "resolution": "1920x1080",
-      "fps": 30,
-      "sources": [
-        "am-elevation.webp"
-      ],
-      "files": [
-        "public/videos/desktop/s09-closing.mp4",
-        "public/videos/desktop/s09-closing.webm",
-        "public/assets/posters/s09-closing-desktop.webp"
-      ]
-    },
-    {
-      "scene": "s09-closing",
-      "variant": "mobile",
-      "resolution": "1080x1920",
-      "fps": 30,
-      "sources": [
-        "am-elevation.webp"
-      ],
-      "files": [
-        "public/videos/mobile/s09-closing.mp4",
-        "public/videos/mobile/s09-closing.webm",
-        "public/assets/posters/s09-closing-mobile.webp"
-      ]
+  "sceneVideos": {
+    "renderer": "scripts/render_experience.py",
+    "formats": "H.264 MP4, 30 fps; desktop 1920x1080, mobile 1080x1920; first- and last-frame WebP posters per clip",
+    "note": "All building and interior clips are camera moves over the original renders or official film frames. No frame is AI-generated.",
+    "clips": {
+      "c01-cloud-opening": "01 Cloud Opening (loop)",
+      "c02-cloud-flight": "02 Cloud Flight",
+      "c03-aerial-approach": "03 Aerial Approach",
+      "c04-tower-reveal": "04 Tower Reveal",
+      "c05-building-idle": "05 Building Idle Motion (loop)",
+      "c06-building-closeup": "06 Building Close-Up",
+      "c07-flyin-z1..z5": "07 Floor Fly-In, one per group of storeys",
+      "c08-interior-arrival": "08 Interior Arrival",
+      "c09-room-living / -bedroom / -balcony": "09 Interior Room Exploration (loops)",
+      "c10-amenity-clubhouse / -partyhall / -lobby-lounge / -lobby-walk / -dining / -retail": "10 Amenities Exploration (loops)",
+      "c11-location-aerial": "Location (loop)",
+      "c12-closing-evening": "Contact (loop)",
+      "c13-about-street": "About (loop)"
     }
-  ],
+  },
   "missingClientAssets": [
-    "Unblurred, configuration-specific floor plans for 3 BHK and 4 BHK (the published plan image is blurred and the same file is used for both).",
-    "Raw, caption-free walkthrough or fly-through footage (the official film has burned-in titles and stock clips).",
-    "Drone or verified location footage of Sector 86 and the listed landmarks.",
-    "Renders of residence rooms beyond the single living/dining interior: bedrooms, kitchen, balcony.",
-    "Clubhouse interior renders explicitly identified as the 10,000 sq ft clubhouse, and renders of the 17th-floor wellness sanctuary.",
-    "Confirmed amenity list (gym, pool, yoga, party hall, retail and meditation appear in official imagery or the film but are not confirmed in the official amenity text).",
-    "RERA registration number once granted.",
-    "Vector logo files (SVG) and written brand guidelines.",
-    "Licence confirmation for the 'against' typeface on a new web property."
+    "The ATARA reference recording itself (no file reached this session).",
+    "Official Ellington 86 logo lockup (only the SID Realtech logo is published; the wordmark is set in the official display typeface).",
+    "Unblurred floor plans for each residence type and the approved floor-plate drawing with apartment boundaries.",
+    "Raw, caption-free walkthrough footage and higher-resolution interior renders (bedrooms, kitchen, foyer, balcony).",
+    "Drone or verified aerial footage of Sector 86 for the city approach (currently an illustrative cloud descent onto the official aerial render).",
+    "Construction-stage footage, if a construction-to-completion reveal is wanted.",
+    "Renders of the 17th-floor wellness sanctuary.",
+    "Floor-by-floor residence schedule (which types are on which floor) for live floor information.",
+    "Vector logo files and licence confirmation for the 'against' typeface."
+  ],
+  "unverified": [
+    "Carpet areas: sidrealtech.com publishes 3 BHK 2,200 sq ft and 4 BHK 3,200 sq ft as carpet area; the RERA filing records 122.33 sq m (48 apartments), 106.63 sq m (8) and 142.65 sq m (2). These do not agree and must be reconciled before public release.",
+    "Possession: the website says July 2029; the RERA completion date is 18 December 2030.",
+    "Floor numbering: the explorer counts the 14 balcony levels visible in the render. Which official floor number each is, and whether the crown level holds residences or the wellness sanctuary, is not published.",
+    "Housing category, eligibility conditions and required marketing disclosures: not stated on the public RERA pages read; the registration certificate PDF should be checked by the client.",
+    "Bedroom, balcony, clubhouse and party hall visuals come from the official film at 1080p; whether they depict final Ellington 86 designs is not stated by the developer.",
+    "Amenity list: clubhouse (10,000 sq ft) and the 17th-floor wellness sanctuary are in the official text; party hall, retail and lobby appear only in official imagery or the film.",
+    "The ATARA reference recording was not received in this workspace, so interaction parity with it has not been checked frame by frame."
   ]
 }

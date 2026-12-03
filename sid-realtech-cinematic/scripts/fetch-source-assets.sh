@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 mkdir -p source-assets
 node -e '
 const m = require("./asset-manifest.json");
-for (const a of m.assets) if (a.sourceFile) console.log(a.sourceFile + "\t" + a.sourceUrl);
+for (const a of m.assets) if (a.sourceFile && a.sourceUrl) console.log(a.sourceFile + "\t" + a.sourceUrl);
 ' | while IFS=$'\t' read -r file url; do
   if [ ! -s "source-assets/$file" ]; then
     echo "fetch $file"

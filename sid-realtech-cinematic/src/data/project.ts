@@ -1,8 +1,8 @@
 /**
  * Verified Ellington 86 project information.
  *
- * Every value below was read from SID Realtech's own published materials on
- * 2026-12-03. `source` keys point at the entries in asset-manifest.json
+ * Every value below was read from SID Realtech's own published materials or the
+ * Haryana RERA portal on 2026-12-03. `source` keys point at the entries in asset-manifest.json
  * ("sources"). Do not add configurations, prices, sizes, inventory, amenities
  * or travel times that are not in an official source.
  */
@@ -13,6 +13,8 @@ export const SOURCES = {
   disclaimer: "https://sidrealtech.com/disclaimer",
   contact: "https://sidrealtech.com/contact-us",
   about: "https://sidrealtech.com/about-us",
+  rera: "https://haryanarera.gov.in/view_project/searchprojectDetail/4188",
+  reraForm: "https://haryanarera.gov.in/view_project/project_preview_open/4188",
 } as const;
 
 export const developer = {
@@ -101,12 +103,29 @@ export const project = {
   mapEmbedUrl:
     "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d28076.2430235644!2d77.342169!3d28.403249!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cdd02214f4257%3A0xdc7d1a99aa1ec817!2sSector%2086%2C%20Faridabad%2C%20Haryana%20121007%2C%20India!5e0!3m2!1sen!2sus!4v1780040164975!5m2!1sen!2sus",
   mapLinkUrl: "https://www.google.com/maps/search/?api=1&query=Sector+86+Faridabad+Haryana",
+  /**
+   * Read from the Haryana RERA portal on 2026-12-03 (SOURCES.rera, SOURCES.reraForm).
+   * The registration is in the promoter's name; the website brand is SID Realtech.
+   */
   rera: {
-    registered: false,
-    number: null as string | null,
-    // Wording follows section 5 of the official disclaimer page.
+    registered: true,
+    number: "HRERA-PKL-FBD-988-2026" as string | null,
+    promoter: "Trikaayn Real Estate LLP",
+    approvalDate: "29 September 2026",
+    registeredName: "ELLINGTON-86",
+    registeredAddress: "Village Baselwa, Sector 86, Faridabad",
+    completionDate: "18 December 2030",
+    towers: 1,
+    apartments: 58,
+    /** Carpet areas exactly as recorded in Form REP-I Part C (square metres). */
+    apartmentTypes: [
+      { carpetSqM: "122.33", count: 48 },
+      { carpetSqM: "106.63", count: 8 },
+      { carpetSqM: "142.65", count: 2 },
+    ],
+    portalUrl: "https://haryanarera.gov.in/view_project/searchprojectDetail/4188",
     statement:
-      "Ellington 86 by SID Realtech is currently in the process of obtaining RERA registration under the applicable Haryana Real Estate (Regulation and Development) Act. The RERA registration number will be updated upon receipt. No booking, sale, or allotment shall be deemed final until RERA registration is obtained and all applicable documentation is executed.",
+      "Ellington-86 is registered with the Haryana Real Estate Regulatory Authority, Panchkula, under registration no. HRERA-PKL-FBD-988-2026. Promoter: Trikaayn Real Estate LLP. Details: haryanarera.gov.in.",
   },
   disclaimer:
     "All images and videos are artistic impressions and computer-generated renderings for illustrative purposes only; the actual development may differ. Prices are indicative, exclude applicable taxes and charges, and are subject to change. *Starting price as published by SID Realtech. Information on this page is for general guidance and is not an offer or legal commitment.",
@@ -119,6 +138,8 @@ export const project = {
 export const flags = {
   /** The only published plan image is intentionally blurred and is the same file for 3 and 4 BHK. */
   floorPlansAvailable: false,
+  /** Per-apartment outlines on the floor plate. Needs the approved floor-plate drawing. */
+  unitBoundariesConfirmed: false,
   /** Lead capture stays off until the client approves it and RERA requirements are verified. */
   leadCaptureEnabled: process.env.NEXT_PUBLIC_LEAD_CAPTURE_ENABLED === "true",
   /** Optional endpoint for approved lead capture. Never point at a fictional CRM. */

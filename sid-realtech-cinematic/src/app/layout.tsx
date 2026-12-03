@@ -36,14 +36,14 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico" },
 };
 
-export const viewport: Viewport = { themeColor: "#0d0b09", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0d0b09", colorScheme: "dark", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${sans.variable} ${serif.variable} ${display.variable}`}>
       <head>
-        <link rel="preload" as="image" href="/assets/posters/s01-opening-desktop.webp" media="not all and (max-width: 767px)" fetchPriority="high" />
-        <link rel="preload" as="image" href="/assets/posters/s01-opening-mobile.webp" media="(max-width: 767px)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/posters/c01-cloud-opening-desktop.webp" media="not all and ((max-aspect-ratio: 4/5) or (max-width: 767px))" fetchPriority="high" />
+        <link rel="preload" as="image" href="/assets/posters/c01-cloud-opening-mobile.webp" media="(max-aspect-ratio: 4/5) or (max-width: 767px)" fetchPriority="high" />
       </head>
       <body>{children}</body>
     </html>

@@ -9,3 +9,4 @@ next-env.d.ts
 !.env.example
 *.lossless.mkv
 ellington-86-netlify-drop.zip
+__pycache__/
