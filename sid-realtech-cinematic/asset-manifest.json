@@ -1,0 +1,572 @@
+{
+  "generated": "2026-12-03",
+  "project": "Ellington 86 by SID Realtech",
+  "method": "Assets were read from the public sidrealtech.com website, its public project API and the public media hosts it references. No access restrictions were bypassed.",
+  "sources": {
+    "projectPage": "https://sidrealtech.com/projects/ellington-86",
+    "projectApi": "https://admin.sidrealtech.com/api/projects/slug/ellington-86",
+    "homePage": "https://sidrealtech.com/",
+    "disclaimer": "https://sidrealtech.com/disclaimer",
+    "contact": "https://sidrealtech.com/contact-us",
+    "about": "https://sidrealtech.com/about-us"
+  },
+  "assets": [
+    {
+      "sourceFile": "hero-1.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038297/sid-realtech/1780038296411-heroBanner01.webp",
+      "assetType": "render",
+      "description": "Lobby interior render",
+      "status": "used",
+      "usedIn": "s04-enter (Enter the residence)",
+      "localPath": "source-assets/hero-1.webp"
+    },
+    {
+      "sourceFile": "hero-2.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038303/sid-realtech/1780038301659-heroBanner2.webp",
+      "assetType": "render",
+      "description": "Tower elevation render, daytime",
+      "status": "used",
+      "usedIn": "s02-reveal; Open Graph image",
+      "localPath": "source-assets/hero-2.webp"
+    },
+    {
+      "sourceFile": "hero-3.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038307/sid-realtech/1780038305945-heroBanner3.webp",
+      "assetType": "render",
+      "description": "Aerial render of tower in context",
+      "status": "used",
+      "usedIn": "s07-location",
+      "localPath": "source-assets/hero-3.webp"
+    },
+    {
+      "sourceFile": "hero-4.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038318/sid-realtech/1780038315324-heroBanner4.webp",
+      "assetType": "render",
+      "description": "Interior render, living and dining",
+      "status": "used",
+      "usedIn": "s05-interior",
+      "localPath": "source-assets/hero-4.webp"
+    },
+    {
+      "sourceFile": "hero-5.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038324/sid-realtech/1780038321323-heroBanner5.webp",
+      "assetType": "render",
+      "description": "Podium / street-level render",
+      "status": "used",
+      "usedIn": "s03-architecture (second shot)",
+      "localPath": "source-assets/hero-5.webp"
+    },
+    {
+      "sourceFile": "hl-floors.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038695/sid-realtech/1780038694459-17-Floors.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (floors)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-floors.webp"
+    },
+    {
+      "sourceFile": "hl-exclusive-residences.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038752/sid-realtech/1780038751058-58-Exclusive-Residences.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (exclusive residences)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-exclusive-residences.webp"
+    },
+    {
+      "sourceFile": "hl-residences-per-floor.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038788/sid-realtech/1780038786556-Elegant-lobby.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (residences per floor)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-residences-per-floor.webp"
+    },
+    {
+      "sourceFile": "hl-private-clubhouse.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038814/sid-realtech/1780038813022-Clubhouse.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (private clubhouse)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-private-clubhouse.webp"
+    },
+    {
+      "sourceFile": "hl-premium-road-frontages-45m--24.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038883/sid-realtech/1780038881960-2-Premium.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (premium road frontages 45m  24)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-premium-road-frontages-45m--24.webp"
+    },
+    {
+      "sourceFile": "hl-from-mumbai-expressway.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038908/sid-realtech/1780038907385-500-Mtrs-Expressway.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (from mumbai expressway)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-from-mumbai-expressway.webp"
+    },
+    {
+      "sourceFile": "hl-possession.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038936/sid-realtech/1780038933853-July-Possession.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (possession)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-possession.webp"
+    },
+    {
+      "sourceFile": "hl-construction-technology.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780038959/sid-realtech/1780038958299-MIVAN-Technology.webp",
+      "assetType": "card-image",
+      "description": "Highlight card image (construction technology)",
+      "status": "excluded",
+      "reason": "428x570 card artwork; too small for full-screen scenes. Clubhouse card shows a pool and a different tower",
+      "localPath": "source-assets/hl-construction-technology.webp"
+    },
+    {
+      "sourceFile": "am-house.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039022/sid-realtech/1780039021320-club-house.webp",
+      "assetType": "render",
+      "description": "Outdoor lounge with swimming pool and palms",
+      "status": "excluded",
+      "reason": "Shows a pool, which is not a confirmed amenity; setting does not match the tower renders",
+      "localPath": "source-assets/am-house.webp"
+    },
+    {
+      "sourceFile": "am-elevation.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039028/sid-realtech/1780039027188-elevation.webp",
+      "assetType": "render",
+      "description": "Evening podium and tower render",
+      "status": "used",
+      "usedIn": "s03-architecture (first shot); s09-closing",
+      "localPath": "source-assets/am-elevation.webp"
+    },
+    {
+      "sourceFile": "am-gym.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039034/sid-realtech/1780039033896-gym.webp",
+      "assetType": "render",
+      "description": "Gym interior",
+      "status": "excluded",
+      "reason": "Generic image; gym not confirmed in the official amenity text",
+      "localPath": "source-assets/am-gym.webp"
+    },
+    {
+      "sourceFile": "am-parking.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039040/sid-realtech/1780039039972-parking.webp",
+      "assetType": "render",
+      "description": "Parking court render",
+      "status": "excluded",
+      "reason": "Not needed for any scene; kept in inventory",
+      "localPath": "source-assets/am-parking.webp"
+    },
+    {
+      "sourceFile": "am-lobbly.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039046/sid-realtech/1780039045466-part-lobbly.webp",
+      "assetType": "render",
+      "description": "Common hall render (file name \"part-lobbly\")",
+      "status": "used",
+      "usedIn": "s06-lifestyle (first shot)",
+      "localPath": "source-assets/am-lobbly.webp"
+    },
+    {
+      "sourceFile": "am-citizen.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039051/sid-realtech/1780039050565-senior-citizen.webp",
+      "assetType": "render",
+      "description": "Senior citizens photograph",
+      "status": "excluded",
+      "reason": "Stock-style photograph, not a project render",
+      "localPath": "source-assets/am-citizen.webp"
+    },
+    {
+      "sourceFile": "am-shop.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039057/sid-realtech/1780039056054-shop.webp",
+      "assetType": "render",
+      "description": "Arched podium arcade render",
+      "status": "used",
+      "usedIn": "s06-lifestyle (second shot)",
+      "localPath": "source-assets/am-shop.webp"
+    },
+    {
+      "sourceFile": "am-yoga.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039067/sid-realtech/1780039065872-yoga.webp",
+      "assetType": "render",
+      "description": "Yoga class photograph",
+      "status": "excluded",
+      "reason": "Stock-style photograph, not a project render",
+      "localPath": "source-assets/am-yoga.webp"
+    },
+    {
+      "sourceFile": "am-background.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039096/sid-realtech/1780039094441-about-sidrealtech.webp",
+      "assetType": "render",
+      "description": "Duplicate of the podium render (hero-5)",
+      "status": "excluded",
+      "reason": "Duplicate",
+      "localPath": "source-assets/am-background.webp"
+    },
+    {
+      "sourceFile": "plan-3bhk.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039240/sid-realtech/1780039240160-plan01.webp",
+      "assetType": "floor-plan",
+      "description": "Layout plan (3 BHK card)",
+      "status": "excluded",
+      "reason": "Image is deliberately blurred on the official site and is byte-identical to the 4 BHK card; floor-plan viewer stays hidden",
+      "localPath": "source-assets/plan-3bhk.webp"
+    },
+    {
+      "sourceFile": "plan-4bhk.webp",
+      "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039282/sid-realtech/1780039281606-plan01.webp",
+      "assetType": "floor-plan",
+      "description": "Layout plan (4 BHK card)",
+      "status": "excluded",
+      "reason": "Identical file to the 3 BHK card",
+      "localPath": "source-assets/plan-4bhk.webp"
+    },
+    {
+      "sourceFile": "logo-main.png",
+      "sourceUrl": "https://sidrealtech.com/images/logo-main.png",
+      "assetType": "site-image",
+      "description": "SID Realtech logo, primary (taupe)",
+      "status": "used",
+      "usedIn": "Converted to WebP without redrawing: public/assets/logos/sid-realtech-logo.webp; favicon mark cropped from it",
+      "localPath": "source-assets/logo-main.png"
+    },
+    {
+      "sourceFile": "footerLogo.png",
+      "sourceUrl": "https://sidrealtech.com/images/footerLogo.png",
+      "assetType": "site-image",
+      "description": "SID Realtech logo, official light variant",
+      "status": "used",
+      "usedIn": "Navigation and footer: public/assets/logos/sid-realtech-logo-light.webp",
+      "localPath": "source-assets/footerLogo.png"
+    },
+    {
+      "sourceFile": "hero-banner.png",
+      "sourceUrl": "https://sidrealtech.com/images/hero-banner.png",
+      "assetType": "site-image",
+      "description": "Banquet hall render from the sidrealtech.com home page",
+      "status": "excluded",
+      "reason": "Not confirmed as an Ellington 86 space; differs from the party hall in the official film",
+      "localPath": "source-assets/hero-banner.png"
+    },
+    {
+      "sourceFile": "projectbanner.jpg",
+      "sourceUrl": "https://sidrealtech.com/images/projectbanner.jpg",
+      "assetType": "site-image",
+      "description": "Wide aerial render",
+      "status": "used",
+      "usedIn": "s01-opening",
+      "localPath": "source-assets/projectbanner.jpg"
+    },
+    {
+      "sourceFile": "about-sidrealtech.png",
+      "sourceUrl": "https://sidrealtech.com/images/about-sidrealtech.png",
+      "assetType": "site-image",
+      "description": "Duplicate of the podium render (hero-5), 10 MB PNG",
+      "status": "excluded",
+      "reason": "Duplicate",
+      "localPath": "source-assets/about-sidrealtech.png"
+    },
+    {
+      "sourceFile": "bottomshap.svg",
+      "sourceUrl": "https://sidrealtech.com/images/ellington/hightlight/bottomshap.svg",
+      "assetType": "site-image",
+      "description": "Decorative SVG from the project highlights section",
+      "status": "excluded",
+      "reason": "Not needed",
+      "localPath": "source-assets/bottomshap.svg"
+    },
+    {
+      "sourceFile": "thoughtful_architecture.webp",
+      "sourceUrl": "https://sidrealtech.com/images/thoughtful_architecture.webp",
+      "assetType": "site-image",
+      "description": "Brand pillar image of a tower at dusk",
+      "status": "excluded",
+      "reason": "Tower design does not match the Ellington 86 renders",
+      "localPath": "source-assets/thoughtful_architecture.webp"
+    },
+    {
+      "sourceFile": "premium_construction_quality.webp",
+      "sourceUrl": "https://sidrealtech.com/images/premium_construction_quality.webp",
+      "assetType": "site-image",
+      "description": "Brand pillar photograph of engineers",
+      "status": "excluded",
+      "reason": "Stock-style photograph",
+      "localPath": "source-assets/premium_construction_quality.webp"
+    },
+    {
+      "sourceFile": "video-hero-clubhouse.mp4",
+      "sourceUrl": "https://ik.imagekit.io/scalemiles/website%20final%20video%20H%20with%20Clubhouse%20text%20.mp4",
+      "assetType": "video",
+      "description": "Official 26 s promotional film, 1920x1080",
+      "status": "excluded",
+      "reason": "Contains burned-in captions and stock lifestyle clips (car, yoga, retail shopper); clean tower footage under 2 s. Raw walkthrough footage requested from client",
+      "localPath": "source-assets/video-hero-clubhouse.mp4"
+    },
+    {
+      "sourceFile": "video-ellington-square.mp4",
+      "sourceUrl": "https://ik.imagekit.io/scalemiles/Elinton-sq%20for%20website%20new%20new%20new%20%20(1)_1.mp4",
+      "assetType": "video",
+      "description": "Official 26 s promotional film, 1250x1100",
+      "status": "excluded",
+      "reason": "Same edit as the 16:9 film in a near-square crop",
+      "localPath": "source-assets/video-ellington-square.mp4"
+    },
+    {
+      "sourceFile": null,
+      "sourceUrl": "https://sidrealtech.com/_next/static/media/against%20regular-s.p.0xr8z79lbtfoy.otf",
+      "assetType": "font",
+      "description": "'against' display typeface used for headings on sidrealtech.com",
+      "status": "used",
+      "usedIn": "Display headings",
+      "localPath": "public/assets/fonts/against-regular.otf",
+      "note": "Font licence for this new site must be confirmed by the client"
+    }
+  ],
+  "sceneVideos": [
+    {
+      "scene": "s01-opening",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "projectbanner.jpg"
+      ],
+      "files": [
+        "public/videos/desktop/s01-opening.mp4",
+        "public/videos/desktop/s01-opening.webm",
+        "public/assets/posters/s01-opening-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s01-opening",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "projectbanner.jpg"
+      ],
+      "files": [
+        "public/videos/mobile/s01-opening.mp4",
+        "public/videos/mobile/s01-opening.webm",
+        "public/assets/posters/s01-opening-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s02-reveal",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "hero-2.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s02-reveal.mp4",
+        "public/videos/desktop/s02-reveal.webm",
+        "public/assets/posters/s02-reveal-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s02-reveal",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "hero-2.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s02-reveal.mp4",
+        "public/videos/mobile/s02-reveal.webm",
+        "public/assets/posters/s02-reveal-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s03-architecture",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "am-elevation.webp",
+        "hero-5.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s03-architecture.mp4",
+        "public/videos/desktop/s03-architecture.webm",
+        "public/assets/posters/s03-architecture-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s03-architecture",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "am-elevation.webp",
+        "hero-5.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s03-architecture.mp4",
+        "public/videos/mobile/s03-architecture.webm",
+        "public/assets/posters/s03-architecture-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s04-enter",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "hero-1.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s04-enter.mp4",
+        "public/videos/desktop/s04-enter.webm",
+        "public/assets/posters/s04-enter-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s04-enter",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "hero-1.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s04-enter.mp4",
+        "public/videos/mobile/s04-enter.webm",
+        "public/assets/posters/s04-enter-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s05-interior",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "hero-4.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s05-interior.mp4",
+        "public/videos/desktop/s05-interior.webm",
+        "public/assets/posters/s05-interior-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s05-interior",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "hero-4.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s05-interior.mp4",
+        "public/videos/mobile/s05-interior.webm",
+        "public/assets/posters/s05-interior-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s06-lifestyle",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "am-lobbly.webp",
+        "am-shop.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s06-lifestyle.mp4",
+        "public/videos/desktop/s06-lifestyle.webm",
+        "public/assets/posters/s06-lifestyle-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s06-lifestyle",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "am-lobbly.webp",
+        "am-shop.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s06-lifestyle.mp4",
+        "public/videos/mobile/s06-lifestyle.webm",
+        "public/assets/posters/s06-lifestyle-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s07-location",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "hero-3.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s07-location.mp4",
+        "public/videos/desktop/s07-location.webm",
+        "public/assets/posters/s07-location-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s07-location",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "hero-3.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s07-location.mp4",
+        "public/videos/mobile/s07-location.webm",
+        "public/assets/posters/s07-location-mobile.webp"
+      ]
+    },
+    {
+      "scene": "s09-closing",
+      "variant": "desktop",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "sources": [
+        "am-elevation.webp"
+      ],
+      "files": [
+        "public/videos/desktop/s09-closing.mp4",
+        "public/videos/desktop/s09-closing.webm",
+        "public/assets/posters/s09-closing-desktop.webp"
+      ]
+    },
+    {
+      "scene": "s09-closing",
+      "variant": "mobile",
+      "resolution": "1080x1920",
+      "fps": 30,
+      "sources": [
+        "am-elevation.webp"
+      ],
+      "files": [
+        "public/videos/mobile/s09-closing.mp4",
+        "public/videos/mobile/s09-closing.webm",
+        "public/assets/posters/s09-closing-mobile.webp"
+      ]
+    }
+  ],
+  "missingClientAssets": [
+    "Unblurred, configuration-specific floor plans for 3 BHK and 4 BHK (the published plan image is blurred and the same file is used for both).",
+    "Raw, caption-free walkthrough or fly-through footage (the official film has burned-in titles and stock clips).",
+    "Drone or verified location footage of Sector 86 and the listed landmarks.",
+    "Renders of residence rooms beyond the single living/dining interior: bedrooms, kitchen, balcony.",
+    "Clubhouse interior renders explicitly identified as the 10,000 sq ft clubhouse, and renders of the 17th-floor wellness sanctuary.",
+    "Confirmed amenity list (gym, pool, yoga, party hall, retail and meditation appear in official imagery or the film but are not confirmed in the official amenity text).",
+    "RERA registration number once granted.",
+    "Vector logo files (SVG) and written brand guidelines.",
+    "Licence confirmation for the 'against' typeface on a new web property."
+  ]
+}

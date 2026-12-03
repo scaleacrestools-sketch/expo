@@ -1,0 +1,35 @@
+# Netlify deploys Next.js through its OpenNext adapter (auto-installed for Next sites).
+# If this folder lives inside a larger repository, set "Base directory" to
+# sid-realtech-cinematic in the Netlify UI (or keep this file at that base).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Keep the preview out of search engines until the client approves public release.
+  NEXT_PUBLIC_ALLOW_INDEXING = "false"
+  # Lead capture stays off until approved and RERA requirements are verified.
+  NEXT_PUBLIC_LEAD_CAPTURE_ENABLED = "false"
+
+# Scene videos and posters are versioned by file name changes only, so cache for
+# a week and revalidate in the background. Range requests (video seeking) are
+# served by Netlify's CDN.
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+    Accept-Ranges = "bytes"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
