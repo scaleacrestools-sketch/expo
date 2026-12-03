@@ -1,0 +1,146 @@
+[
+  {
+    "viewport": "320x568",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "36px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "svg",
+      "rect",
+      "g",
+      "rect",
+      "g"
+    ]
+  },
+  {
+    "viewport": "360x780",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "36px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "svg",
+      "rect",
+      "g",
+      "rect",
+      "rect"
+    ]
+  },
+  {
+    "viewport": "375x812",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "36px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg",
+      "path"
+    ]
+  },
+  {
+    "viewport": "390x844",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "36.44px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg",
+      "path"
+    ]
+  },
+  {
+    "viewport": "430x932",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "37.88px",
+      "lines": 2
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg",
+      "path"
+    ]
+  },
+  {
+    "viewport": "768x1024",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "50.048px",
+      "lines": 2
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg",
+      "path"
+    ]
+  },
+  {
+    "viewport": "1024x768",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "59.264px",
+      "lines": 4
+    },
+    "errors": [],
+    "wideElements": [
+      "svg",
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg"
+    ]
+  },
+  {
+    "viewport": "1440x900",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "66px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg"
+    ]
+  },
+  {
+    "viewport": "1920x1080",
+    "horizontalScroll": false,
+    "h1": {
+      "size": "66px",
+      "lines": 3
+    },
+    "errors": [],
+    "wideElements": [
+      "ul.marquee-track.items-center",
+      "li.flex.shrink-0",
+      "li.flex.shrink-0",
+      "span.flex.h-8",
+      "svg"
+    ]
+  }
+]
