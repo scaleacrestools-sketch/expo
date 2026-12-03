@@ -11,9 +11,9 @@ export function VoiceSphere({ level, speaker, active, reduced, className = '' }:
     const cv = ref.current; if (!cv) return; const ctx = cv.getContext('2d'); if (!ctx) return;
     const N = 2600; const pts = new Float32Array(N * 3); const g = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2; const r = Math.sqrt(1 - y * y); const th = g * i; pts[i * 3] = Math.cos(th) * r; pts[i * 3 + 1] = y; pts[i * 3 + 2] = Math.sin(th) * r; }
-    let w = 0, h = 0, raf = 0, t = 0, lv = 0, warm = 0, last = performance.now();
+    let w = 0, h = 0, raf = 0, t = 2.4, running = false, lv = 0, warm = 0, last = performance.now();
     const size = () => { const d = Math.min(2, window.devicePixelRatio || 1); const b = cv.getBoundingClientRect(); w = b.width; h = b.height; cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); };
-    size(); const ro = new ResizeObserver(size); ro.observe(cv);
+    size();
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
       lv += (live.current.level - lv) * 0.14; warm += ((live.current.speaker === 'buyer' ? 1 : 0) - warm) * 0.06;
@@ -46,8 +46,10 @@ export function VoiceSphere({ level, speaker, active, reduced, className = '' }:
         }
       }
       ctx.globalCompositeOperation = 'source-over';
-      if (!reduced && active) raf = requestAnimationFrame(draw);
+      running = !reduced && active; if (running) raf = requestAnimationFrame(draw);
     };
+    // A resize clears the canvas; when the loop is not running (reduced motion or off-screen) repaint one frame.
+    const ro = new ResizeObserver(() => { size(); if (!running) draw(performance.now()); }); ro.observe(cv);
     raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [active, reduced]);

@@ -85,11 +85,11 @@ export function Hero01({ embedded = false }: { embedded?: boolean }) {
             </div>
 
             {/* Buyer qualification result: written as the call proceeds */}
-            <div className="v6-surface relative mt-4 p-5 lg:mx-7 lg:-mt-9 lg:grid lg:grid-cols-[140px_minmax(0,1fr)] lg:gap-x-6 lg:px-6 lg:py-4" data-testid="v6-01-result">
+            <div className="v6-surface relative mt-4 p-5 lg:mx-7 lg:-mt-9 lg:grid lg:grid-cols-[124px_minmax(0,1fr)] lg:gap-x-5 lg:px-5 lg:py-4" data-testid="v6-01-result">
               <div><p className="v6-mono text-[#667085]">Buyer qualification</p>
               <p className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-[#171923]">{story.buyer.name}</p>
               <p className="mt-0.5 text-[12px] text-[#667085]">{story.buyer.source} enquiry</p></div>
-              <ul className="mt-3 grid gap-x-5 gap-y-2 text-[13px] lg:mt-0 lg:grid-cols-4">
+              <ul className="mt-3 grid gap-x-4 gap-y-2 text-[13px] lg:mt-0 lg:grid-cols-4 lg:text-[12.5px]">
                 {fields.map((f) => { const on = !!f.v && v.linesShown >= f.after;
                   return <li key={f.k} className="flex items-center justify-between gap-3 lg:flex-col lg:items-start lg:justify-start lg:gap-1"><span className="text-[#667085]">{f.k}</span>{on ? <span className="v6-pop inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#171923]"><Check size={13} className="text-[var(--ok)]" strokeWidth={3} />{f.v}</span> : <span className="whitespace-nowrap text-[#98a2b3]">{f.v ? 'Listening…' : 'Pending'}</span>}</li>; })}
               </ul>
