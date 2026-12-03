@@ -148,3 +148,5 @@ export const flags = {
 
 /** Floor plans supplied by the client go here once floorPlansAvailable is true. */
 export const floorPlans: { id: string; title: string; image: string; carpetArea: string }[] = [];
+
+export const DIRECTIONS_URL = "https://www.google.com/maps/dir/?api=1&destination=Sector+86%2C+Faridabad%2C+Haryana";

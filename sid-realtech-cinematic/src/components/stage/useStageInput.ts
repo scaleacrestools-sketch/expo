@@ -4,17 +4,39 @@ import { useEffect } from "react";
 import { MOBILE_QUERY } from "@/lib/assets";
 import { useScene } from "@/scene/store";
 import type { SceneId } from "@/scene/types";
+import { AMENITIES, ROOMS } from "@/scene/content";
 
 const HASH: Record<string, SceneId> = {
   explore: "BUILDING_EXPLORER",
+  tower: "BUILDING_EXPLORER",
   residences: "BUILDING_EXPLORER",
   tour: "INTERIOR_TOUR",
   plans: "FLOOR_PLATE",
   lifestyle: "LIFESTYLE",
-  location: "LOCATION",
-  about: "ABOUT",
-  contact: "CONTACT",
+  aerial: "LOCATION",
 };
+/** Pages that used to be scenes now live at their own URL. */
+const MOVED: Record<string, string> = { location: "/location", about: "/about", contact: "/contact" };
+
+/** "#tour-bedroom" or "#lifestyle-gym" deep-links to a specific room or amenity. */
+function applyHash() {
+  const raw = window.location.hash.replace("#", "");
+  if (!raw) return;
+  if (MOVED[raw]) return window.location.replace(MOVED[raw]);
+  const [key, sub] = raw.split(/-(.+)/);
+  const target = HASH[key];
+  if (!target) return;
+  const s = useScene.getState();
+  s.go(target);
+  if (sub && key === "tour") {
+    const i = ROOMS.findIndex((r) => r.id === sub);
+    if (i >= 0) s.setRoom(i);
+  }
+  if (sub && key === "lifestyle") {
+    const i = AMENITIES.findIndex((a) => a.id === sub);
+    if (i >= 0) s.setAmenity(i);
+  }
+}
 
 /** Picks the asset variant and wires scroll, touch and keyboard to the scene controller. */
 export function useStageInput() {
@@ -32,8 +54,8 @@ export function useStageInput() {
       });
     };
     device();
-    const target = HASH[window.location.hash.replace("#", "")];
-    if (target) useScene.getState().go(target);
+    applyHash();
+    window.addEventListener("hashchange", applyHash);
 
     const blocked = (t: EventTarget | null) =>
       useScene.getState().menuOpen || !!document.querySelector("dialog[open]") || (t instanceof Element && !!t.closest("[data-scrollable]"));
@@ -101,6 +123,7 @@ export function useStageInput() {
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", device);
+      window.removeEventListener("hashchange", applyHash);
       mobile.removeEventListener("change", device);
       reduce.removeEventListener("change", device);
     };

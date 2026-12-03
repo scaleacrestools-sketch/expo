@@ -48,7 +48,7 @@
       "description": "Interior render, living and dining",
       "status": "used",
       "localPath": "source-assets/hero-4.webp",
-      "usedIn": "c07-flyin (interior half), c08-interior-arrival, c09-room-living"
+      "usedIn": "c07-flyin (interior half), c08-interior-arrival, c09-room-living, c09-room-dining, c09-room-view"
     },
     {
       "sourceFile": "hero-5.webp",
@@ -154,18 +154,20 @@
       "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039034/sid-realtech/1780039033896-gym.webp",
       "assetType": "render",
       "description": "Gym interior",
-      "status": "excluded",
-      "reason": "Generic image; gym not confirmed in the official amenity text",
-      "localPath": "source-assets/am-gym.webp"
+      "status": "used",
+      "localPath": "source-assets/am-gym.webp",
+      "usedIn": "c10-amenity-gym; /amenities",
+      "note": "Published in the official amenities gallery but stock-style; shown with an on-screen note asking the client to confirm it represents the project."
     },
     {
       "sourceFile": "am-parking.webp",
       "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039040/sid-realtech/1780039039972-parking.webp",
       "assetType": "render",
       "description": "Parking court render",
-      "status": "excluded",
-      "reason": "Not needed for any scene; kept in inventory",
-      "localPath": "source-assets/am-parking.webp"
+      "status": "used",
+      "localPath": "source-assets/am-parking.webp",
+      "usedIn": "c10-amenity-parking; /amenities",
+      "note": "Published in the official amenities gallery; shown with an on-screen client-confirmation note."
     },
     {
       "sourceFile": "am-lobbly.webp",
@@ -181,9 +183,10 @@
       "sourceUrl": "https://res.cloudinary.com/dsmxmmdtt/image/upload/v1780039051/sid-realtech/1780039050565-senior-citizen.webp",
       "assetType": "render",
       "description": "Senior citizens photograph",
-      "status": "excluded",
-      "reason": "Stock-style photograph, not a project render",
-      "localPath": "source-assets/am-citizen.webp"
+      "status": "used",
+      "localPath": "source-assets/am-citizen.webp",
+      "usedIn": "c10-amenity-seniors; /amenities",
+      "note": "Published in the official amenities gallery but stock-style; shown with an on-screen client-confirmation note."
     },
     {
       "sourceFile": "am-shop.webp",
@@ -309,7 +312,7 @@
       "description": "Official 26 s promotional film, 1920x1080",
       "status": "used",
       "localPath": "source-assets/video-hero-clubhouse.mp4",
-      "usedIn": "Caption-free moments only: 3.62-4.95 s real camera move -> c10-amenity-lobby-walk; stills at 5.15 s -> c09-room-bedroom, 14.8 s -> c09-room-balcony, 11.3 s -> c10-amenity-clubhouse, 16.15 s -> c10-amenity-partyhall. Captioned and stock lifestyle passages (car, yoga, retail shopper) are not used."
+      "usedIn": "Caption-free moments only: 3.62-4.95 s real camera move -> c10-amenity-lobby-walk; stills at 5.15 s -> c09-room-bedroom, 14.8 s -> c09-room-balcony, 11.3 s -> c10-amenity-clubhouse, 16.15 s -> c10-amenity-partyhall, 6.94 s -> c10-amenity-meditation, 9.40 s -> c10-amenity-yoga. The meditation and yoga frames are lifestyle footage and carry an on-screen client-confirmation note. Captioned passages and the car and retail-shopper passages are not used."
     },
     {
       "sourceFile": "video-ellington-square.mp4",
@@ -357,7 +360,14 @@
       "c10-amenity-clubhouse / -partyhall / -lobby-lounge / -lobby-walk / -dining / -retail": "10 Amenities Exploration (loops)",
       "c11-location-aerial": "Location (loop)",
       "c12-closing-evening": "Contact (loop)",
-      "c13-about-street": "About (loop)"
+      "c13-about-street": "About (loop)",
+      "c09-room-dining": "09 Dining Area (loop)",
+      "c09-room-view": "09 Window & View (loop)",
+      "c10-amenity-meditation": "10 Meditation Centre (loop)",
+      "c10-amenity-yoga": "10 Yoga Area (loop)",
+      "c10-amenity-gym": "10 Gymnasium (loop)",
+      "c10-amenity-seniors": "10 Senior Citizens' Lounge (loop)",
+      "c10-amenity-parking": "10 Parking Court (loop)"
     }
   },
   "missingClientAssets": [
@@ -369,7 +379,16 @@
     "Construction-stage footage, if a construction-to-completion reveal is wanted.",
     "Renders of the 17th-floor wellness sanctuary.",
     "Floor-by-floor residence schedule (which types are on which floor) for live floor information.",
-    "Vector logo files and licence confirmation for the 'against' typeface."
+    "Vector logo files and licence confirmation for the 'against' typeface.",
+    "Entrance foyer render",
+    "Kitchen render",
+    "Additional bedroom renders",
+    "Bathroom render",
+    "Approved floor-plate drawing with apartment boundaries",
+    "Unblurred 3 BHK and 4 BHK unit plans",
+    "Floor-specific views from balconies (for real time-of-day and view simulation)",
+    "Brochure PDF",
+    "Construction progress photographs"
   ],
   "unverified": [
     "Carpet areas: sidrealtech.com publishes 3 BHK 2,200 sq ft and 4 BHK 3,200 sq ft as carpet area; the RERA filing records 122.33 sq m (48 apartments), 106.63 sq m (8) and 142.65 sq m (2). These do not agree and must be reconciled before public release.",

@@ -4,5 +4,6 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = process.env.URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  return [{ url: base, lastModified: new Date("2026-12-03"), changeFrequency: "monthly", priority: 1 }];
+  const paths = ["", "/residences", "/amenities", "/location", "/about", "/specifications", "/gallery", "/contact", "/privacy-policy", "/disclaimer"];
+  return paths.map((p) => ({ url: base + p, lastModified: new Date("2026-12-03"), changeFrequency: "monthly" as const, priority: p ? 0.7 : 1 }));
 }

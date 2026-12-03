@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { AMENITIES, ROOMS } from "./content";
+import { AMENITIES, ROOMS, type TimeOfDay } from "./content";
 import { LEVELS } from "./floors";
 import type { Mode, SceneId, TransitionState, UnitId, Variant } from "./types";
 
@@ -29,6 +29,10 @@ interface SceneState {
   /** Letterbox instead of crop on very wide or squarish screens so the whole tower stays in frame. */
   contain: boolean;
   menuOpen: boolean;
+  /** Illustrative lighting inside the residence. "afternoon" = the render as published. */
+  timeOfDay: TimeOfDay;
+  /** Information panel: open, minimised to its header, or hidden behind a small reopen button. */
+  sheet: "open" | "mini" | "closed";
 
   setDevice: (d: { variant: Variant; mode: Mode; contain: boolean }) => void;
   setTransition: (t: TransitionState) => void;
@@ -48,6 +52,9 @@ interface SceneState {
   setRoom: (i: number) => void;
   setAmenity: (i: number) => void;
   selectUnit: (u: UnitId | null) => void;
+  setTime: (t: TimeOfDay) => void;
+  setSheet: (s: "open" | "mini" | "closed") => void;
+  openPlans: (from: SceneId) => void;
 }
 
 const SECONDARY: SceneId[] = ["LIFESTYLE", "LOCATION", "ABOUT", "CONTACT"];
@@ -69,6 +76,8 @@ export const useScene = create<SceneState>((set, get) => ({
   mode: "video",
   contain: false,
   menuOpen: false,
+  timeOfDay: "afternoon",
+  sheet: "open",
 
   setDevice: (d) => set(d),
   setTransition: (transition) => set({ transition }),
@@ -78,13 +87,14 @@ export const useScene = create<SceneState>((set, get) => ({
   go: (scene) => {
     const s = get();
     if (scene === s.scene) return set({ menuOpen: false });
-    const patch: Partial<SceneState> = { scene, targetScene: scene, progress: 0, menuOpen: false, hoverLevel: null };
+    const patch: Partial<SceneState> = { scene, targetScene: scene, progress: 0, menuOpen: false, hoverLevel: null, sheet: "open" };
     if (SECONDARY.includes(scene) && !SECONDARY.includes(s.scene)) {
       patch.returnTo = JOURNEY.includes(s.scene) || s.scene === "FLOOR_FLY_IN" || s.scene === "FACADE" ? "BUILDING_EXPLORER" : s.scene;
     }
     if (scene === "BUILDING_EXPLORER") patch.scene = patch.targetScene = s.level ? "FLOOR_SELECTION" : "BUILDING_EXPLORER";
     if (scene === "INTERIOR_TOUR") patch.roomPhase = "loop";
     if (scene === "FLOOR_PLATE") patch.unit = null;
+    if (scene === "FLOOR_PLATE" && (s.scene === "INTERIOR_TOUR")) patch.returnTo = "INTERIOR_TOUR";
     if (scene === "INTRO") Object.assign(patch, { level: null, unit: null, room: 0 });
     set(patch);
   },
@@ -167,5 +177,11 @@ export const useScene = create<SceneState>((set, get) => ({
   },
   setRoom: (i) => set({ room: wrap(i, ROOMS.length), roomPhase: "loop" }),
   setAmenity: (i) => set({ amenity: wrap(i, AMENITIES.length) }),
-  selectUnit: (unit) => set({ unit, scene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE", targetScene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE" }),
+  selectUnit: (unit) => set({ unit, sheet: "open", scene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE", targetScene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE" }),
+  setTime: (timeOfDay) => set({ timeOfDay }),
+  setSheet: (sheet) => set({ sheet }),
+  openPlans: (from) => {
+    set({ returnTo: from === "INTERIOR_TOUR" ? "INTERIOR_TOUR" : "BUILDING_EXPLORER" });
+    get().go("FLOOR_PLATE");
+  },
 }));

@@ -342,46 +342,59 @@ def interior_frame(size, variant, zoom, blur=0.0):
     return fr
 
 
+ROOM_START = {"desktop": (760, 1240, 1760), "mobile": (520, 1000, 960)}  # first framing of the living-room clip
+
+
 def c07_flyin(size, t, T, variant, zone):
+    """Dolly toward the selected storey, through a bloom of window light, into the residence.
+
+    No mask or invented geometry: the exterior half is the official aerial render, the
+    interior half is the official living render, joined by light rather than a shaped cut-out.
+    """
     W, H = size
     img = load("hero-3.webp")
     p = t / T
     c0x, c0y, w0 = EXPLORER[variant]
     tx, ty = FLY_TARGETS[zone]
-    w1 = 360 if variant == "desktop" else 230
-    zi = ease_in(p) * 0.65 + ease_in_out(p) * 0.35
+    w1 = 640 if variant == "desktop" else 400
+    zi = ease_in(p) * 0.55 + ease_in_out(p) * 0.45
     w = w0 * (w1 / w0) ** zi
-    s = 1 - ease_in_out(min(1, p * 1.25))
+    s = 1 - ease_in_out(min(1, p * 1.15))
     cx, cy = tx + (c0x - tx) * s, ty + (c0y - ty) * s
     fr = view(img, cx, cy, w, size)
-    k = smooth(0.35, 0.9, p)
+    k = smooth(0.3, 0.75, p)  # speed: radial streak from a slightly larger copy
     if k > 0:
-        z = 1 + 0.05 * k
+        z = 1 + 0.045 * k
         zoomed = fr.transform(size, Image.EXTENT, (W / 2 - W / (2 * z), H / 2 - H / (2 * z), W / 2 + W / (2 * z), H / 2 + H / (2 * z)), Image.BILINEAR)
-        fr = Image.blend(fr, zoomed, 0.5 * k).filter(ImageFilter.GaussianBlur(3.5 * k * (W / 1920)))
-    q = smooth(0.52, 1.0, p)
+        fr = Image.blend(fr, zoomed, 0.45 * k)
+    if size not in GLOW:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        GLOW[size] = (xx / W, yy / H)
+    X, Y = GLOW[size]
+    ox = 0.5 + (tx - cx) / w
+    oy = 0.5 + (ty - cy) / (w * H / W)
+    b = smooth(0.5, 0.78, p) * (1 - smooth(0.82, 1.0, p))  # window-light bloom
+    arr = np.asarray(fr).astype(np.float32)
+    if b > 0:
+        r = np.sqrt(((X - ox) * W / H) ** 2 + (Y - oy) ** 2)
+        g = np.clip(1 - r / (0.35 + 1.6 * b), 0, 1) ** 1.5 * (0.35 + 0.6 * b)
+        arr = arr + (np.array([255, 244, 228], np.float32) - arr) * np.clip(g * b * 1.25, 0, 0.92)[..., None]
+    q = smooth(0.62, 0.97, p)
     if q > 0:
-        # window-shaped mask: the selected window opens until the residence fills the screen
-        win_w, win_h = (88, 64)
-        scale = W / w
-        rw0, rh0 = win_w * scale, win_h * scale
-        rw = lerp(rw0, W * 1.08, ease_in(q) * 0.6 + q * 0.4)
-        rh = lerp(rh0, H * 1.08, ease_in(q) * 0.6 + q * 0.4)
-        ox = W / 2 + (tx - cx) * scale
-        oy = H / 2 + (ty - cy) * scale
-        ox, oy = lerp(ox, W / 2, q), lerp(oy, H / 2, q)
-        mask = Image.new("L", size, 0)
-        ImageDraw.Draw(mask).rounded_rectangle((ox - rw / 2, oy - rh / 2, ox + rw / 2, oy + rh / 2), radius=int(min(rw, rh) * 0.04), fill=255)
-        mask = mask.filter(ImageFilter.GaussianBlur((10 + 26 * q * (1 - q) * 4) * (W / 1920)))
-        inside = interior_frame(size, variant, lerp(1.9, ARRIVAL_ZOOM, ease_out(q)), blur=4 * (1 - q) * (W / 1920))
-        fr = Image.composite(inside, fr, mask)
-        if q >= 0.999: fr = interior_frame(size, variant, ARRIVAL_ZOOM)
-    return fr
+        inside = np.asarray(interior_frame(size, variant, lerp(1.7, ARRIVAL_ZOOM, ease_out(q)), blur=7 * (1 - q) * (W / 1920))).astype(np.float32)
+        arr = arr * (1 - q) + inside * q
+    if p >= 0.999:
+        return interior_frame(size, variant, ARRIVAL_ZOOM)
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
 def c08_arrival(size, t, T, variant):
-    p = ease_out(t / T)
-    return interior_frame(size, variant, lerp(ARRIVAL_ZOOM, 1.0, p))
+    """The camera settles and turns toward the living area: ends on the living clip's first frame."""
+    p = ease_in_out(t / T)
+    cx, cy, w = INTERIOR[variant]
+    a = (cx, cy, w / ARRIVAL_ZOOM)
+    b = ROOM_START[variant]
+    return view(load("hero-4.webp"), *(lerp(a[i], b[i], p) for i in range(3)), size)
 
 
 def pushloop(name, desk, mob, max_w=None):
@@ -416,11 +429,18 @@ CLIPS = {
     "c07-flyin-z4": (3.4, lambda s, t, T, v: c07_flyin(s, t, T, v, "z4"), False),
     "c07-flyin-z5": (3.4, lambda s, t, T, v: c07_flyin(s, t, T, v, "z5"), False),
     "c08-interior-arrival": (3.0, c08_arrival, False),
-    "c09-room-living": (10.0, pushloop("hero-4.webp", ((1500, 864.5, 3000), (1700, 900, 2500)), ((1640, 864.5, 973), (1900, 900, 860))), True),
-    "c09-room-bedroom": (10.0, pushloop("film:5.15", ((960, 540, 1920), (1010, 575, 1620)), ((1300, 540, 607), (1320, 570, 540))), True),
-    "c09-room-balcony": (10.0, pushloop("film:14.8", ((960, 540, 1920), (980, 520, 1650)), ((1150, 540, 607), (1150, 520, 545))), True),
+    "c09-room-living": (12.0, pushloop("hero-4.webp", ((760, 1240, 1760), (1020, 1250, 1600)), ((520, 1000, 960), (760, 1060, 900))), True),
+    "c09-room-dining": (12.0, pushloop("hero-4.webp", ((1950, 1240, 1560), (1960, 1290, 1300)), ((1900, 1040, 880), (1920, 1080, 760))), True),
+    "c09-room-bedroom": (12.0, pushloop("film:5.15", ((900, 540, 1760), (1040, 560, 1700)), ((1180, 540, 607), (1360, 560, 580))), True),
+    "c09-room-balcony": (12.0, pushloop("film:14.8", ((960, 560, 1700), (960, 520, 1920)), ((1150, 540, 560), (1150, 520, 607))), True),
+    "c09-room-view": (12.0, pushloop("hero-4.webp", ((2300, 1240, 1400), (2420, 1200, 1300)), ((2640, 1000, 760), (2700, 960, 700))), True),
     "c10-amenity-clubhouse": (10.0, pushloop("film:11.3", ((960, 540, 1920), (960, 560, 1640)), ((900, 540, 607), (920, 560, 540))), True),
     "c10-amenity-partyhall": (10.0, pushloop("film:16.15", ((960, 540, 1920), (900, 560, 1640)), ((800, 540, 607), (760, 560, 540))), True),
+    "c10-amenity-meditation": (12.0, pushloop("film:6.94", ((960, 540, 1920), (930, 560, 1680)), ((860, 540, 607), (840, 560, 560))), True),
+    "c10-amenity-yoga": (12.0, pushloop("film:9.40", ((960, 540, 1920), (900, 560, 1700)), ((780, 540, 607), (800, 560, 560))), True),
+    "c10-amenity-gym": (12.0, pushloop("am-gym.webp", ((1000, 560, 2000), (1080, 580, 1760)), ((1000, 560, 630), (1080, 580, 590))), True),
+    "c10-amenity-seniors": (12.0, pushloop("am-citizen.webp", ((1000, 560, 2000), (940, 560, 1760)), ((720, 560, 630), (700, 560, 590))), True),
+    "c10-amenity-parking": (12.0, pushloop("am-parking.webp", ((1920, 750, 3840), (1760, 760, 3300)), ((1250, 750, 843), (1150, 760, 780)), max_w=3840), True),
     "c10-amenity-lobby-walk": (6.9, "footage-lobby", True),
     "c10-amenity-lobby-lounge": (10.0, pushloop("hero-1.webp", ((1686, 971, 3372), (1686, 1000, 2800)), ((1686, 971, 1093), (1686, 990, 960))), True),
     "c10-amenity-dining": (10.0, pushloop("am-lobbly.webp", ((1000, 560, 2000), (1000, 520, 1700)), ((1000, 560, 630), (1000, 520, 560))), True),

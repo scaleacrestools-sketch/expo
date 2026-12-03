@@ -1,49 +1,91 @@
 "use client";
 
-import { ArrowLeft, ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
-import { ROOMS } from "@/scene/content";
+import { useEffect } from "react";
+import { ArrowLeft, CalendarCheck, ChevronLeft, ChevronRight, LayoutGrid, Lock } from "lucide-react";
+import { useEnquiry } from "@/components/enquiry/EnquiryContext";
+import { Sheet } from "@/components/ui/Sheet";
+import { usePortraitPhone } from "@/components/ui/usePortraitPhone";
+import { PENDING_ROOMS, ROOMS, TIMES } from "@/scene/content";
 import { pad2 } from "@/scene/floors";
 import { useScene } from "@/scene/store";
 
-/** Scene 07: the residence. One small panel; the room fills the screen. */
+export function TimeOfDay() {
+  const time = useScene((s) => s.timeOfDay);
+  const setTime = useScene((s) => s.setTime);
+  return (
+    <div>
+      <div role="radiogroup" aria-label="Time of day (illustrative lighting)" className="seg">
+        {TIMES.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={time === t.id} onClick={() => setTime(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1.5 text-xs text-cream/75">{time === "afternoon" ? "Lighting as rendered." : "Illustrative lighting simulation on the original render."}</p>
+    </div>
+  );
+}
+
+/** Scene 07: the residence, room by room. */
 export function InteriorOverlay() {
   const room = useScene((s) => s.room);
   const level = useScene((s) => s.level);
   const setRoom = useScene((s) => s.setRoom);
+  const openPlans = useScene((s) => s.openPlans);
   const go = useScene((s) => s.go);
+  const setSheet = useScene((s) => s.setSheet);
+  const { open } = useEnquiry();
+  const portrait = usePortraitPhone();
+  useEffect(() => {
+    if (portrait) setSheet("mini");
+  }, [portrait, setSheet]);
   const r = ROOMS[room];
-  const toPlans = () => {
-    useScene.setState({ returnTo: "INTERIOR_TOUR" });
-    go("FLOOR_PLATE");
-  };
+
   return (
     <div className="absolute inset-0">
-      <button type="button" onClick={() => setRoom(room - 1)} aria-label="Previous room" className="round-btn glass absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 sm:flex"><ChevronLeft size={18} strokeWidth={1.25} /></button>
-      <button type="button" onClick={() => setRoom(room + 1)} aria-label="Next room" className="round-btn glass absolute right-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 sm:flex"><ChevronRight size={18} strokeWidth={1.25} /></button>
+      <button type="button" onClick={() => setRoom(room - 1)} aria-label="Previous room" className="glass absolute right-[5.5rem] top-[5.5rem] hidden h-14 w-14 items-center justify-center rounded-full text-white lg:right-auto lg:left-[27.5rem] lg:top-1/2 lg:flex lg:-translate-y-1/2"><ChevronLeft size={24} strokeWidth={1.5} /></button>
+      <button type="button" onClick={() => setRoom(room + 1)} aria-label="Next room" className="glass absolute right-5 top-[5.5rem] hidden h-14 w-14 items-center justify-center rounded-full text-white lg:top-1/2 lg:flex lg:-translate-y-1/2"><ChevronRight size={24} strokeWidth={1.5} /></button>
 
-      <section aria-label="Residence tour" className="glass panel absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] rounded-2xl p-4 sm:inset-x-auto sm:bottom-10 sm:left-9 sm:w-[19.5rem] sm:p-6">
-        <p className="eyebrow">Representative residence</p>
-        <p className="mt-2 font-display text-2xl uppercase tracking-[0.08em] sm:mt-3 sm:text-3xl" aria-live="polite">{r.name}</p>
-        <dl className="mt-3 grid grid-cols-3 gap-x-3 border-t border-cream/10 pt-3 sm:mt-4 sm:pt-4">
-          <div><dt className="dt">Level</dt><dd className="dd">{level ? pad2(level) : "—"}</dd></div>
-          <div><dt className="dt">Residence</dt><dd className="dd">3 &amp; 4 BHK</dd></div>
-          <div><dt className="dt">Room</dt><dd className="dd">{room + 1} / {ROOMS.length}</dd></div>
-        </dl>
-        <div role="tablist" aria-label="Rooms" className="mt-3 flex gap-1.5 sm:mt-4">
+      <Sheet
+        label="Room information"
+        eyebrow={`Representative residence · Room ${room + 1} of ${ROOMS.length}`}
+        title={r.name}
+        actions={
+          <div className="grid gap-2">
+            <TimeOfDay />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setRoom(room - 1)} aria-label="Previous room" className="round-btn"><ChevronLeft size={20} strokeWidth={1.5} /></button>
+              <button type="button" onClick={() => openPlans("INTERIOR_TOUR")} className="btn-gold flex-1"><LayoutGrid size={16} strokeWidth={1.5} /> Explore Floor Plan</button>
+              <button type="button" onClick={() => setRoom(room + 1)} aria-label="Next room" className="round-btn"><ChevronRight size={20} strokeWidth={1.5} /></button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => go("BUILDING_EXPLORER")} className="btn-line"><ArrowLeft size={16} strokeWidth={1.5} /> Building</button>
+              <button type="button" onClick={open} className="btn-line"><CalendarCheck size={16} strokeWidth={1.5} /> Book a Visit</button>
+            </div>
+          </div>
+        }
+      >
+        <p className="copy">{r.line}</p>
+        <p className="dt mt-3">Rooms</p>
+        <div role="tablist" aria-label="Rooms" className="mt-1.5 flex flex-wrap gap-1.5">
           {ROOMS.map((x, i) => (
-            <button key={x.id} role="tab" aria-selected={i === room} type="button" onClick={() => setRoom(i)} className={`chip flex-1 ${i === room ? "chip-on" : ""}`}>
-              {x.name.split(" ")[0]}
+            <button key={x.id} role="tab" aria-selected={i === room} type="button" onClick={() => setRoom(i)} className={`chip ${i === room ? "chip-on" : ""}`}>
+              {x.name}
+            </button>
+          ))}
+          {PENDING_ROOMS.map((name) => (
+            <button key={name} type="button" disabled className="chip" title="Awaiting an official render from SID Realtech">
+              <Lock size={13} strokeWidth={1.5} /> {name}
             </button>
           ))}
         </div>
-        <div className="mt-3 flex gap-2 sm:mt-5">
-          <button type="button" onClick={toPlans} className="btn-gold flex-1"><LayoutGrid size={14} strokeWidth={1.5} /> Explore Floor Plan</button>
-          <button type="button" onClick={() => go("BUILDING_EXPLORER")} aria-label="Return to building" title="Return to building" className="round-btn h-11 w-11"><ArrowLeft size={16} strokeWidth={1.25} /></button>
-        </div>
-        <p className="mt-3 text-[0.56rem] leading-relaxed tracking-[0.06em] text-cream/50">
-          {r.source}. Shown as a representative interior, not the view or layout of a specific residence.
-        </p>
-      </section>
+        <p className="note mt-2">Locked rooms are awaiting official renders from SID Realtech; nothing is shown in their place.</p>
+        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-cream/15 pt-3">
+          <div><dt className="dt">Level</dt><dd className="dd">{level ? pad2(level) : "Not selected"}</dd></div>
+          <div><dt className="dt">Residences</dt><dd className="dd">3 &amp; 4 BHK</dd></div>
+        </dl>
+        <p className="note mt-3">{r.source}. A representative interior, not the layout or view of a specific residence or floor.</p>
+      </Sheet>
     </div>
   );
 }
