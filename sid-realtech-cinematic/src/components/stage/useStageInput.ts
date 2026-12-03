@@ -68,7 +68,11 @@ export function useStageInput() {
     };
     const onKey = (e: KeyboardEvent) => {
       const s = useScene.getState();
-      if (e.key === "Escape") return s.back();
+      if (e.key === "Escape") {
+        // An open dialog closes itself on Escape; do not also leave the scene.
+        if (!document.querySelector("dialog[open]")) s.back();
+        return;
+      }
       if (blocked(e.target) || (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;
       const onButton = e.target instanceof HTMLElement && /^(BUTTON|A)$/.test(e.target.tagName);
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowRight") {

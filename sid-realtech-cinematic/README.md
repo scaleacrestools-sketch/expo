@@ -73,4 +73,4 @@ No frame is AI-generated and no architecture is redrawn: every building and inte
 
 `netlify.toml` builds with `@netlify/plugin-nextjs`. The preview is not indexed (`NEXT_PUBLIC_ALLOW_INDEXING=false`) and should stay behind Netlify password protection until the client approves release.
 
-For a drag-and-drop deploy, `bash scripts/build-drop.sh` writes a static copy to `ellington-86-netlify-drop.zip`. A dropped site is public until a password is set in Netlify.
+For a drag-and-drop deploy, `bash scripts/build-drop.sh` writes a static copy to `Ellington-86-Netlify-Ready.zip`. A dropped site is public until a password is set in Netlify.

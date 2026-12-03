@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a static copy of the site for Netlify Drop (drag-and-drop deploy, no build step).
-# Output: ellington-86-netlify-drop.zip containing index.html, _next/, videos/, assets/, _headers.
+# Output: Ellington-86-Netlify-Ready.zip containing index.html, _next/, videos/, assets/, _headers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # The Basic-auth gate needs a server; static hosting can't run it. Restore it afterwards.
@@ -18,6 +18,6 @@ cat > out/_headers <<'H'
 /assets/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 H
-rm -f ellington-86-netlify-drop.zip
-(cd out && zip -qr -9 ../ellington-86-netlify-drop.zip . -x '*.DS_Store')
-ls -la ellington-86-netlify-drop.zip
+rm -f Ellington-86-Netlify-Ready.zip
+(cd out && zip -qr -9 ../Ellington-86-Netlify-Ready.zip . -x '*.DS_Store')
+ls -la Ellington-86-Netlify-Ready.zip

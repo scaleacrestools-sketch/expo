@@ -26,12 +26,13 @@ export function VideoEngine() {
   const variant = useScene((s) => s.variant);
   const mode = useScene((s) => s.mode);
   const contain = useScene((s) => s.contain);
-  const transition = useScene((s) => s.transition);
 
   const media = useMemo(() => ({ scene, level, room, roomPhase, amenity }), [scene, level, room, roomPhase, amenity]);
   const clip = useMemo(() => clipFor(media), [media]);
   const next = useMemo(() => predictNext(media), [media]);
   const [posters, setPosters] = useState<{ prev?: string; cur?: string }>({});
+  // Bumped when a transition has fully settled; only then may the idle layer be reused for preloading.
+  const [settled, setSettled] = useState(0);
   const showPoster = (src: string) => setPosters((p) => (p.cur === src ? p : { prev: p.cur, cur: src }));
 
   // ---- scene change -------------------------------------------------------
@@ -75,6 +76,7 @@ export function VideoEngine() {
       current.current = clip.id;
       showPoster(posterSrc(clip.id, variant));
       setTransition("idle");
+      setSettled((n) => n + 1);
     };
 
     const begin = () => {
@@ -137,14 +139,14 @@ export function VideoEngine() {
 
   // ---- preload the likely next clip into the idle layer ---------------------
   useEffect(() => {
-    if (!variant || mode !== "video" || transition !== "idle" || !next || next === current.current) return;
+    if (!variant || mode !== "video" || !next || current.current !== clip.id || next === clip.id || pending.current) return;
     const idle = refs[1 - active.current].current!;
     if (idle.dataset.clip === next) return;
     idle.dataset.clip = next;
     idle.src = videoSrc(next, variant);
     idle.load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [next, transition, variant, mode]);
+  }, [next, settled, variant, mode]);
 
   const fit = contain ? "object-contain" : "object-cover";
   const layer = (i: number) => (
@@ -167,7 +169,7 @@ export function VideoEngine() {
   );
 
   return (
-    <div className="absolute inset-0 bg-ink" data-clip={clip.id}>
+    <div className="absolute inset-0 isolate bg-ink" data-clip={clip.id}>
       {posters.prev && <img key={posters.prev} src={posters.prev} alt="" className={`absolute inset-0 h-full w-full ${fit}`} />}
       {posters.cur && <img key={posters.cur} src={posters.cur} alt="" className={`poster-in absolute inset-0 h-full w-full ${fit}`} />}
       {!posters.cur && variant && <img src={posterSrc(clip.id, variant)} alt="" className={`absolute inset-0 h-full w-full ${fit}`} />}

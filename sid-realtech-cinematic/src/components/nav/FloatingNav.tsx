@@ -33,15 +33,15 @@ export function FloatingNav() {
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-3 sm:top-5">
-      <nav aria-label="Primary" className="glass pointer-events-auto grid h-12 w-full max-w-[62rem] grid-cols-[1fr_auto_1fr] items-center rounded-full px-4 sm:px-7">
-        <div className="flex items-center gap-7">
-          <span className="hidden items-center gap-7 md:flex">
+      <nav aria-label="Primary" className="glass pointer-events-auto grid h-12 w-full max-w-[70rem] grid-cols-[1fr_auto_1fr] items-center rounded-full px-4 sm:px-7">
+        <div className="flex min-w-0 items-center gap-5">
+          <span className="hidden items-center gap-5 lg:flex xl:gap-7">
             {item("Explore", explore)}
             {item("Residences", () => go("BUILDING_EXPLORER"))}
             {item("Lifestyle", () => go("LIFESTYLE"))}
             {item("Location", () => go("LOCATION"))}
           </span>
-          {item("Residences", () => go("BUILDING_EXPLORER"), "md:hidden")}
+          {item("Residences", () => go("BUILDING_EXPLORER"), "lg:hidden")}
         </div>
         <button type="button" onClick={() => go("INTRO")} aria-label="Ellington 86, back to the opening" className="px-2 text-cream">
           <Wordmark className="text-[0.95rem] sm:text-[1.1rem]" />
