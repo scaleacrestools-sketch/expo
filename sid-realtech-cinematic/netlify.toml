@@ -1,9 +1,12 @@
-# Netlify deploys Next.js through its OpenNext adapter (auto-installed for Next sites).
+# Netlify deploys Next.js through its OpenNext adapter, pinned below so API/zip deploys also get the runtime.
 # If this folder lives inside a larger repository, set "Base directory" to
 # sid-realtech-cinematic in the Netlify UI (or keep this file at that base).
 [build]
   command = "npm run build"
   publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -84,18 +84,25 @@ moves slow, and keep the full facade or crown in frame where the scene is about 
 
 ## Deploying to Netlify
 
-1. Create a site from this repository and set **Base directory** to `sid-realtech-cinematic`.
-   The build command and publish directory come from `netlify.toml`.
-2. Under environment variables, set `PREVIEW_PASSWORD` to keep the preview private. Every
-   request then needs HTTP Basic auth with any username and that password.
-3. Deploy. Remove `PREVIEW_PASSWORD` and set `NEXT_PUBLIC_ALLOW_INDEXING=true` only after
-   the client approves public release.
+The preview runs on the Netlify project `ellington-86-cinematic-preview` (team `scaleacres`)
+at https://ellington-86-cinematic-preview.netlify.app.
 
-The CLI route works too:
+- **Private access.** Netlify's site-level password protection is enabled for all deploys.
+  The password is shared outside the repository. As a second, plan-independent option,
+  setting the `PREVIEW_PASSWORD` environment variable turns on the HTTP Basic auth gate in
+  `src/proxy.ts`.
+- **Runtime.** `netlify.toml` pins `@netlify/plugin-nextjs`. Without it, upload-based
+  deploys published the raw `.next` folder with no server runtime, and `/` returned 404.
+- **Going public.** After client approval, turn off password protection, remove
+  `PREVIEW_PASSWORD` if set, and set `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+
+To connect the repository for continuous deploys, set **Base directory** to
+`sid-realtech-cinematic`; the build command and publish directory come from `netlify.toml`.
+The CLI also works from this folder:
 
 ```bash
-npx netlify-cli deploy --build             # draft (preview) deploy
-npx netlify-cli deploy --build --prod      # production, after approval
+npx netlify-cli deploy --build             # draft deploy
+npx netlify-cli deploy --build --prod      # production
 ```
 
 Scene media is roughly 80–90 MB across both formats, well within Netlify's limits. Each
