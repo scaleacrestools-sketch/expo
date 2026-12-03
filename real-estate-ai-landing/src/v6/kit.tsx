@@ -23,17 +23,17 @@ export type NavTone = 'paper' | 'dark' | 'overlay' | 'line';
 const NAV_LINKS = [['Voice agents', '/v6/site#voice-agents'], ['How it works', '/v6/site#how-it-works'], ['Platform', '/v6/site#features'], ['Integrations', '/v6/site#integrations']];
 
 /** Navigation for the prototypes. Its visual form changes with each concept (pill, hairline bar, overlay). */
-export function V6Nav({ tone, serif = false }: { tone: NavTone; serif?: boolean }) {
+export function V6Nav({ tone, serif = false, compact = false }: { tone: NavTone; serif?: boolean; compact?: boolean }) {
   const { openDemo } = useApp();
-  const dark = tone === 'dark' || tone === 'overlay';
+  const dark = tone === 'dark';
   const shell = tone === 'paper' ? 'border-b border-[var(--rule)]' : tone === 'line' ? 'border-b border-[#e6e6ea] bg-white/80 backdrop-blur' : tone === 'dark' ? '' : '';
   return (
     <header className={`relative z-30 ${shell}`}>
       <nav aria-label="Primary" className={`mx-auto flex h-[68px] max-w-[1320px] items-center gap-3 px-5 sm:gap-8 sm:px-8 ${dark ? 'text-white' : 'text-[var(--ink)]'}`}>
-        <a href="/v6" className="flex items-center gap-2.5" aria-label={`${brand.productName} design options`}>
+        <a href="/v6" className="flex flex-none items-center gap-2.5" aria-label={`${brand.productName} design options`}>
           <LogoMark size={26} /><span className={serif ? 'v6-serif whitespace-nowrap text-[18px] !tracking-[-0.02em] sm:text-[21px]' : 'whitespace-nowrap text-[16px] font-semibold tracking-[-0.03em]'}>{brand.productName}</span>
         </a>
-        <ul className="ml-6 hidden items-center gap-7 text-[14px] lg:flex">
+        <ul className={`ml-6 hidden items-center gap-7 whitespace-nowrap text-[14px] ${compact ? 'min-[1380px]:flex' : 'lg:flex'}`}>
           {NAV_LINKS.map(([l, h]) => <li key={l}><a href={h} className={`transition-opacity duration-200 hover:opacity-100 ${dark ? 'opacity-70' : 'opacity-65'}`}>{l}</a></li>)}
         </ul>
         <button type="button" onClick={openDemo} data-testid="v6-nav-demo" className={`ml-auto inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors ${dark ? 'bg-white text-[#0b0a14] hover:bg-[var(--lilac)]' : 'bg-[var(--ink)] text-white hover:bg-[var(--violet)]'}`}>Book a Demo<ArrowUpRight size={14} /></button>

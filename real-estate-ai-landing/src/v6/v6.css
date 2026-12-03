@@ -60,3 +60,4 @@ html.reduce-motion .v6 *, html.reduce-motion .v6 *::before, html.reduce-motion .
 /* Large desktops: scale each hero so it fills a 1920 x 1080 display. */
 @media (min-width: 1800px) { .v6-hero { zoom: 1.25; } }
 .v6-scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .v6-scroll-x::-webkit-scrollbar { display: none; }
+@keyframes v6-bar-in { from { transform: scaleY(.1); } to { transform: scaleY(1); } }
