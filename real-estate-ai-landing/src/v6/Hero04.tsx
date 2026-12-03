@@ -63,7 +63,7 @@ export function Hero04({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className="v6 v6-hero relative overflow-hidden bg-[#f4f2f9]" data-testid="v6-04" style={{ ['--btn-r' as string]: '14px' }}>
       {!embedded && <V6Nav tone="paper" />}
-      <div ref={ref} data-paused={!inView} className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[minmax(0,.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-12 lg:pb-12 lg:pt-10">
+      <div ref={ref} data-paused={!inView} className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[minmax(0,.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-12 lg:pb-12 lg:pt-10 min-[1800px]:pb-20 min-[1800px]:pt-16">
         <div className="min-w-0">
           <p className="v6-mono text-[var(--ink-2)]">One enquiry, followed from start to finish</p>
           <h1 className="v6-sans v6-balance mt-5 text-[40px] sm:text-[54px] lg:text-[52px] xl:text-[62px]">{HEAD.a} {HEAD.b}</h1>
@@ -85,14 +85,14 @@ export function Hero04({ embedded = false }: { embedded?: boolean }) {
             <div className="relative grid grid-cols-6">
               {STEPS.map((s, i) => <button key={s.k} type="button" role="tab" aria-selected={step === i} onClick={() => go(i)} data-testid={`v6-04-step-${i}`} className="group flex min-h-[44px] flex-col items-center gap-2 text-center">
                 <span className={`grid h-[27px] w-[27px] place-items-center rounded-full border text-[11px] font-semibold transition-colors duration-300 ${i < step ? 'border-[var(--lilac)] bg-[var(--lilac)] text-[#120f26]' : i === step ? 'border-white bg-white text-[#120f26]' : 'border-white/25 bg-[#120f26] text-white/60'}`}>{i < step ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
-                <span className={`text-[11px] leading-tight transition-colors sm:text-[12.5px] ${i === step ? 'text-white' : 'text-white/50 group-hover:text-white/80'}`}>{s.k}</span>
+                <span className={`whitespace-nowrap text-[11.5px] leading-tight transition-colors sm:text-[12.5px] ${i === step ? 'text-white' : 'text-white/50 group-hover:text-white/80 max-sm:invisible'}`}>{s.k}</span>
               </button>)}
             </div>
           </div>
           <p className="relative mt-5 text-[15px] text-white/80 sm:text-[17px]" aria-live="polite" data-testid="v6-04-caption"><span className="v6-mono mr-3 text-[var(--lilac)]">Scene {step + 1} of 6</span>{STEPS[step].line}</p>
 
           <div className="relative mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,.85fr)] md:gap-0">
-            <div key={step} className="v6-surface v6-slide-l relative z-10 min-h-[300px] p-5 lg:min-h-[336px] lg:p-6" data-testid="v6-04-scene">{scenes[step]}</div>
+            <div key={step} className="v6-surface v6-slide-l relative z-10 min-h-[300px] p-5 lg:min-h-[336px] lg:p-6 min-[1800px]:min-h-[372px]" data-testid="v6-04-scene">{scenes[step]}</div>
             {/* Thread from the scene to the record */}
             <div className="relative md:pl-10">
               <svg aria-hidden="true" className="absolute left-0 top-0 hidden h-full w-10 md:block" viewBox="0 0 40 100" preserveAspectRatio="none"><path d="M0 50 C 20 50, 20 50, 40 50" fill="none" stroke="var(--lilac)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" className="v6-flow" /></svg>

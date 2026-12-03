@@ -48,7 +48,7 @@ export function Hero03({ embedded = false }: { embedded?: boolean }) {
     <div className="v6-surface w-full p-4" data-testid="v6-03-visit" data-phase={phase}>
       <div className="flex items-center justify-between"><p className="v6-mono text-[#667085]">Site visit</p>{phase >= 3 && <span className="v6-chip v6-pop bg-[#e7f6ec] text-[var(--ok)]"><CalendarCheck size={12} />Confirmed</span>}</div>
       <div className="mt-2.5 grid grid-cols-4 gap-1.5">
-        {DAYS.map(([d, n]) => { const on = n === 15 && phase >= 1; return <div key={n} className={`rounded-lg border py-1.5 text-center transition-colors duration-300 ${on ? 'border-[var(--violet)] bg-[var(--violet)] text-white' : 'border-[#eceaf2] text-[#475467]'}`}><p className="text-[10.5px] opacity-75">{d}</p><p className="text-[14px] font-semibold">{n}</p></div>; })}
+        {DAYS.map(([d, n]) => { const on = n === 15 && phase >= 1; return <div key={n} className={`rounded-lg border py-1.5 text-center transition-colors duration-300 ${on ? 'border-[var(--violet)] bg-[var(--violet)] text-white' : 'border-[#eceaf2] text-[#475467]'}`}><p className="text-[10.5px]">{d}</p><p className="text-[14px] font-semibold">{n}</p></div>; })}
       </div>
       <div className="mt-2 flex gap-1.5">{SLOTS.map((s) => { const on = s === '11:00 AM' && phase >= 2; return <span key={s} className={`flex-1 rounded-lg border py-1.5 text-center text-[11.5px] font-medium transition-colors duration-300 ${on ? 'border-[#171923] bg-[#171923] text-white' : 'border-[#eceaf2] text-[#475467]'}`}>{s}</span>; })}</div>
       <p className="mt-2.5 text-[11.5px] text-[#667085]">{phase >= 3 ? `WhatsApp confirmation sent to ${first}.` : 'Offered from the sales calendar.'}</p>

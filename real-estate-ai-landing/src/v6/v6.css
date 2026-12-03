@@ -4,7 +4,7 @@
 @font-face { font-family: 'Geist'; src: url('/assets/fonts/geist.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: 'Geist Mono'; src: url('/assets/fonts/geist-mono.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
 
-.v6 { --ink: #15121f; --ink-2: #4a4658; --ink-3: #7b778a; --paper: #f5f2ec; --paper-2: #ece7de; --rule: rgba(21,18,31,.14); --violet: #5b3df5; --violet-d: #4527d6; --lilac: #c9bcff; --mist: #ebe7ff; --ok: #15803d; --wa: #128c5e;
+.v6 { --ink: #15121f; --ink-2: #4a4658; --ink-3: #6b6779; --paper: #f5f2ec; --paper-2: #ece7de; --rule: rgba(21,18,31,.14); --violet: #5b3df5; --violet-d: #4527d6; --lilac: #c9bcff; --mist: #ebe7ff; --ok: #15803d; --wa: #128c5e;
   font-family: 'Geist', 'Inter V2', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01', 'cv11'; }
 :where(.v6) { color: var(--ink); }
 .v6 *, .v6 *::before, .v6 *::after { box-sizing: border-box; }
@@ -58,6 +58,6 @@ html.reduce-motion .v6 *, html.reduce-motion .v6 *::before, html.reduce-motion .
 .v6-seg button[aria-checked='true'] { background: var(--ink); color: #fff; }
 .v6-hair { background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px); }
 /* Large desktops: scale each hero so it fills a 1920 x 1080 display. */
-@media (min-width: 1800px) { .v6-hero { zoom: 1.25; } }
+@media (min-width: 1800px) { .v6-hero { zoom: 1.25; } .v6-hero.v6-hero-dense { zoom: 1.1; } }
 .v6-scroll-x { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .v6-scroll-x::-webkit-scrollbar { display: none; }
 @keyframes v6-bar-in { from { transform: scaleY(.1); } to { transform: scaleY(1); } }

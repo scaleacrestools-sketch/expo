@@ -36,7 +36,7 @@ export function V6Nav({ tone, serif = false, compact = false }: { tone: NavTone;
         <ul className={`ml-6 hidden items-center gap-7 whitespace-nowrap text-[14px] ${compact ? 'min-[1380px]:flex' : 'lg:flex'}`}>
           {NAV_LINKS.map(([l, h]) => <li key={l}><a href={h} className={`transition-opacity duration-200 hover:opacity-100 ${dark ? 'opacity-70' : 'opacity-65'}`}>{l}</a></li>)}
         </ul>
-        <button type="button" onClick={openDemo} data-testid="v6-nav-demo" className={`ml-auto inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium transition-colors ${dark ? 'bg-white text-[#0b0a14] hover:bg-[var(--lilac)]' : 'bg-[var(--ink)] text-white hover:bg-[var(--violet)]'}`}>Book a Demo<ArrowUpRight size={14} /></button>
+        <button type="button" onClick={openDemo} data-testid="v6-nav-demo" className={`ml-auto inline-flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] max-[359px]:px-3 max-[359px]:text-[12.5px] font-medium transition-colors ${dark ? 'bg-white text-[#0b0a14] hover:bg-[var(--lilac)]' : 'bg-[var(--ink)] text-white hover:bg-[var(--violet)]'}`}>Book a Demo<ArrowUpRight size={14} className="max-[359px]:hidden" /></button>
       </nav>
     </header>
   );
