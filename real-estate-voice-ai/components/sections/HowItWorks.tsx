@@ -15,7 +15,7 @@ function Step1({ t }: { t: number }) {
     <div className="grid h-full grid-cols-1 items-center gap-3 p-4 sm:grid-cols-[1fr_auto_1.2fr] sm:p-6">
       <ul className="space-y-1.5">
         {sources.map(([l, I], i) => (
-          <li key={l} className={`flex items-center gap-2 rounded-[8px] border border-line bg-white px-2.5 py-1.5 text-[12px] text-ink transition-all duration-500 ${i < n ? "opacity-100 translate-x-0" : "opacity-30 -translate-x-1"}`}><I size={12} className="text-purple" />{l}</li>
+          <li key={l} className={`flex items-center gap-2 rounded-[8px] border border-line bg-white px-2.5 py-1.5 text-[12px] text-ink transition-all duration-500 ${i < n ? "opacity-100 translate-x-0" : "opacity-60 -translate-x-1"}`}><I size={12} className="text-purple" />{l}</li>
         ))}
       </ul>
       <svg width="48" height="200" viewBox="0 0 48 200" aria-hidden className="hidden sm:block">
@@ -25,7 +25,7 @@ function Step1({ t }: { t: number }) {
       <div className="app-card overflow-hidden">
         <div className="border-b border-line px-3 py-2 text-[12px] font-medium text-ink">Lead database · {120 + n * 86} records</div>
         {["Rohan Mehta", "Ananya Iyer", "Vikas Rao", "Priya Nair", "Arjun Desai"].map((nme, i) => (
-          <div key={nme} className={`flex items-center justify-between border-b border-line-soft px-3 py-1.5 text-[12px] last:border-0 transition-opacity duration-500 ${i < n ? "opacity-100" : "opacity-20"}`}><span className="text-ink">{nme}</span><span className="app-chip grey">{sources[Math.min(i, sources.length - 1)][0]}</span></div>
+          <div key={nme} className={`flex items-center justify-between border-b border-line-soft px-3 py-1.5 text-[12px] last:border-0 transition-opacity duration-500 ${i < n ? "opacity-100" : "opacity-0"}`}><span className="text-ink">{nme}</span><span className="app-chip grey">{sources[Math.min(i, sources.length - 1)][0]}</span></div>
         ))}
       </div>
     </div>
@@ -49,7 +49,7 @@ function Step2({ t }: { t: number }) {
         <p className="text-[12.5px] font-medium text-ink">Qualifying questions</p>
         <ul className="mt-2 space-y-1.5 text-[12px]">
           {["Self-use or investment?", "Preferred location?", "Required configuration?", "What is your budget?", "Purchase timeline?", "Interested in a site visit?"].map((q, i) => (
-            <li key={q} className={`flex items-center gap-2 transition-opacity duration-500 ${i < n + 1 ? "opacity-100" : "opacity-30"}`}><span className={`flex h-4 w-4 items-center justify-center rounded-[4px] border ${i < n + 1 ? "border-purple bg-purple text-white" : "border-line"}`}>{i < n + 1 && <Check size={10} />}</span><span className="text-ink">{q}</span></li>
+            <li key={q} className={`flex items-center gap-2 transition-opacity duration-500 ${i < n + 1 ? "opacity-100" : "opacity-60"}`}><span className={`flex h-4 w-4 items-center justify-center rounded-[4px] border ${i < n + 1 ? "border-purple bg-purple text-white" : "border-line"}`}>{i < n + 1 && <Check size={10} />}</span><span className="text-ink">{q}</span></li>
           ))}
         </ul>
         <p className="t-micro mt-3 text-ink-3">Agent instructions · “Warm, concise. Never quote unapproved prices.”</p>
@@ -79,7 +79,7 @@ function Step4({ t }: { t: number }) {
     <div className="grid h-full items-center gap-4 p-4 sm:grid-cols-[1fr_auto_1fr] sm:p-6">
       <div className="space-y-1.5">
         {["“A 3 BHK apartment”", "“Around two crore”", "“North Bengaluru, near the airport road”", "“For my family, self-use”", "“Within six months”"].map((q, i) => (
-          <p key={q} className={`rounded-[8px] bg-app px-2.5 py-1.5 text-[12px] text-ink-2 transition-opacity duration-500 ${i < n ? "opacity-100" : "opacity-25"}`}>{q}</p>
+          <p key={q} className={`rounded-[8px] bg-app px-2.5 py-1.5 text-[12px] text-ink-2 transition-opacity duration-500 ${i < n ? "opacity-100" : "opacity-0"}`}>{q}</p>
         ))}
       </div>
       <svg width="40" height="120" viewBox="0 0 40 120" aria-hidden className="hidden sm:block">
@@ -101,7 +101,7 @@ function Step5({ t }: { t: number }) {
           const Icon = I as typeof CalendarCheck;
           const on = t >= (at as number);
           return (
-            <div key={h as string} className={`app-card flex items-center gap-3 p-3 transition-all duration-500 ${on ? "opacity-100 translate-y-0" : "opacity-30 translate-y-1"}`}>
+            <div key={h as string} className={`app-card flex items-center gap-3 p-3 transition-all duration-500 ${on ? "opacity-100 translate-y-0" : "opacity-60 translate-y-1"}`}>
               <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-lavender-light text-purple"><Icon size={14} /></span>
               <div><p className="text-[12.5px] font-medium text-ink">{h as string}</p><p className="t-micro text-ink-3">{b as string}</p></div>
               {on && <Check size={14} className="ml-auto text-success" />}
@@ -131,12 +131,11 @@ export function HowItWorks() {
       <SectionHeader eyebrow={howItWorks.eyebrow} heading={howItWorks.heading} />
       <div ref={ref} className="mt-12 grid gap-8 lg:grid-cols-12">
         {/* Desktop: step selector + shared stage */}
-        <ol className="hidden lg:col-span-5 lg:block" role="tablist" aria-label="Workflow steps">
+        <div className="hidden lg:col-span-5 lg:block" role="tablist" aria-label="Workflow steps">
           {howItWorks.steps.map((s, i) => {
             const active = i === step;
             return (
-              <li key={s.n}>
-                <button type="button" role="tab" aria-selected={active} onClick={() => select(i)} className={`group flex w-full gap-4 rounded-[12px] border px-4 py-3.5 text-left transition-colors ${active ? "border-line bg-app" : "border-transparent hover:bg-app/60"}`} data-testid={`step-${i + 1}`}>
+              <button key={s.n} type="button" role="tab" aria-selected={active} onClick={() => select(i)} className={`group flex w-full gap-4 rounded-[12px] border px-4 py-3.5 text-left transition-colors ${active ? "border-line bg-app" : "border-transparent hover:bg-app/60"}`} data-testid={`step-${i + 1}`}>
                   <span className={`font-display text-[13px] font-medium tnum ${active ? "text-purple" : "text-ink-3"}`}>{s.n}</span>
                   <span className="min-w-0 flex-1">
                     <span className={`block text-[15px] font-medium ${active ? "text-ink" : "text-ink-2"}`}>{s.title}</span>
@@ -144,10 +143,9 @@ export function HowItWorks() {
                     {active && manual === null && <span className="mt-2 block h-0.5 w-full overflow-hidden rounded bg-line"><span className="block h-full bg-purple" style={{ width: `${(local / AUTO) * 100}%` }} /></span>}
                   </span>
                 </button>
-              </li>
             );
           })}
-        </ol>
+        </div>
         <div className="hidden lg:col-span-7 lg:block">
           <div className="app-card h-[460px] overflow-hidden bg-app">{visuals[step]}</div>
         </div>

@@ -6,7 +6,7 @@
 
   --color-ink: #17171b;
   --color-ink-2: #62626b;
-  --color-ink-3: #8f8f98;
+  --color-ink-3: #66666f;
   --color-line: #e5e5e9;
   --color-line-soft: #efeff2;
   --color-surface: #ffffff;
@@ -22,7 +22,7 @@
   --color-dark: #0d0b16;
   --color-dark-2: #15121f;
   --color-dark-3: #1d1929;
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-warning: #d97706;
   --color-error: #dc2626;
   --color-whatsapp: #25d366;
@@ -147,7 +147,7 @@ body {
   background: #fff; color: var(--color-ink-2);
 }
 .app-chip.purple { background: var(--color-lavender-light); border-color: #e4dcff; color: var(--color-purple-deep); }
-.app-chip.green { background: #ecfdf3; border-color: #cdf2d9; color: #15803d; }
+.app-chip.green { background: #ecfdf3; border-color: #cdf2d9; color: #166534; }
 .app-chip.amber { background: #fffbeb; border-color: #fde9b8; color: #b45309; }
 .app-chip.grey { background: var(--color-app); color: var(--color-ink-2); }
 

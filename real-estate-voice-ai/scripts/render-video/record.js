@@ -322,7 +322,7 @@ async function runFull(page) {
   await dwell(2);
 
   // 16 Final CTA + form
-  await scrollToSection(page, "final-cta", { offset: navOffset });
+  await scrollToSection(page, "cta", { offset: navOffset });
   await dwell(6);
   await openAndCloseDemo(page, '[data-testid="cta-demo"]');
 

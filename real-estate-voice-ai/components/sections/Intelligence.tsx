@@ -45,7 +45,7 @@ export function Intelligence() {
               {dialogue.map((d, i) => {
                 const asked = i <= idx, answered = i < idx || (i === idx && (t - idx * STEP) > STEP * 0.5);
                 return (
-                  <li key={d.q} className={`transition-opacity duration-500 ${asked ? "opacity-100" : "opacity-25"}`}>
+                  <li key={d.q} className={`transition-opacity duration-500 ${asked ? "opacity-100" : "opacity-0"}`}>
                     <p className="flex gap-2 text-[13px]"><span className="w-7 shrink-0 text-[10.5px] font-semibold uppercase text-purple">AI</span><span className="text-ink">{d.q}</span></p>
                     <p className={`mt-0.5 flex gap-2 text-[13px] transition-opacity duration-400 ${answered ? "opacity-100" : "opacity-0"}`}><span className="w-7 shrink-0 text-[10.5px] font-semibold uppercase text-ink-3">RM</span><span className="text-ink-2">{d.a}</span></p>
                   </li>
@@ -66,7 +66,7 @@ export function Intelligence() {
                 return (
                   <div key={k} className="flex items-center justify-between py-2.5 text-[13px]">
                     <dt className="text-ink-2">{labels[k]}</dt>
-                    <dd className={`font-medium transition-all duration-500 ${on ? "text-ink translate-x-0 opacity-100" : "text-ink-3 translate-x-1 opacity-50"}`}>{on ? buyer.profile[k] : "—"}</dd>
+                    <dd className={`font-medium transition-all duration-500 ${on ? "text-ink translate-x-0 opacity-100" : "text-ink-3 translate-x-1 opacity-100"}`}>{on ? buyer.profile[k] : "—"}</dd>
                   </div>
                 );
               })}

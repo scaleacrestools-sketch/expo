@@ -43,7 +43,7 @@ export function Navigation() {
                   className={`flex h-9 items-center gap-1 rounded-[8px] px-3 text-sm font-medium transition-colors ${open === l.label ? "bg-app text-ink" : "text-ink-2 hover:text-ink"}`}
                   aria-expanded={open === l.label}
                   aria-haspopup="menu"
-                  onClick={() => setOpen(open === l.label ? null : l.label)}
+                  onClick={() => setOpen(l.label)}
                   data-testid={`nav-${l.label.replace(/\s+/g, "-").toLowerCase()}`}
                 >
                   {l.label} <ChevronDown size={14} className={`transition-transform ${open === l.label ? "rotate-180" : ""}`} />

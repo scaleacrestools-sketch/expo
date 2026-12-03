@@ -54,9 +54,9 @@ async function smoothScrollTo(page, targetY, durationMs) {
     await sleep(40);
   }
 }
-async function goTo(page, id, offset = 72, dur = 1800) {
-  const y = await page.evaluate(({ id, offset }) => { const el = document.getElementById(id); if (!el) return 0; return Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset)); }, { id, offset });
-  await smoothScrollTo(page, y, dur);
+async function goTo(page, id, offset = 72) {
+  await page.evaluate(({ id, offset }) => { const el = document.getElementById(id); if (!el) return; window.scrollTo({ top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - offset)), behavior: "smooth" }); }, { id, offset });
+  await sleep(1400);
 }
 async function clickVisible(page, sel) {
   const l = page.locator(sel).locator("visible=true").first();
@@ -72,69 +72,63 @@ async function clickVisible(page, sel) {
   await page.evaluate(OVERLAY);
   await sleep(600);
 
-  // Scene 1 — Intro (hero, story at t≈0–6s: notification arrives)
+  // Scene 1 — Intro (hero story: notification arrives)
   await caption(page, "01 · Introduction", "Meet the AI sales layer for real estate teams: every enquiry answered, qualified and booked.");
-  await sleep(6500);
-  // Scene 2 — Lead arrives + AI calls (story 2.4s→13s)
+  await sleep(5500);
+  // Scene 2 — Lead arrives + AI calls
   await caption(page, "02 · A new lead arrives", "A buyer enquires from a portal or ad. Within seconds, Aria, the AI voice agent, places the call.");
-  await sleep(7000);
+  await sleep(6000);
   // Scene 3 — Conversation
   await caption(page, "03 · Natural conversation", "Aria talks like a trained sales executive: configuration, budget, location, purpose, timeline.");
-  await sleep(6500);
-  // Scene 4 — Qualification card fills (13.6s→18s)
+  await sleep(5500);
+  // Scene 4 — Qualification card fills
   await caption(page, "04 · Structured qualification", "Answers become a structured buyer profile: 3 BHK, ₹2 Crore, North Bengaluru, self-use, 6 months.");
-  await sleep(6000);
-  // Scene 5 — Site visit + WhatsApp (18.6s→25s)
+  await sleep(5500);
+  // Scene 5 — Site visit + WhatsApp
   await caption(page, "05 · Site visit booked", "The visit is scheduled on the spot and confirmed over WhatsApp with the brochure and location.");
-  await sleep(7000);
+  await sleep(6000);
 
   // Scene 6 — Dashboard
-  await hideCaption(page);
-  await goTo(page, "results");
   await caption(page, "06 · Live performance", "Every call, outcome and booking lands in one dashboard: leads, campaigns, call intelligence and visits.");
-  await sleep(4000);
+  await goTo(page, "results");
+  await sleep(2500);
   const tabs = page.locator('#results [role="tab"]').locator("visible=true");
-  for (const i of [1, 3]) { await tabs.nth(i).click().catch(() => {}); await sleep(3200); }
+  for (const i of [1, 3]) { await tabs.nth(i).click().catch(() => {}); await sleep(2500); }
 
   // Scene 7 — Voice agents
-  await hideCaption(page);
+  await caption(page, "07 · AI voice agents", "Sample conversations in English, Hindi and Hinglish. With real audio files, the sphere follows the signal.");
   await goTo(page, "voice-ai");
-  await caption(page, "07 · AI voice agents", "Play sample conversations in English, Hindi and Hinglish. The sphere reacts to the audio level in real time.");
-  await sleep(1500);
+  await sleep(600);
   await clickVisible(page, '[data-testid="voice-play"]');
-  await sleep(8000);
+  await sleep(6500);
   await clickVisible(page, '[data-testid="voice-toggle"]');
 
   // Scene 8 — Omnichannel
-  await hideCaption(page);
-  await goTo(page, "omnichannel");
   await caption(page, "08 · Omnichannel follow-up", "Voice, WhatsApp, SMS and email work together, so no buyer waits on a callback.");
-  await sleep(7000);
+  await goTo(page, "omnichannel");
+  await sleep(5000);
 
   // Scene 9 — Intelligence
-  await hideCaption(page);
-  await goTo(page, "intelligence");
   await caption(page, "09 · Real estate intelligence", "Aria asks the ten questions a great sales executive asks, and scores every lead.");
-  await sleep(7000);
+  await goTo(page, "intelligence");
+  await sleep(5000);
 
-  // Scene 10 — Integrations + mobile
-  await hideCaption(page);
-  await goTo(page, "integrations");
+  // Scene 10 — Integrations
   await caption(page, "10 · Fits your stack", "Lead sources in, CRM and WhatsApp out. Integrations shown are planned connections.");
-  await sleep(6000);
+  await goTo(page, "integrations");
+  await sleep(5000);
 
   // Scene 11 — Book a demo (open the form), then end card
-  await hideCaption(page);
-  await goTo(page, "final-cta");
   await caption(page, "11 · Book a demo", "Request a demo in under a minute: your projects, languages and CRM.");
-  await sleep(2500);
+  await goTo(page, "cta");
+  await sleep(1500);
   await clickVisible(page, '[data-testid="cta-demo"]');
-  await sleep(4500);
+  await sleep(3500);
   await page.keyboard.press("Escape");
   await hideCaption(page);
-  await sleep(600);
+  await sleep(500);
   await page.evaluate(() => document.getElementById("wt-end").classList.add("show"));
-  await sleep(5000);
+  await sleep(4000);
 
   const video = page.video();
   await context.close();

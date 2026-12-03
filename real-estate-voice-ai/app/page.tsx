@@ -16,6 +16,7 @@ import { Comparison } from "@/components/sections/Comparison";
 import { FAQ } from "@/components/sections/FAQ";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Footer } from "@/components/sections/Footer";
+import { LazyHydrate } from "@/components/animations/LazyHydrate";
 
 export default function Page() {
   return (
@@ -24,20 +25,20 @@ export default function Page() {
       <main>
         <Hero />
         <BuiltFor />
-        <Problem />
-        <Funnel />
-        <Results />
-        <HowItWorks />
-        <VoiceAgents />
-        <Omnichannel />
-        <Features />
-        <UseCases />
-        <Intelligence />
-        <Integrations />
-        <MobileCRM />
-        <Comparison />
-        <FAQ />
-        <FinalCTA />
+        <LazyHydrate><Problem /></LazyHydrate>
+        <LazyHydrate><Funnel /></LazyHydrate>
+        <LazyHydrate><Results /></LazyHydrate>
+        <LazyHydrate><HowItWorks /></LazyHydrate>
+        <LazyHydrate><VoiceAgents /></LazyHydrate>
+        <LazyHydrate><Omnichannel /></LazyHydrate>
+        <LazyHydrate><Features /></LazyHydrate>
+        <LazyHydrate><UseCases /></LazyHydrate>
+        <LazyHydrate><Intelligence /></LazyHydrate>
+        <LazyHydrate><Integrations /></LazyHydrate>
+        <LazyHydrate><MobileCRM /></LazyHydrate>
+        <LazyHydrate><Comparison /></LazyHydrate>
+        <LazyHydrate><FAQ /></LazyHydrate>
+        <LazyHydrate><FinalCTA /></LazyHydrate>
       </main>
       <Footer />
     </>

@@ -125,7 +125,7 @@ export function SiteVisitCard({ stage = 0, className = "" }: { stage?: 0 | 1 | 2
       </div>
       {stage >= 3 ? (
         <div className="mt-3 rounded-[10px] border border-[#cfeedd] bg-[#f1fbf5] p-2.5" style={{ animation: "fadeUp 420ms ease-out" }}>
-          <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#128c4a]"><MessageCircle size={12} /> WhatsApp confirmation</p>
+          <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#0f6b3a]"><MessageCircle size={12} /> WhatsApp confirmation</p>
           <p className="mt-1 text-[12px] leading-snug text-ink">Hi Rohan, your site visit at Skyline Residences is confirmed for Sat 13, 11:00 AM. Location and brochure attached. — {brand.agentName}</p>
         </div>
       ) : (

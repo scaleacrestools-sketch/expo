@@ -24,7 +24,7 @@ export function VoiceAgents() {
             </TabPanel>
           ))}
         </div>
-        <p className="t-micro mt-8 max-w-[760px] text-white/40">
+        <p className="t-micro mt-8 max-w-[760px] text-white/60">
           Sample conversations are scripted demonstrations. Where audio files are bundled they are original AI-generated voices; where they are not, the player shows a clearly labelled transcript simulation. Voice samples are planned in English, Hindi and Hinglish.
         </p>
       </div>

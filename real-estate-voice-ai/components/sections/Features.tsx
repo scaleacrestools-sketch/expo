@@ -30,7 +30,7 @@ const Qualification = ({ t }: V) => {
       {qualificationFields.map((f, i) => (
         <li key={f.key} className="flex items-center justify-between rounded-[7px] border border-line bg-white px-2.5 py-1.5 text-[12px]">
           <span className="text-ink-2">{f.label}</span>
-          <span className={`flex items-center gap-1.5 font-medium transition-opacity duration-400 ${i < n ? "text-ink opacity-100" : "text-ink-3 opacity-40"}`}>{i < n ? <><Check size={11} className="text-success" />{f.value}</> : "…"}</span>
+          <span className={`flex items-center gap-1.5 font-medium transition-opacity duration-400 ${i < n ? "text-ink opacity-100" : "text-ink-3 opacity-100"}`}>{i < n ? <><Check size={11} className="text-success" />{f.value}</> : "…"}</span>
         </li>
       ))}
     </ul>
@@ -95,7 +95,7 @@ const AlwaysOn = ({ t }: V) => {
   const n = Math.floor((t % 8) / 1.7);
   return (
     <ol className="space-y-1.5">
-      {items.map(([a, b, c], i) => <li key={a} className={`flex items-center gap-2 text-[12px] transition-opacity ${i <= n ? "opacity-100" : "opacity-30"}`}><Clock size={11} className="text-purple" /><span className="w-14 tnum text-ink-3">{a}</span><span className="flex-1 text-ink">{b}</span><span className="app-chip grey">{c}</span></li>)}
+      {items.map(([a, b, c], i) => <li key={a} className={`flex items-center gap-2 text-[12px] transition-opacity ${i <= n ? "opacity-100" : "opacity-60"}`}><Clock size={11} className="text-purple" /><span className="w-14 tnum text-ink-3">{a}</span><span className="flex-1 text-ink">{b}</span><span className="app-chip grey">{c}</span></li>)}
     </ol>
   );
 };

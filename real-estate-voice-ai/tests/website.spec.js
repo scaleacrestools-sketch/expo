@@ -165,10 +165,9 @@ test.describe("website", () => {
     test.skip(!isMobile, "mobile only");
     const sc = page.getByTestId("comparison-scroll");
     await sc.scrollIntoViewIfNeeded();
-    const canScroll = await sc.evaluate((el) => el.scrollWidth > el.clientWidth);
-    expect(canScroll).toBeTruthy();
-    await sc.evaluate((el) => (el.scrollLeft = 200));
-    expect(await sc.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect.poll(() => sc.evaluate((el) => el.scrollWidth > el.clientWidth)).toBeTruthy();
+    // Sections hydrate lazily; poll so the scroll is applied to the hydrated node.
+    await expect.poll(async () => { await sc.evaluate((el) => (el.scrollLeft = 200)); return sc.evaluate((el) => el.scrollLeft); }).toBeGreaterThan(0);
   });
 
   test("integrations and omnichannel render the right layout per viewport", async ({ page, isMobile }) => {

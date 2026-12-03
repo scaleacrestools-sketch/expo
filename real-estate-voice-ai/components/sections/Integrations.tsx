@@ -14,7 +14,7 @@ export function BrandIcon({ k, name, size = 22 }: { k: string; name: string; siz
   if (p) return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden><path d={p.path} fill={p.hex} /></svg>;
   const palette: Record<string, [string, string]> = { "99acres": ["#0b3a86", "#e8f0ff"], housing: ["#7c3aed", "#f1edff"], magicbricks: ["#d9222a", "#fdeeee"], salesforce: ["#00a1e0", "#e6f6fd"], webhooks: ["#17171b", "#f1f2f5"], scaletrack: ["#6542f5", "#f1edff"], forms: ["#0f766e", "#e6f7f5"] };
   const [fg, bg] = palette[k] ?? ["#17171b", "#f1f2f5"];
-  return <span className="inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-[5px] px-1.5 text-[10px] font-semibold tracking-tight" style={{ color: fg, background: bg }}>{name.replace(" & API", "")}</span>;
+  return <span className="inline-flex h-[22px] shrink-0 items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 text-[10px] font-semibold tracking-tight text-ink" style={{ background: bg }}><span className="h-2 w-2 shrink-0 rounded-[3px]" style={{ background: fg }} aria-hidden />{name.replace(" & API", "")}</span>;
 }
 
 export function IntegrationCard({ it, active, dark = true }: { it: Integration; active: boolean; dark?: boolean }) {
