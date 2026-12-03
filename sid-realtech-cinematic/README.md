@@ -109,6 +109,16 @@ Scene media is roughly 80–90 MB across both formats, well within Netlify's lim
 visitor downloads about 2–4 MB per scene they reach. If the media library grows, move
 `public/videos` to a CDN and update `videoSources` in `src/lib/assets.ts`.
 
+## Netlify Drop (drag-and-drop) package
+
+```bash
+bash scripts/build-drop.sh   # writes ellington-86-netlify-drop.zip
+```
+
+This makes a fully static export with no server. Drag the zip onto https://app.netlify.com/drop.
+A static site cannot run the Basic-auth gate, so turn on Netlify password protection for
+the new site straight after the drop (Site configuration > Access & security).
+
 ## Assets, gaps and fallbacks
 
 `asset-manifest.json` lists every official file found, with its source URL, type, use or
