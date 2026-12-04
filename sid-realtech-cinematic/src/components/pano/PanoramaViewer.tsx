@@ -336,7 +336,10 @@ export function PanoramaViewer({ active }: { active: boolean }) {
     const THREE = e.three;
     const r = ROOMS[room];
     const url = panoSrc(r.id, time, e.small);
-    if (url === e.url) return;
+    if (url === e.url) {
+      e.busy = false;
+      return;
+    }
     let stale = false;
     setStatus("loading");
     const get = (u: string) =>
@@ -466,7 +469,15 @@ export function PanoramaViewer({ active }: { active: boolean }) {
     const i = ROOM_INDEX[to];
     const backDoor = ROOMS[i].hotspots.find((h) => h.to === ROOMS[room].id);
     new Image().src = panoSrc(to, time, e.small);
-    flyTo({ yaw, pitch, fov: 46 }, 650, () => setRoom(i, backDoor ? backDoor.yaw + 180 : null));
+    // The move-in animation normally triggers the room change; the timer guarantees it if the animation is interrupted.
+    let gone = false;
+    const go = () => {
+      if (gone) return;
+      gone = true;
+      setRoom(i, backDoor ? backDoor.yaw + 180 : null);
+    };
+    flyTo({ yaw, pitch, fov: 46 }, 650, go);
+    window.setTimeout(go, 1500);
   };
 
   const r = ROOMS[room];

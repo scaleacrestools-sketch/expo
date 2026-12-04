@@ -80,7 +80,7 @@ const PAGES = ["/residences", "/virtual-tour", "/floor-plans", "/amenities", "/c
   /** Turn the view until the doorway marker is on screen and uncovered, then really click / tap it. */
   const walk = async (to) => {
     const sel = `.hotspot[data-to="${to}"]`;
-    const hit = () => page.evaluate((s) => { const el = document.querySelector(s); if (!el || el.style.visibility !== "visible") return null; const r = el.querySelector(".hotspot-dot").getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 30 || y < 30 || x > innerWidth - 30 || y > innerHeight - 30) return null; const top = document.elementFromPoint(x, y); return top && el.contains(top) ? { x, y } : null; }, sel);
+    const hit = () => page.evaluate((s) => { const el = document.querySelector(s); if (!el || el.style.visibility !== "visible") return null; const r = el.querySelector(".hotspot-dot").getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 30 || y < 30 || x > innerWidth - 30 || y > innerHeight - 30) return null; /* the whole marker must be uncovered, not just its centre (a finger is wider than a pixel) */ const clear = [[0, 0], [-20, 0], [20, 0], [0, -20], [0, 20]].every(([dx, dy]) => { const top = document.elementFromPoint(x + dx, y + dy); return top && el.contains(top); }); return clear ? { x, y } : null; }, sel);
     for (let pass = 0; pass < 2; pass++) {
       await page.evaluate(() => document.querySelector("#pano canvas").focus());
       for (let i = 0; i < 44; i++) {
