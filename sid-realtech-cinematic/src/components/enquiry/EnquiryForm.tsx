@@ -40,7 +40,7 @@ export function validate(f: Fields): Errors {
  * NOT sent: the visitor is told so plainly and offered call / WhatsApp instead.
  * A success message appears only after a real endpoint confirms receipt.
  */
-export function EnquiryForm({ heading = "Book a visit", compact = false }: { heading?: string; compact?: boolean }) {
+export function EnquiryForm({ heading = "Book a visit", compact = false, submitLabel = "Request a callback", topic = "book a visit to Ellington 86" }: { heading?: string; compact?: boolean; submitLabel?: string; topic?: string }) {
   const id = useId();
   const [f, setF] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -81,7 +81,7 @@ export function EnquiryForm({ heading = "Book a visit", compact = false }: { hea
   }
 
   const whatsapp = `https://wa.me/919217959590?text=${encodeURIComponent(
-    `Hi SID Realtech, I would like to book a visit to Ellington 86.\nName: ${f.name}\nResidence: ${f.residence}\nPreferred callback: ${f.callback}${f.visitDate ? `\nPreferred visit date: ${f.visitDate}` : ""}`,
+    `Hi SID Realtech, I would like to ${topic}.\nName: ${f.name}\nResidence: ${f.residence}\nPreferred callback: ${f.callback}${f.visitDate ? `\nPreferred visit date: ${f.visitDate}` : ""}`,
   )}`;
   const err = (k: keyof Fields) =>
     errors[k] ? (
@@ -144,7 +144,7 @@ export function EnquiryForm({ heading = "Book a visit", compact = false }: { hea
         <span>I consent to receive calls, SMS, emails and WhatsApp messages from SID Realtech and its representatives about Ellington 86, overriding DNC/NDNC preferences. *</span>
       </label>
       {err("consent")}
-      <button type="submit" disabled={status.kind === "sending"} className="btn-gold">{status.kind === "sending" ? "Sending…" : "Request a callback"}</button>
+      <button type="submit" disabled={status.kind === "sending"} className="btn-gold">{status.kind === "sending" ? "Sending…" : submitLabel}</button>
       {status.kind === "demo" && (
         <div role="alert" className="grid gap-3 rounded-xl border border-cream/25 p-4">
           <p className="copy"><strong className="text-white">Your details are valid but were not sent</strong>: online enquiries are switched off in this preview. Please contact the team directly:</p>

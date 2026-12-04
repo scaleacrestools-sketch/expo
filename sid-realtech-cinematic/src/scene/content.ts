@@ -4,26 +4,63 @@
  * `source` says which, and is shown on screen.
  */
 
-export interface Room {
-  id: string;
-  clip: string;
-  name: string;
-  line: string;
-  source: string;
-  image: string;
+import PANO from "./panoramas.json";
+
+export interface Hotspot {
+  /** Room id this hotspot leads to. */
+  to: string;
+  label: string;
+  /** Direction of the hotspot inside the panorama, in degrees. Yaw 0 is the room's default view. */
+  yaw: number;
+  pitch: number;
 }
 
-/** Rooms with an official render or film frame. Each has its own clip and camera move. */
-export const ROOMS: Room[] = [
-  { id: "living", clip: "c09-room-living", name: "Living Room", line: "A double-height lounge in warm stone and timber.", source: "Official interior render", image: "living-dining" },
-  { id: "dining", clip: "c09-room-dining", name: "Dining Area", line: "A formal table set beneath the gallery level.", source: "Official interior render", image: "living-dining" },
-  { id: "bedroom", clip: "c09-room-bedroom", name: "Master Bedroom", line: "Bedroom spaces, and a space simply to be.", source: "Official project film", image: "bedroom" },
-  { id: "balcony", clip: "c09-room-balcony", name: "Balcony", line: "Open skies. Quiet mornings. All yours.", source: "Official project film", image: "balcony" },
-  { id: "view", clip: "c09-room-view", name: "Window & View", line: "Full-height glazing onto the terrace.", source: "Official interior render", image: "living-dining" },
-];
+export interface Room {
+  id: string;
+  name: string;
+  line: string;
+  /**
+   * official: an official SID Realtech visual, projected into the forward view and continued with an illustrative 3D surround.
+   * concept: a fully illustrative 3D concept room. Not an approved render and not a verified layout.
+   */
+  kind: "official" | "concept";
+  source: string;
+  /** Default viewing direction (degrees). */
+  yaw: number;
+  hotspots: Hotspot[];
+  /** Still used on the Residences page. */
+  image?: string;
+  /** Position on the conceptual navigation diagram: x, y, w, h in diagram units, and how the room is turned on it. */
+  plan: { x: number; y: number; w: number; h: number; rot: number };
+}
 
-/** Rooms named in the brief for which SID Realtech has not released any visual. Shown, but locked. */
-export const PENDING_ROOMS = ["Entrance Foyer", "Kitchen", "Additional Bedrooms", "Bathroom"] as const;
+type PanoMeta = Record<string, { yaw: number; hot: Hotspot[] }>;
+const P = PANO as unknown as PanoMeta;
+const OFFICIAL_RENDER = "Forward view: official interior render. Surroundings: illustrative 3D extension";
+const OFFICIAL_FILM = "Forward view: frame from the official project film. Surroundings: illustrative 3D extension";
+const CONCEPT = "Illustrative 3D concept room. Not an approved render or a verified layout";
+
+const room = (id: string, name: string, line: string, kind: Room["kind"], source: string, plan: Room["plan"], image?: string): Room => ({
+  id, name, line, kind, source, plan, image, yaw: P[id].yaw, hotspots: P[id].hot,
+});
+
+/** The representative residence, room by room. Each room is a true 360° panorama in four lighting states. */
+export const ROOMS: Room[] = [
+  room("foyer", "Entrance Foyer", "An arrival space in timber and stone, opening to the living room.", "concept", CONCEPT, { x: 150, y: 150, w: 110, h: 90, rot: 0 }),
+  room("living", "Living Room", "A double-height lounge in warm stone and timber.", "official", OFFICIAL_RENDER, { x: 150, y: 20, w: 230, h: 130, rot: 0 }, "living-dining"),
+  room("dining", "Dining", "A formal table beside the living room.", "concept", CONCEPT, { x: 20, y: 20, w: 130, h: 130, rot: 0 }),
+  room("kitchen", "Kitchen", "A galley kitchen with an island, off the dining room.", "concept", CONCEPT, { x: 20, y: 150, w: 130, h: 90, rot: 180 }),
+  room("corridor", "Corridor", "The passage from the foyer to the bedrooms.", "concept", CONCEPT, { x: 260, y: 150, w: 200, h: 50, rot: 90 }),
+  room("bedroom", "Master Bedroom", "Bedroom spaces, and a space simply to be.", "official", OFFICIAL_FILM, { x: 260, y: 200, w: 130, h: 110, rot: 180 }, "bedroom"),
+  room("bathroom", "Bathroom", "A stone-lined bathroom off the master bedroom.", "concept", CONCEPT, { x: 390, y: 200, w: 70, h: 110, rot: 180 }),
+  room("bedroom2", "Bedroom 2", "A second bedroom at the end of the corridor.", "concept", CONCEPT, { x: 460, y: 150, w: 120, h: 160, rot: 90 }),
+  room("balcony", "Balcony", "Open skies. Quiet mornings. All yours.", "official", OFFICIAL_FILM, { x: 380, y: 20, w: 90, h: 130, rot: 90 }, "balcony"),
+];
+export const ROOM_INDEX = Object.fromEntries(ROOMS.map((r, i) => [r.id, i])) as Record<string, number>;
+/** Where the fly-in lands. */
+export const ARRIVAL_ROOM = ROOM_INDEX.living;
+
+export const panoSrc = (roomId: string, time: TimeOfDay, small: boolean) => `/panoramas/${small ? "mobile" : "desktop"}/${roomId}-${time}.jpg`;
 
 export interface Amenity {
   id: string;
@@ -57,8 +94,8 @@ export const UNITS = [
 export type TimeOfDay = "morning" | "afternoon" | "sunset" | "evening";
 
 /**
- * Illustrative lighting over the original render. "afternoon" is the render as published.
- * The others are colour grades only: no geometry, furniture or view is changed.
+ * Illustrative lighting. Each room is rendered from the same viewpoint in four states.
+ * Official visuals are shown as published in "afternoon" and colour-graded for the other three.
  */
 export const TIMES: { id: TimeOfDay; label: string }[] = [
   { id: "morning", label: "Morning" },

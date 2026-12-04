@@ -245,3 +245,34 @@ body { touch-action: manipulation; }
   .seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 1.4rem; }
 }
 }
+
+/* ---- 360° tour ---- */
+@layer components {
+  .hotspot { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 44px; min-height: 44px; color: #fff; }
+  .hotspot-dot { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 50%; background: rgb(13 11 9 / .72); border: 2px solid var(--color-gold-light); color: var(--color-gold-light); box-shadow: 0 0 0 0 rgb(230 198 140 / .6); animation: hotspot-pulse 2.4s ease-out infinite; transition: transform .25s, background .25s; }
+  .hotspot:hover .hotspot-dot, .hotspot:focus-visible .hotspot-dot { transform: scale(1.12); background: var(--color-gold-light); color: #17120c; }
+  .hotspot-label { padding: .2rem .65rem; border-radius: 999px; background: rgb(13 11 9 / .82); font-size: .8125rem; font-weight: 500; white-space: nowrap; }
+  @keyframes hotspot-pulse { 0% { box-shadow: 0 0 0 0 rgb(230 198 140 / .55); } 70%, 100% { box-shadow: 0 0 0 16px rgb(230 198 140 / 0); } }
+  @media (prefers-reduced-motion: reduce) { .hotspot-dot { animation: none; } }
+  .tod-range { -webkit-appearance: none; appearance: none; height: 2.75rem; background: transparent; cursor: pointer; touch-action: pan-y; }
+  .tod-range::-webkit-slider-runnable-track { height: .5rem; border-radius: 999px; background: linear-gradient(90deg, #cfe0f2, #fff2cf 34%, #f0a060 67%, #27325f); }
+  .tod-range::-moz-range-track { height: .5rem; border-radius: 999px; background: linear-gradient(90deg, #cfe0f2, #fff2cf 34%, #f0a060 67%, #27325f); }
+  .tod-range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -.625rem; border-radius: 50%; background: #fff; border: 3px solid var(--color-gold-light); box-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+  .tod-range::-moz-range-thumb { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; border: 3px solid var(--color-gold-light); }
+  .tod-range:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 2px; border-radius: 999px; }
+  .plan-room rect { stroke: rgb(238 230 221 / .55); stroke-width: 1.5; transition: fill .25s, stroke .25s; }
+  .plan-official { fill: rgb(201 160 90 / .34); }
+  .plan-concept { fill: rgb(238 230 221 / .12); }
+  .plan-on { fill: var(--color-gold-light); stroke: #fff !important; }
+  .plan-room:hover rect, .plan-room:focus-visible rect { stroke: #fff; stroke-width: 2.5; }
+  .plan-dark { background: #1b1612; }
+  /* keep the whole diagram inside a short viewer: width follows the available height (600:330) */
+  .plan-fit { container-type: normal; max-width: min(46rem, calc((100cqh - 9rem) * 1.6)); }
+  .plan-dark { container-type: size; }
+  .plan-dark figcaption { display: none; }
+  .plate-off { fill: #e4dccf; stroke: #8a7a66; stroke-width: 1.5; }
+  .plate-on { fill: var(--color-gold-light); stroke: #17120c; stroke-width: 2.5; }
+  .plate-cell:hover rect, .plate-cell:focus-visible rect { stroke: #17120c; stroke-width: 3; }
+  .plan-label { font-size: 15px; font-weight: 500; pointer-events: none; }
+  .plan-label-lg { font-size: 22px; font-weight: 600; pointer-events: none; }
+}

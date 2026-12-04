@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { build, TIMES } from "./lib.js";
+import { ROOMS } from "./rooms.js";
+const W = 4096, H = 2048;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setSize(W, H, false); document.body.appendChild(renderer.domElement);
+const tl = new THREE.TextureLoader(); const cache = {};
+const loader = { get: (s) => cache[s] };
+for (const r of ROOMS) if (r.image && !cache[r.image.src]) { const t = await tl.loadAsync(r.image.src); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; cache[r.image.src] = t; }
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { c: { value: null }, ex: { value: 1 } }, depthTest: false,
+  vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}",
+  fragmentShader: "uniform samplerCube c;uniform float ex;varying vec2 u;const float PI=3.14159265;void main(){float lon=(u.x-.5)*2.*PI;float lat=(u.y-.5)*PI;vec3 d=vec3(sin(lon)*cos(lat),sin(lat),-cos(lon)*cos(lat));vec3 col=textureCube(c,d).rgb*ex;col=clamp(col,0.,1.);gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);}" }));
+const qs = new THREE.Scene(); qs.add(quad); const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const small = document.createElement("canvas");
+window.rooms = ROOMS.map((r) => r.id); window.times = TIMES;
+window.renderRoom = async (id, time, mw) => {
+  const cfg = ROOMS.find((r) => r.id === id); const { scene, hot } = build(cfg, time, loader);
+  const mk = (s) => new THREE.WebGLCubeRenderTarget(s, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  const pre = mk(256); const cc0 = new THREE.CubeCamera(0.05, 1000, pre); cc0.update(renderer, scene); scene.environment = pre.texture; scene.environmentIntensity = 0.55;
+  const rt = mk(2048); const cc = new THREE.CubeCamera(0.05, 1000, rt); cc.update(renderer, scene);
+  quad.material.uniforms.c.value = rt.texture; renderer.setRenderTarget(null); renderer.render(qs, qc);
+  const big = renderer.domElement.toDataURL("image/jpeg", 0.88);
+  small.width = mw; small.height = mw / 2; const g = small.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(renderer.domElement, 0, 0, mw, mw / 2);
+  const sm = small.toDataURL("image/jpeg", 0.84);
+  pre.dispose(); rt.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+  return { big, sm, hot, name: cfg.name, kind: cfg.kind, yaw: cfg.yaw };
+};
+window.ready = true;
+</script>

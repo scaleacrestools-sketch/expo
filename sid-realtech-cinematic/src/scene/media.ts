@@ -1,4 +1,4 @@
-import { AMENITIES, ROOMS } from "./content";
+import { AMENITIES, ARRIVAL_ROOM } from "./content";
 import { levelByNumber } from "./floors";
 import type { ClipSpec, SceneId, Variant } from "./types";
 
@@ -31,8 +31,9 @@ export function clipFor(s: MediaState): ClipSpec {
     case "FLOOR_FLY_IN":
       return { id: flyClip(s.level), loop: false, fade: 0.25 };
     case "INTERIOR_TOUR":
-      if (s.room === 0 && s.roomPhase === "arrival") return { id: "c08-interior-arrival", loop: false, fade: 0 };
-      return { id: ROOMS[s.room].clip, loop: true, fade: 0.9 };
+      if (s.room === ARRIVAL_ROOM && s.roomPhase === "arrival") return { id: "c08-interior-arrival", loop: false, fade: 0 };
+      // The 360° panorama is drawn above the stage; this clip only sits behind it while it loads.
+      return { id: "c09-room-living", loop: true, fade: 0.9 };
     case "FLOOR_PLATE":
     case "UNIT_DETAILS":
       return { id: "c05-building-idle", loop: true, fade: 0.9, dim: true };
@@ -77,8 +78,7 @@ export function predictNext(s: MediaState): string | null {
     case "FLOOR_FLY_IN":
       return "c08-interior-arrival";
     case "INTERIOR_TOUR":
-      if (s.room === 0 && s.roomPhase === "arrival") return ROOMS[0].clip;
-      return ROOMS[(s.room + 1) % ROOMS.length].clip;
+      return "c09-room-living";
     case "LIFESTYLE":
       return AMENITIES[(s.amenity + 1) % AMENITIES.length].clip;
     default:

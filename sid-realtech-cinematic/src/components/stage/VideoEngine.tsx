@@ -26,6 +26,7 @@ export function VideoEngine() {
   const variant = useScene((s) => s.variant);
   const mode = useScene((s) => s.mode);
   const contain = useScene((s) => s.contain);
+  const paused = useScene((s) => s.paused);
 
   const media = useMemo(() => ({ scene, level, room, roomPhase, amenity }), [scene, level, room, roomPhase, amenity]);
   const clip = useMemo(() => clipFor(media), [media]);
@@ -136,6 +137,15 @@ export function VideoEngine() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clip.id, variant, mode]);
+
+  // ---- visitor play / pause (the flight) ----
+  useEffect(() => {
+    const v = refs[active.current].current;
+    if (!v || mode !== "video") return;
+    if (paused) v.pause();
+    else if (v.paused && current.current === v.dataset.clip) v.play().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused]);
 
   // ---- preload the likely next clip into the idle layer ---------------------
   useEffect(() => {

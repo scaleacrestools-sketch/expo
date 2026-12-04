@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { AMENITIES, ROOMS, type TimeOfDay } from "./content";
+import { AMENITIES, ARRIVAL_ROOM, ROOMS, type TimeOfDay } from "./content";
 import { LEVELS } from "./floors";
 import type { Mode, SceneId, TransitionState, UnitId, Variant } from "./types";
 
@@ -21,7 +21,13 @@ interface SceneState {
   level: number | null;
   hoverLevel: number | null;
   unit: UnitId | null;
+  /** Residence picked on the demonstration floor plate (1-4). */
+  residence: number | null;
   room: number;
+  /** Direction to face on entering the room; null = the room's default view. */
+  roomYaw: number | null;
+  /** Full view: header and panel hidden so only the panorama and its controls remain. */
+  immersive: boolean;
   roomPhase: "arrival" | "loop";
   amenity: number;
   variant: Variant | null;
@@ -29,6 +35,8 @@ interface SceneState {
   /** Letterbox instead of crop on very wide or squarish screens so the whole tower stays in frame. */
   contain: boolean;
   menuOpen: boolean;
+  /** The flight is paused by the visitor. */
+  paused: boolean;
   /** Illustrative lighting inside the residence. "afternoon" = the render as published. */
   timeOfDay: TimeOfDay;
   /** Information panel: open, minimised to its header, or hidden behind a small reopen button. */
@@ -38,6 +46,7 @@ interface SceneState {
   setTransition: (t: TransitionState) => void;
   setProgress: (p: number) => void;
   setMenu: (open: boolean) => void;
+  togglePaused: () => void;
   go: (scene: SceneId) => void;
   start: () => void;
   skipIntro: () => void;
@@ -49,9 +58,11 @@ interface SceneState {
   hover: (n: number | null) => void;
   stepLevel: (d: 1 | -1) => void;
   exploreResidence: () => void;
-  setRoom: (i: number) => void;
+  setRoom: (i: number, yaw?: number | null) => void;
+  setImmersive: (on: boolean) => void;
   setAmenity: (i: number) => void;
   selectUnit: (u: UnitId | null) => void;
+  setResidence: (n: number | null) => void;
   setTime: (t: TimeOfDay) => void;
   setSheet: (s: "open" | "mini" | "closed") => void;
   openPlans: (from: SceneId) => void;
@@ -69,13 +80,17 @@ export const useScene = create<SceneState>((set, get) => ({
   level: null,
   hoverLevel: null,
   unit: null,
-  room: 0,
+  residence: null,
+  room: ARRIVAL_ROOM,
+  roomYaw: null,
+  immersive: false,
   roomPhase: "loop",
   amenity: 0,
   variant: null,
   mode: "video",
   contain: false,
   menuOpen: false,
+  paused: false,
   timeOfDay: "afternoon",
   sheet: "open",
 
@@ -83,11 +98,12 @@ export const useScene = create<SceneState>((set, get) => ({
   setTransition: (transition) => set({ transition }),
   setProgress: (progress) => set({ progress }),
   setMenu: (menuOpen) => set({ menuOpen }),
+  togglePaused: () => set((s) => ({ paused: !s.paused })),
 
   go: (scene) => {
     const s = get();
     if (scene === s.scene) return set({ menuOpen: false });
-    const patch: Partial<SceneState> = { scene, targetScene: scene, progress: 0, menuOpen: false, hoverLevel: null, sheet: "open" };
+    const patch: Partial<SceneState> = { scene, targetScene: scene, progress: 0, menuOpen: false, hoverLevel: null, sheet: "open", immersive: false, paused: false };
     if (SECONDARY.includes(scene) && !SECONDARY.includes(s.scene)) {
       patch.returnTo = JOURNEY.includes(s.scene) || s.scene === "FLOOR_FLY_IN" || s.scene === "FACADE" ? "BUILDING_EXPLORER" : s.scene;
     }
@@ -95,7 +111,7 @@ export const useScene = create<SceneState>((set, get) => ({
     if (scene === "INTERIOR_TOUR") patch.roomPhase = "loop";
     if (scene === "FLOOR_PLATE") patch.unit = null;
     if (scene === "FLOOR_PLATE" && (s.scene === "INTERIOR_TOUR")) patch.returnTo = "INTERIOR_TOUR";
-    if (scene === "INTRO") Object.assign(patch, { level: null, unit: null, room: 0 });
+    if (scene === "INTRO") Object.assign(patch, { level: null, unit: null, room: ARRIVAL_ROOM, roomYaw: null });
     set(patch);
   },
 
@@ -125,6 +141,7 @@ export const useScene = create<SceneState>((set, get) => ({
   back: () => {
     const s = get();
     if (s.menuOpen) return set({ menuOpen: false });
+    if (s.immersive) return set({ immersive: false });
     switch (s.scene) {
       case "UNIT_DETAILS":
         return s.go("FLOOR_PLATE");
@@ -154,7 +171,7 @@ export const useScene = create<SceneState>((set, get) => ({
     if (clipId === "c03-aerial-approach" && s.scene === "CITY_APPROACH") return s.go("TOWER_REVEAL");
     if (clipId === "c04-tower-reveal" && s.scene === "TOWER_REVEAL") return s.go("BUILDING_EXPLORER");
     if (clipId.startsWith("c07-flyin") && s.scene === "FLOOR_FLY_IN") {
-      return set({ scene: "INTERIOR_TOUR", targetScene: "INTERIOR_TOUR", room: 0, roomPhase: "arrival", progress: 0 });
+      return set({ scene: "INTERIOR_TOUR", targetScene: "INTERIOR_TOUR", room: ARRIVAL_ROOM, roomYaw: null, roomPhase: "arrival", progress: 0 });
     }
     if (clipId === "c08-interior-arrival" && s.scene === "INTERIOR_TOUR") return set({ roomPhase: "loop" });
   },
@@ -173,11 +190,13 @@ export const useScene = create<SceneState>((set, get) => ({
   exploreResidence: () => {
     const s = get();
     if (!s.level) return;
-    set({ scene: "FLOOR_FLY_IN", targetScene: "FLOOR_FLY_IN", progress: 0, room: 0, hoverLevel: null });
+    set({ scene: "FLOOR_FLY_IN", targetScene: "FLOOR_FLY_IN", progress: 0, room: ARRIVAL_ROOM, roomYaw: null, hoverLevel: null });
   },
-  setRoom: (i) => set({ room: wrap(i, ROOMS.length), roomPhase: "loop" }),
+  setRoom: (i, yaw = null) => set({ room: wrap(i, ROOMS.length), roomYaw: yaw, roomPhase: "loop" }),
+  setImmersive: (immersive) => set({ immersive }),
   setAmenity: (i) => set({ amenity: wrap(i, AMENITIES.length) }),
   selectUnit: (unit) => set({ unit, sheet: "open", scene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE", targetScene: unit ? "UNIT_DETAILS" : "FLOOR_PLATE" }),
+  setResidence: (residence) => set({ residence }),
   setTime: (timeOfDay) => set({ timeOfDay }),
   setSheet: (sheet) => set({ sheet }),
   openPlans: (from) => {

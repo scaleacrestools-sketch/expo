@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageHero, PageShell, ReviewFlag, Section } from "@/components/page/PageShell";
 import { project } from "@/data/project";
-import { PENDING_ROOMS, ROOMS, UNITS, img } from "@/scene/content";
+import { ROOMS, UNITS, img } from "@/scene/content";
 
 export const metadata: Metadata = { title: "Residences | Ellington 86 by SID Realtech" };
 const sqft = (m: string) => Math.round(parseFloat(m) * 10.7639).toLocaleString("en-IN");
@@ -48,25 +48,19 @@ export default function Residences() {
         </ReviewFlag>
       </Section>
 
-      <Section eyebrow="Inside the residence" title="A representative home, room by room" intro="Each room below has its own cinematic camera move in the virtual tour, built from official renders and the official project film.">
+      <Section eyebrow="Inside the residence" title="A representative home, in 360°" intro="Nine rooms, each a true 360° panorama in four lighting states. Three are built around official visuals; six are illustrative 3D concept rooms made for this prototype and are not approved renders or verified layouts.">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {ROOMS.map((r) => (
             <li key={r.id}>
               <a href={`/#tour-${r.id}`} className="card group block overflow-hidden">
-                <img src={img(r.image, true)} alt={`${r.name}, artist's impression`} loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                <img src={`/panoramas/thumbs/${r.id}.webp`} alt={`${r.name}: ${r.kind === "official" ? "official visual with illustrative extension" : "illustrative concept room"}`} loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                 <div className="p-5">
                   <h3 className="page-h3 text-white">{r.name}</h3>
                   <p className="copy mt-1">{r.line}</p>
-                  <p className="note mt-2">{r.source}</p>
-                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-gold-light">Enter this room <ArrowRight size={16} /></span>
+                  <p className="note mt-2">{r.source}.</p>
+                  <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-gold-light">Open 360° view <ArrowRight size={16} /></span>
                 </div>
               </a>
-            </li>
-          ))}
-          {PENDING_ROOMS.map((n) => (
-            <li key={n} className="card flex min-h-40 flex-col justify-center border-dashed p-5">
-              <h3 className="page-h3 flex items-center gap-2 text-cream/90"><Lock size={18} /> {n}</h3>
-              <p className="note mt-2">Awaiting an official render from SID Realtech. Nothing is shown in its place.</p>
             </li>
           ))}
         </ul>

@@ -29,14 +29,14 @@ export function Sheet({
   const setSheet = useScene((s) => s.setSheet);
   if (sheet === "closed") {
     return (
-      <button type="button" onClick={() => setSheet("open")} className="glass absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-white">
+      <button type="button" onClick={() => setSheet("open")} className="glass pointer-events-auto absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-white">
         <PanelBottomOpen size={18} strokeWidth={1.5} /> Show {label.toLowerCase()}
       </button>
     );
   }
   const mini = sheet === "mini";
   return (
-    <section aria-label={label} data-scrollable className={`sheet glass panel ${wide ? "sheet-wide" : ""}`}>
+    <section aria-label={label} data-scrollable className={`sheet glass panel pointer-events-auto ${wide ? "sheet-wide" : ""}`}>
       <button type="button" aria-hidden tabIndex={-1} onClick={() => setSheet(mini ? "open" : "mini")} className="sheet-handle" />
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">

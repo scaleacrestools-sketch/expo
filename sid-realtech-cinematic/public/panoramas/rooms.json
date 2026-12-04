@@ -1,0 +1,161 @@
+{
+ "foyer": {
+  "name": "Entrance Foyer",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "living",
+    "label": "Living Room",
+    "yaw": 0,
+    "pitch": -6
+   },
+   {
+    "to": "corridor",
+    "label": "Corridor",
+    "yaw": 112.9,
+    "pitch": -6
+   }
+  ]
+ },
+ "living": {
+  "name": "Living Room",
+  "kind": "official",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "foyer",
+    "label": "Entrance Foyer",
+    "yaw": 180,
+    "pitch": -6
+   },
+   {
+    "to": "dining",
+    "label": "Dining",
+    "yaw": -100.7,
+    "pitch": -6
+   },
+   {
+    "to": "balcony",
+    "label": "Balcony",
+    "yaw": 62,
+    "pitch": -4
+   }
+  ]
+ },
+ "dining": {
+  "name": "Dining",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "living",
+    "label": "Living Room",
+    "yaw": 116.7,
+    "pitch": -6
+   },
+   {
+    "to": "kitchen",
+    "label": "Kitchen",
+    "yaw": 180,
+    "pitch": -6
+   }
+  ]
+ },
+ "kitchen": {
+  "name": "Kitchen",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "dining",
+    "label": "Dining",
+    "yaw": 180,
+    "pitch": -6
+   }
+  ]
+ },
+ "corridor": {
+  "name": "Corridor",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "foyer",
+    "label": "Entrance Foyer",
+    "yaw": 180,
+    "pitch": -6
+   },
+   {
+    "to": "bedroom",
+    "label": "Master Bedroom",
+    "yaw": 34.8,
+    "pitch": -6
+   },
+   {
+    "to": "bedroom2",
+    "label": "Bedroom 2",
+    "yaw": 0,
+    "pitch": -6
+   }
+  ]
+ },
+ "bedroom": {
+  "name": "Master Bedroom",
+  "kind": "official",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "corridor",
+    "label": "Corridor",
+    "yaw": 152,
+    "pitch": -6
+   },
+   {
+    "to": "bathroom",
+    "label": "Bathroom",
+    "yaw": -109.2,
+    "pitch": -6
+   }
+  ]
+ },
+ "bathroom": {
+  "name": "Bathroom",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "bedroom",
+    "label": "Master Bedroom",
+    "yaw": 180,
+    "pitch": -6
+   }
+  ]
+ },
+ "bedroom2": {
+  "name": "Bedroom 2",
+  "kind": "concept",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "corridor",
+    "label": "Corridor",
+    "yaw": -156.1,
+    "pitch": -6
+   }
+  ]
+ },
+ "balcony": {
+  "name": "Balcony",
+  "kind": "official",
+  "yaw": 0,
+  "hot": [
+   {
+    "to": "living",
+    "label": "Living Room",
+    "yaw": 180,
+    "pitch": -6
+   }
+  ]
+ }
+}

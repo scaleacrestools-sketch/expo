@@ -35,6 +35,11 @@ export default function Contact() {
           <EnquiryForm />
         </div>
       </Section>
+      <Section id="brochure" eyebrow="Brochure" title="Request the brochure" intro="The brochure is sent by the SID Realtech sales team. Leave your details and they will share it with you.">
+        <div className="card max-w-3xl p-5 sm:p-8">
+          <EnquiryForm heading="Request the brochure" submitLabel="Request the brochure" topic="request the Ellington 86 brochure" />
+        </div>
+      </Section>
     </PageShell>
   );
 }

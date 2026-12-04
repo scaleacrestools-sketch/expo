@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, SkipForward } from "lucide-react";
+import { ChevronDown, Pause, Play, SkipForward } from "lucide-react";
 import { Wordmark } from "@/components/common/Wordmark";
 import { project } from "@/data/project";
 import { logos } from "@/lib/assets";
@@ -47,14 +47,22 @@ const LINES = {
 /** Scenes 02 to 04: the flight. One caption on a scrim, and a way out. */
 export function FlightOverlay({ scene }: { scene: keyof typeof LINES }) {
   const skip = useScene((s) => s.skipIntro);
+  const paused = useScene((s) => s.paused);
+  const togglePaused = useScene((s) => s.togglePaused);
+  const mode = useScene((s) => s.mode);
   const l = LINES[scene];
   return (
     <div className="absolute inset-0">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent" />
-      <div className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-5 right-36 sm:left-9">
+      <div className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-5 right-52 sm:left-9">
         <p className="eyebrow">{l.eyebrow}</p>
         <p className="scene-title mt-2">{l.title}</p>
       </div>
+      {mode === "video" && (
+        <button type="button" onClick={togglePaused} aria-pressed={paused} aria-label={paused ? "Play the flight" : "Pause the flight"} className="glass absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-[9.6rem] flex h-12 w-12 items-center justify-center rounded-full text-white sm:right-[11rem]">
+          {paused ? <Play size={18} strokeWidth={1.6} /> : <Pause size={18} strokeWidth={1.6} />}
+        </button>
+      )}
       <button type="button" onClick={skip} className="glass absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-4 flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-white sm:right-9">
         Skip Intro <SkipForward size={16} strokeWidth={1.5} />
       </button>

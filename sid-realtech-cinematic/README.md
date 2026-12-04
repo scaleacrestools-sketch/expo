@@ -77,7 +77,19 @@ No frame is AI-generated and no architecture is redrawn: every building and inte
 - Rooms with no official visual (entrance foyer, kitchen, additional bedrooms, bathroom) are listed but locked. Conflicts between the website and RERA (carpet areas, possession date, RERA wording, contact details, promoter name) are flagged for client review on `/residences`, `/specifications`, `/privacy-policy` and `/disclaimer`.
 - `asset-manifest.json` lists every source file, where it is used, and what is still unverified or missing.
 
+## 360° tour
+
+`INTERIOR_TOUR` is a real spherical viewer (`src/components/pano/PanoramaViewer.tsx`, three.js). Each screen pixel is turned into a view ray and looked up in a 2:1 equirectangular panorama, so the view turns a full 360° horizontally and to the ceiling and floor. Two panoramas, each with its own camera, are blended: a lighting change keeps the viewing direction, a room change looks at the doorway, moves in and dissolves into the next room.
+
+- Input: mouse drag, touch swipe, inertia, pinch, wheel, arrow keys, +/− buttons, reset, auto-rotate, full screen, optional device motion (asks permission on iOS).
+- Rooms and doorways: `src/scene/content.ts` (`ROOMS`) plus `src/scene/panoramas.json`, which the renderer writes so doorway markers always match the pictures.
+- Panoramas: `node scripts/panoramas/render.mjs` renders the nine rooms × four lighting states to `public/panoramas/` (4096×2048 and 2048×1024). `python3 scripts/panoramas/thumbs.py` makes the room thumbnails. Needs `source-assets/`.
+- Three rooms (living room, master bedroom, balcony) show an official visual in the forward view inside a generated surround. Six rooms are generated concept rooms. All are labelled on screen; see `asset-manifest.json` → `panoramas`.
+- Only the two blended panoramas plus a few recent ones stay on the GPU; neighbouring rooms are pre-fetched into the browser cache.
+
 ## Testing
+
+`node scripts/qa/e2e.cjs <url> <outdir> <profile> [record]` clicks through the whole experience in Chromium (profiles: desktop, mobile, tablet, landscape, w320 … w430). Set `SITE_PW` for a password-protected preview.
 
 Browser checks were run with Playwright (Chromium; Firefox and WebKit could not be downloaded in the build environment): a full journey test on desktop 1440×900, iPhone 13 portrait and landscape and a 768×1024 tablet, plus a layout audit (horizontal overflow, text under 12px, WCAG contrast, targets under 40px, console and HTTP errors) of every scene and page at 320, 360, 375, 390, 393, 414, 430, 768×1024, 1024×768, 844×390, 1440×900 and 1920×1080.
 

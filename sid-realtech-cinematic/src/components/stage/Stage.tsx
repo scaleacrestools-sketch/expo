@@ -11,6 +11,7 @@ import { useScene } from "@/scene/store";
 import type { SceneId } from "@/scene/types";
 import { useStageInput } from "./useStageInput";
 import { VideoEngine } from "./VideoEngine";
+import { PanoramaViewer } from "@/components/pano/PanoramaViewer";
 
 const CREDIT: Partial<Record<SceneId, string>> = {
   INTRO: "Illustrative sky sequence",
@@ -21,7 +22,6 @@ const CREDIT: Partial<Record<SceneId, string>> = {
   FLOOR_SELECTION: "Artist's impression · concept floor preview",
   FACADE: "Artist's impression",
   FLOOR_FLY_IN: "Illustrative transition",
-  INTERIOR_TOUR: "Artist's impression · representative residence",
   LIFESTYLE: "Artist's impression",
   LOCATION: "Artist's impression · not a survey view",
 };
@@ -35,26 +35,29 @@ export function Stage() {
   const scene = useScene((s) => s.scene);
   const transition = useScene((s) => s.transition);
   const progress = useScene((s) => s.progress);
-  const time = useScene((s) => s.timeOfDay);
+  const roomPhase = useScene((s) => s.roomPhase);
+  const immersive = useScene((s) => s.immersive);
   const go = useScene((s) => s.go);
   const menuOpen = useScene((s) => s.menuOpen);
   const setMenu = useScene((s) => s.setMenu);
   const { open } = useEnquiry();
   const dim = scene === "FLOOR_PLATE" || scene === "UNIT_DETAILS";
-  const lit = scene === "INTERIOR_TOUR" ? time : "afternoon";
+  const tour = scene === "INTERIOR_TOUR";
+  /** Mounted from the fly-in onwards so the first panorama is ready before the camera arrives. */
+  const panoMounted = tour || scene === "FLOOR_FLY_IN" || scene === "FLOOR_PLATE" || scene === "UNIT_DETAILS";
   const oneShot = ["CLOUD_FLIGHT", "CITY_APPROACH", "TOWER_REVEAL", "FLOOR_FLY_IN", "FACADE"].includes(scene);
   const journeyPct = { CLOUD_FLIGHT: 0, CITY_APPROACH: 1, TOWER_REVEAL: 2 }[scene as string];
 
   return (
-    <main id="stage" data-scene={scene} data-transition={transition} data-time={lit} className="fixed inset-0 h-[100dvh] w-screen select-none overflow-hidden bg-ink text-cream">
-      <div className={`tod tod-${lit} absolute inset-0`}>
+    <main id="stage" data-scene={scene} data-transition={transition} data-immersive={immersive} className="fixed inset-0 h-[100dvh] w-screen select-none overflow-hidden bg-ink text-cream">
+      <div className="absolute inset-0">
         <VideoEngine />
       </div>
-      <div aria-hidden className={`tod-wash tod-wash-${lit} pointer-events-none absolute inset-0 ${lit === "afternoon" ? "opacity-0" : "opacity-100"}`} />
-      <div aria-hidden className={`stage-shade pointer-events-none absolute inset-0 ${scene === "INTRO" ? "opacity-0" : "opacity-100"}`} />
+      {panoMounted && <PanoramaViewer active={tour && roomPhase === "loop"} />}
+      <div aria-hidden className={`stage-shade pointer-events-none absolute inset-0 ${scene === "INTRO" || tour ? "opacity-0" : "opacity-100"}`} />
       <div aria-hidden className={`pointer-events-none absolute inset-0 bg-ink/80 backdrop-blur-md transition-opacity duration-700 ${dim ? "opacity-100" : "opacity-0"}`} />
 
-      <div key={overlayKey(scene)} className="overlay-in absolute inset-0">
+      <div key={overlayKey(scene)} className={`overlay-in absolute inset-0 ${tour ? "pointer-events-none" : ""}`}>
         {scene === "INTRO" && <IntroOverlay />}
         {(scene === "CLOUD_FLIGHT" || scene === "CITY_APPROACH" || scene === "TOWER_REVEAL") && <FlightOverlay scene={scene} />}
         {(scene === "BUILDING_EXPLORER" || scene === "FLOOR_SELECTION") && <ExplorerOverlay />}
@@ -66,7 +69,7 @@ export function Stage() {
         {scene === "LOCATION" && <LocationOverlay />}
       </div>
 
-      {CREDIT[scene] && (
+      {CREDIT[scene] && !immersive && (
         <p className={`pointer-events-none absolute left-3 top-[max(4.6rem,calc(env(safe-area-inset-top)+4.2rem))] [@media(orientation:landscape)_and_(max-height:500px)]:left-auto [@media(orientation:landscape)_and_(max-height:500px)]:right-3 rounded-full px-3 py-1 text-xs font-medium sm:left-6 sm:top-[5.6rem] ${scene === "INTRO" ? "bg-white/60 text-[#1f1812]" : "bg-ink/70 text-cream"}`}>
           {CREDIT[scene]}
         </p>
@@ -82,7 +85,7 @@ export function Stage() {
         <span className="sr-only">{transition === "loading" ? "Loading scene" : ""}</span>
       </div>
 
-      <SiteHeader onScene={go} scene={scene} onBook={open} menuOpen={menuOpen} setMenuOpen={setMenu} />
+      {!immersive && <SiteHeader onScene={go} scene={scene} onBook={open} menuOpen={menuOpen} setMenuOpen={setMenu} />}
     </main>
   );
 }
