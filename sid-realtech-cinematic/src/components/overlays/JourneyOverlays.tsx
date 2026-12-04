@@ -53,8 +53,8 @@ export function FlightOverlay({ scene }: { scene: keyof typeof LINES }) {
   const l = LINES[scene];
   return (
     <div className="absolute inset-0">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent" />
-      <div className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-5 right-52 sm:left-9">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-ink/85 via-ink/45 to-transparent" />
+      <div className="absolute bottom-[calc(max(1.5rem,env(safe-area-inset-bottom))+4rem)] left-5 right-5 sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] sm:left-9 sm:right-52 [@media(max-height:500px)]:bottom-[max(1.5rem,env(safe-area-inset-bottom))] [@media(max-height:500px)]:right-52">
         <p className="eyebrow">{l.eyebrow}</p>
         <p className="scene-title mt-2">{l.title}</p>
       </div>

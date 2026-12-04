@@ -276,3 +276,8 @@ body { touch-action: manipulation; }
   .plan-label { font-size: 15px; font-weight: 500; pointer-events: none; }
   .plan-label-lg { font-size: 22px; font-weight: 600; pointer-events: none; }
 }
+
+/* Portrait phones: the tour panel never rises over the 360 view controls. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  body:has(#pano:not([inert])) .sheet { max-height: calc(100dvh - 14.5rem); }
+}
