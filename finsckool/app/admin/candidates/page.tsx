@@ -160,7 +160,7 @@ export default function CandidatesPage() {
               <Textarea id="qa-note" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What was discussed or decided?" />
             </Field>
             <Button variant="outline" size="sm" disabled={note.trim().length < 3} onClick={() => { addNote(quick.id, 'NOTE' as Note['kind'], note.trim(), actor); setNote(''); toast({ tone: 'success', title: 'Note added' }); }}>Save note</Button>
-            <div><p className="label mb-1.5">Tags</p><TagList db={db} tags={listTags(quick)} max={12} /></div>
+            <div><p className="label mb-1.5">Tags</p><TagList db={db} tags={listTags(quick)} max={12} wrap /></div>
           </div>
         )}
       </Drawer>

@@ -105,7 +105,7 @@ export default function AiGeneratorPage() {
       subject: m.kind === 'TABULAR' ? 'Financial Statement Analysis' : /valuation/i.test(m.name) ? 'Valuation' : 'Accounting and Finance Fundamentals',
       types: m.kind === 'TABULAR' ? ['CALCULATION', 'EXCEL_DATA'] : ['SINGLE', 'TRUE_FALSE'],
     }));
-    setPanel('config');
+    setPanel('source');
   };
   const loadSample = async (name: string) => {
     setError('');
@@ -262,6 +262,7 @@ export default function AiGeneratorPage() {
               ) : <p className="px-4 pb-3 pt-1 text-[12.5px] text-ink-500">No documents uploaded yet.</p>}
             </div>
           </div>
+          {doc && <div className="shrink-0 border-t border-line p-3 xl:hidden"><Button variant="primary" className="w-full" onClick={() => setPanel('config')} data-testid="to-config">Continue to configuration</Button></div>}
           <p className="shrink-0 border-t border-line px-4 py-2.5 text-[11.5px] leading-snug text-ink-400">Files are checked against an allow-list, size limit and file signature. Macro formats are rejected and nothing in a document is executed. Content is treated as untrusted data.</p>
         </section>
 

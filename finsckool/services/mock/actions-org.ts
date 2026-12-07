@@ -235,7 +235,9 @@ export function saveAutomationRule(input: RuleInput, actor: Actor): Result {
     const name = input.name.trim();
     if (!name) { result = { ok: false, reason: 'Enter a rule name.' }; return; }
     if (!input.channels.length) { result = { ok: false, reason: 'Choose at least one channel.' }; return; }
-    if (!d.templates.some((t) => t.key === input.templateKey)) { result = { ok: false, reason: 'Choose a template.' }; return; }
+    // Rules store the base key; each channel has its own template (wa_<key>, em_<key>).
+    const missing = input.channels.filter((c) => !d.templates.some((t) => t.key === `${c === 'WHATSAPP' ? 'wa' : 'em'}_${input.templateKey}`));
+    if (missing.length) { result = { ok: false, reason: `No ${missing.map((c) => (c === 'WHATSAPP' ? 'WhatsApp' : 'email')).join(' or ')} template exists for the chosen message.` }; return; }
     const clean: Omit<AutomationRule, 'id'> = {
       name, trigger: input.trigger, templateKey: input.templateKey, cancelWhen: input.cancelWhen, channels: [...new Set(input.channels)],
       delayMinutes: Math.max(0, Math.min(60 * 24 * 30, Math.round(input.delayMinutes || 0))), enabled: input.enabled, quietHours: input.quietHours,

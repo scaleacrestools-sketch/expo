@@ -21,7 +21,7 @@ const CANCEL: Record<string, string> = { NEVER: 'Always send', PAYMENT_SUCCESS: 
 const RECIPIENT = { CANDIDATE: 'Candidate', COUNSELLOR: 'Assigned counsellor', ADMIN: 'Operations admin' } as const;
 const CH = { WHATSAPP: 'WhatsApp', EMAIL: 'Email' } as const;
 const retryOf = (r: AutomationRule) => r.retry ?? { attempts: 2, backoffMinutes: 15 };
-const retryLabel = (r: AutomationRule) => { const x = retryOf(r); return x.attempts === 0 ? 'No retry' : `${x.attempts} ${x.attempts === 1 ? 'retry' : 'retries'}, ${delayLabel(x.backoffMinutes)} apart`; };
+const retryLabel = (r: AutomationRule) => { const x = retryOf(r); return x.attempts === 0 ? 'No retry' : `${x.attempts} × ${delayLabel(x.backoffMinutes)}`; };
 const conditionLabel = (r: AutomationRule) => [CANCEL[r.cancelWhen] ?? titleCase(r.cancelWhen), r.conditions].filter((x) => x && x !== CANCEL.NEVER).join('; ') || 'None';
 const STATUS_TONE: Record<NotificationLog['status'], 'green' | 'amber' | 'red' | 'grey' | 'blue'> = { QUEUED: 'amber', SENT: 'blue', DELIVERED: 'green', READ: 'green', FAILED: 'red', CANCELLED: 'grey' };
 const rate = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : '—');
@@ -37,8 +37,12 @@ export default function AutomationsPage() {
   const [remove, setRemove] = React.useState<AutomationRule | null>(null);
   if (!db) return <PageSkeleton />;
 
-  const templateKeys = [...new Set(db.templates.map((t) => t.key))];
-  const templateName = (key: string) => db.templates.find((t) => t.key === key)?.name ?? key;
+  // Rules store a base key; each channel has its own template record (wa_<key>, em_<key>).
+  const PREFIX = { WHATSAPP: 'wa', EMAIL: 'em' } as const;
+  const tplFor = (base: string, ch: 'WHATSAPP' | 'EMAIL') => db.templates.find((t) => t.key === `${PREFIX[ch]}_${base}`);
+  const templateKeys = [...new Set(db.templates.map((t) => t.key.replace(/^(wa|em)_/, '')))];
+  const templateName = (base: string) => (tplFor(base, 'WHATSAPP') ?? tplFor(base, 'EMAIL'))?.name ?? base;
+  const logTemplate = (key: string) => db.templates.find((t) => t.key === key)?.name ?? key;
   const student = (id: string) => db.students.find((s) => s.id === id);
   const open = (r: AutomationRule) => { setError(''); setForm({ ...r, recipient: r.recipient ?? 'CANDIDATE', retry: retryOf(r), conditions: r.conditions ?? '' }); };
   const submit = () => form && run('settings', 'configure', () => {
@@ -48,15 +52,15 @@ export default function AutomationsPage() {
   });
 
   const ruleCols: Column<AutomationRule>[] = [
-    { key: 'name', header: 'Rule', locked: true, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <button type="button" onClick={() => open(r)} className="text-left font-medium text-ink-900 hover:underline" data-testid={`rule-${r.id}`}>{r.name}</button> },
-    { key: 'trigger', header: 'Trigger', cell: (r) => TRIGGERS[r.trigger] ?? titleCase(r.trigger), sort: (r) => r.trigger, csv: (r) => TRIGGERS[r.trigger] ?? r.trigger },
-    { key: 'conditions', header: 'Conditions', cell: (r) => <span className="text-ink-700">{conditionLabel(r)}{r.quietHours && <span className="block text-[12px] text-ink-500">Held during quiet hours</span>}</span>, csv: conditionLabel },
+    { key: 'name', header: 'Rule', locked: true, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <button type="button" onClick={() => open(r)} className="block max-w-[250px] text-left" data-testid={`rule-${r.id}`}><span className="block font-medium text-ink-900 hover:underline">{r.name}</span></button> },
+    { key: 'trigger', header: 'Trigger', cell: (r) => <span className="block max-w-[130px]">{TRIGGERS[r.trigger] ?? titleCase(r.trigger)}</span>, sort: (r) => r.trigger, csv: (r) => TRIGGERS[r.trigger] ?? r.trigger },
+    { key: 'conditions', header: 'Conditions', cell: (r) => <span className="block max-w-[170px] text-ink-700">{conditionLabel(r)}{r.quietHours && <span className="block text-[12px] text-ink-500">Quiet hours apply</span>}</span>, csv: conditionLabel },
     { key: 'delay', header: 'Delay', cell: (r) => delayLabel(r.delayMinutes), sort: (r) => r.delayMinutes, csv: (r) => r.delayMinutes },
-    { key: 'channel', header: 'Channel', cell: (r) => r.channels.map((c) => CH[c]).join(', '), csv: (r) => r.channels.join(' + ') },
-    { key: 'template', header: 'Template', cell: (r) => <Link href={`/super-admin/templates?key=${r.templateKey}`} className="link">{templateName(r.templateKey)}</Link>, csv: (r) => r.templateKey },
-    { key: 'recipient', header: 'Recipient', cell: (r) => RECIPIENT[r.recipient ?? 'CANDIDATE'], csv: (r) => r.recipient ?? 'CANDIDATE' },
-    { key: 'retry', header: 'Retry policy', cell: retryLabel, csv: retryLabel },
-    { key: 'status', header: 'Status', sort: (r) => (r.enabled ? 1 : 0), csv: (r) => (r.enabled ? 'Active' : 'Paused'), cell: (r) => <span className="flex items-center gap-2"><Switch checked={r.enabled} label={`${r.name} enabled`} onChange={(v) => run('settings', 'configure', () => { setRuleEnabled(r.id, v, actor); })} /><span className="text-[13px] text-ink-700">{r.enabled ? 'Active' : 'Paused'}</span></span> },
+    { key: 'channel', header: 'Channel', cell: (r) => <span className="block max-w-[80px]">{r.channels.map((c) => CH[c]).join(', ')}</span>, csv: (r) => r.channels.join(' + ') },
+    { key: 'template', header: 'Template', cell: (r) => <Link href={`/super-admin/templates?key=${PREFIX[r.channels[0] ?? 'WHATSAPP']}_${r.templateKey}${r.channels[0] === 'EMAIL' ? '&tab=email' : ''}`} className="link block max-w-[150px]">{templateName(r.templateKey)}</Link>, csv: (r) => r.templateKey },
+    { key: 'recipient', header: 'Recipient', cell: (r) => <span className="block max-w-[100px]">{RECIPIENT[r.recipient ?? 'CANDIDATE']}</span>, csv: (r) => r.recipient ?? 'CANDIDATE' },
+    { key: 'retry', header: 'Retry policy', cell: (r) => <span className="whitespace-nowrap">{retryLabel(r)}</span>, csv: retryLabel },
+    { key: 'status', header: 'Status', sort: (r) => (r.enabled ? 1 : 0), csv: (r) => (r.enabled ? 'Active' : 'Paused'), cell: (r) => <Switch checked={r.enabled} label={`${r.name} ${r.enabled ? 'active' : 'paused'}`} onChange={(v) => run('settings', 'configure', () => { setRuleEnabled(r.id, v, actor); })} /> },
     { key: 'actions', header: '', align: 'right', locked: true, cell: (r) => <RowMenu items={[{ label: 'Edit rule', onClick: () => open(r) }, { label: 'Duplicate', onClick: () => { setError(''); setForm({ ...r, id: undefined, name: `${r.name} (copy)`, enabled: false, retry: retryOf(r), recipient: r.recipient ?? 'CANDIDATE' }); } }, { label: 'Delete rule', danger: true, onClick: () => setRemove(r) }]} /> },
   ];
 
@@ -67,7 +71,7 @@ export default function AutomationsPage() {
     { key: 'at', header: 'Queued', cell: (l) => <span className="whitespace-nowrap">{fmtDateTime(l.queuedAt)}</span>, sort: (l) => l.queuedAt, csv: (l) => l.queuedAt },
     { key: 'cand', header: 'Candidate', cell: (l) => { const s = student(l.studentId); return <Link href={`/admin/candidates/${l.studentId}`} className="block"><span className="block text-ink-900 hover:underline">{s?.name ?? l.studentId}</span><span className="block text-[12px] text-ink-500">{l.studentId}</span></Link>; }, csv: (l) => student(l.studentId)?.name ?? l.studentId },
     { key: 'channel', header: 'Channel', cell: (l) => CH[l.channel], csv: (l) => l.channel },
-    { key: 'template', header: 'Template', cell: (l) => templateName(l.template), csv: (l) => l.template },
+    { key: 'template', header: 'Template', cell: (l) => logTemplate(l.template), csv: (l) => l.template },
     { key: 'to', header: 'Sent to', cell: (l) => l.to, csv: (l) => l.to, defaultHidden: true },
     { key: 'category', header: 'Category', cell: (l) => titleCase(l.category), csv: (l) => l.category },
     { key: 'status', header: 'Status', cell: (l) => <Dot tone={STATUS_TONE[l.status]}>{titleCase(l.status)}</Dot>, sort: (l) => l.status, csv: (l) => l.status },
@@ -77,7 +81,7 @@ export default function AutomationsPage() {
   ];
 
   const perf = db.rules.map((r) => {
-    const mine = logs.filter((l) => l.template === r.templateKey && r.channels.includes(l.channel));
+    const mine = logs.filter((l) => { const rid = (l as { ruleId?: string }).ruleId; return rid ? rid === r.id : l.template === `${PREFIX[l.channel]}_${r.templateKey}` && r.channels.includes(l.channel); });
     const sent = mine.filter((l) => ['SENT', 'DELIVERED', 'READ'].includes(l.status)).length;
     return { r, total: mine.length, sent, delivered: mine.filter((l) => l.status === 'DELIVERED' || l.status === 'READ').length, read: mine.filter((l) => l.status === 'READ').length, failed: mine.filter((l) => l.status === 'FAILED').length, cancelled: mine.filter((l) => l.status === 'CANCELLED').length, queued: mine.filter((l) => l.status === 'QUEUED').length };
   });
@@ -117,7 +121,7 @@ export default function AutomationsPage() {
             <SimpleTable head={['Channel', { label: 'Messages', align: 'right' }, { label: 'Sent', align: 'right' }, { label: 'Delivered', align: 'right' }, { label: 'Read', align: 'right' }, { label: 'Failed', align: 'right' }, { label: 'Delivery rate', align: 'right' }, { label: 'Read rate', align: 'right' }]}
               rows={chan.map((c) => [CH[c.c], c.total, c.sent, c.delivered, c.read, c.failed, rate(c.delivered, c.sent + c.failed), rate(c.read, c.delivered)])} />
           </section>
-          <p className="text-[12px] text-ink-400">Counted from the simulated outbox in this browser. Read receipts for email are not tracked. Where two rules share a template and channel, their messages are counted under both.</p>
+          <p className="text-[12px] text-ink-400">Counted from the simulated outbox in this browser. Read receipts for email are not tracked. Sample messages without a recorded rule are matched by template, so two rules sharing a template may both count them.</p>
         </div>
       )}
 
@@ -138,7 +142,7 @@ export default function AutomationsPage() {
               <Field label="Recipient" htmlFor="ar-rec"><Select id="ar-rec" value={form.recipient ?? 'CANDIDATE'} onChange={(e) => setForm({ ...form, recipient: e.target.value as keyof typeof RECIPIENT })}>{Object.entries(RECIPIENT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
             </div>
             <fieldset><legend className="mb-1.5 text-[13px] font-medium text-ink-900">Channels</legend>
-              <div className="flex gap-5">{(['WHATSAPP', 'EMAIL'] as const).map((c) => { const has = db.templates.some((t) => t.key === form.templateKey && t.channel === c); return <label key={c} className="flex items-center gap-2 text-[13.5px] text-ink-700"><Checkbox checked={form.channels.includes(c)} disabled={!has} onChange={(e) => setForm({ ...form, channels: e.target.checked ? [...form.channels, c] : form.channels.filter((x) => x !== c) })} />{CH[c]}{!has && <span className="text-[12px] text-ink-400">no template</span>}</label>; })}</div>
+              <div className="flex gap-5">{(['WHATSAPP', 'EMAIL'] as const).map((c) => { const has = !!tplFor(form.templateKey, c); return <label key={c} className="flex items-center gap-2 text-[13.5px] text-ink-700"><Checkbox checked={form.channels.includes(c)} disabled={!has} onChange={(e) => setForm({ ...form, channels: e.target.checked ? [...form.channels, c] : form.channels.filter((x) => x !== c) })} />{CH[c]}{!has && <span className="text-[12px] text-ink-400">no template</span>}</label>; })}</div>
             </fieldset>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Retries on failure" htmlFor="ar-retry" hint="0 to 5"><Input id="ar-retry" type="number" min={0} max={5} value={form.retry?.attempts ?? 2} onChange={(e) => setForm({ ...form, retry: { attempts: Number(e.target.value), backoffMinutes: form.retry?.backoffMinutes ?? 15 } })} /></Field>

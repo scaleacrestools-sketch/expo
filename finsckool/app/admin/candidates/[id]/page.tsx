@@ -92,7 +92,7 @@ export default function CandidateProfilePage() {
       <div className="mt-5">
         {tab === 'overview' && (
           <div className="grid gap-5 xl:grid-cols-3">
-            <div className="space-y-5 xl:col-span-2">
+            <div className="min-w-0 space-y-5 xl:col-span-2">
               {held && <Alert tone="warning" title="Report not released">The result is held until a reviewer completes the security review. A flag is a signal for review, not proof of misconduct.</Alert>}
               <Section title="Candidate journey" description="Each step is derived from verified payment, assessment and review records.">
                 <Journey s={s} booked={bookings.some((b) => b.status === 'BOOKED' || b.status === 'COMPLETED')} enrolled={!!enrollment} placed={applications.some((a) => a.stage === 'JOINED')} />
@@ -111,7 +111,7 @@ export default function CandidateProfilePage() {
                 )}
               </Section>
             </div>
-            <div className="space-y-5">
+            <div className="grid min-w-0 content-start gap-5 md:grid-cols-2 xl:grid-cols-1">
               <Section title="CRM" description="Stage moves are checked against verified records.">
                 <div className="space-y-4">
                   <Field label="CRM stage" htmlFor="crm-stage"><Select id="crm-stage" value={s.crmStage} onChange={(e) => changeStage(e.target.value)}>{!db.crmStages.includes(s.crmStage) && <option value={s.crmStage}>{s.crmStage}</option>}{db.crmStages.map((st) => <option key={st} value={st}>{st}</option>)}</Select></Field>
@@ -120,11 +120,11 @@ export default function CandidateProfilePage() {
                 </div>
               </Section>
               <Section title="Tags" actions={<Button variant="ghost" size="sm" onClick={() => setTagsOpen(true)} data-testid="manage-tags">Manage</Button>}>
-                <span className="flex flex-wrap gap-1"><TagList db={db} tags={listTags(s)} max={30} /></span>
+                <TagList db={db} tags={listTags(s)} max={30} wrap />
               </Section>
               {s.access && (
                 <Section title="Assessment access" actions={<Button variant="ghost" size="sm" onClick={() => setTab('assessment')}>Manage</Button>}>
-                  <DefList items={[['Opened', fmtDateTime(s.access.start)], ['Valid until', fmtDateTime(s.access.expiry)], ['Time left', relTime(s.access.expiry)], ['Extensions', s.access.extensions.length ? `${s.access.extensions.length} recorded` : 'None']]} />
+                  <DefList items={[['Opened', fmtDateTime(s.access.start)], ['Valid until', fmtDateTime(s.access.expiry)], [Date.parse(s.access.expiry) > Date.now() ? 'Time left' : 'Expired', relTime(s.access.expiry)], ['Extensions', s.access.extensions.length ? `${s.access.extensions.length} recorded` : 'None']]} />
                 </Section>
               )}
             </div>

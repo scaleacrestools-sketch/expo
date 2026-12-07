@@ -164,7 +164,7 @@ function Outcomes({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
     ...(band ? [{ key: 'b', header: 'Score band', cell: (r: Row) => <span className="whitespace-nowrap">{r.band}</span> }] : []),
     { key: 'c', header: 'Completed', align: 'right' as const, cell: (r: Row) => r.completed },
     { key: 's', header: 'Avg. score', align: 'right' as const, cell: (r: Row) => (r.score == null ? '—' : `${r.score.toFixed(1)}%`) },
-    { key: 'k', header: 'Counselled', align: 'right' as const, cell: (r: Row) => r.counselled },
+    ...(band ? [{ key: 'k', header: 'Counselled', align: 'right' as const, cell: (r: Row) => r.counselled }] : []),
     { key: 'e', header: 'Enrolled', align: 'right' as const, cell: (r: Row) => r.enrolled },
     { key: 'p', header: 'Placed', align: 'right' as const, cell: (r: Row) => r.placed },
   ];
@@ -183,10 +183,10 @@ function Outcomes({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
       <MetricStrip items={[
         { label: 'Assessments completed', value: scored.length, hint: `${pctOf(scored.length, stageCount(fn, 'paid'))} of paid candidates` },
         { label: 'Average score', value: avg(fn.scores) == null ? '—' : `${avg(fn.scores)!.toFixed(1)}%`, hint: 'All completed attempts' },
-        { label: `Scored ${top.min}% or above`, value: scored.filter((s) => s.scorePct! >= top.min).length, hint: 'Eligible for further screening' },
+        { label: `Scored ${top.min}% or above`, value: scored.filter((s) => s.scorePct! >= top.min).length, hint: 'Eligible for screening' },
         { label: 'Training enrolments', value: stageCount(fn, 'enrolled'), hint: `${pctOf(stageCount(fn, 'enrolled'), scored.length)} of completed` },
         { label: 'Offers and joiners', value: offers.length, hint: `${stageCount(fn, 'placed')} joined` },
-        { label: 'Average offer', value: ctcs.length ? `₹${avg(ctcs)!.toFixed(1)} LPA` : '—', hint: uplift.length ? `Average uplift ${avg(uplift)!.toFixed(0)}% on stated CTC` : 'No offers with CTC recorded' },
+        { label: 'Average offer', value: ctcs.length ? `₹${avg(ctcs)!.toFixed(1)} LPA` : '—', hint: uplift.length ? `${avg(uplift)!.toFixed(0)}% above stated CTC` : 'No offers with CTC recorded' },
       ]} />
       <div className="grid grid-cols-12 gap-4">
         <ChartPanel className="col-span-12 xl:col-span-6" title="Score distribution" description={`Completed attempts by score band (%). Lines mark the ${cats.slice(0, -1).map((c) => `${c.min}%`).join(' and ')} category thresholds.`} height={250}>

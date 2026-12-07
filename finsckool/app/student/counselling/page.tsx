@@ -61,7 +61,7 @@ function Booker({ db, student }: { db: DemoDB; student: Student }) {
           <Section title={active ? 'Choose a new time' : 'Book a career consultation'} description="A 30-minute conversation about your report. No obligation to enrol in anything." actions={<DemoBadge label="Sample counsellors" />}>
             <fieldset>
               <legend className="label">Counsellor</legend>
-              <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
+              <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 {[{ id: 'ANY', name: 'First available', email: 'Assigned automatically' }, ...counsellors].map((c) => <button key={c.id} type="button" onClick={() => { setCId(c.id); setSlot(''); }} aria-pressed={cId === c.id} data-testid={`counsellor-${c.id}`} className={cn(pick(cId === c.id), 'px-3 py-2 text-left')}><span className="block text-[13.5px] font-medium">{c.name}</span><span className="block truncate text-[12px] text-ink-500">{c.id === 'ANY' ? c.email : 'Career counsellor'}</span></button>)}
               </div>
             </fieldset>

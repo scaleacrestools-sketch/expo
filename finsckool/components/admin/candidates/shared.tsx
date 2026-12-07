@@ -12,11 +12,11 @@ const sentenceCase = (v: string) => { const t = v.replace(/_/g, ' ').toLowerCase
 export const tagLabel = (db: DemoDB, key: string) => sentenceCase(db.tags.find((t) => t.key === key)?.label ?? key);
 
 /** Quiet, square tag labels for dense tables. */
-export function TagList({ db, tags, max = 2 }: { db: DemoDB; tags: string[]; max?: number }) {
+export function TagList({ db, tags, max = 2, wrap }: { db: DemoDB; tags: string[]; max?: number; wrap?: boolean }) {
   if (!tags.length) return <span className="text-ink-300">—</span>;
   return (
-    <span className="flex items-center gap-1 whitespace-nowrap">
-      {tags.slice(0, max).map((t) => <span key={t} className="rounded border border-line bg-surface px-1.5 py-px text-[11.5px] text-ink-700">{tagLabel(db, t)}</span>)}
+    <span className={cn('flex items-center gap-1', wrap ? 'flex-wrap' : 'whitespace-nowrap')}>
+      {tags.slice(0, max).map((t) => <span key={t} className="whitespace-nowrap rounded border border-line bg-surface px-1.5 py-px text-[11.5px] text-ink-700">{tagLabel(db, t)}</span>)}
       {tags.length > max && <span className="text-[11.5px] text-ink-400" title={tags.slice(max).map((t) => tagLabel(db, t)).join(', ')}>+{tags.length - max}</span>}
     </span>
   );

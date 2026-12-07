@@ -67,7 +67,7 @@ function Register({ db, cohort, now }: { db: DemoDB; cohort: Student[]; now: num
     { key: 'name', header: 'Name', locked: true, sort: (s) => s.name, csv: (s) => s.name, cell: (s) => <span className="whitespace-nowrap font-medium text-ink-900">{s.name}</span> },
     { key: 'type', header: 'Type', sort: (s) => s.candidateType, csv: (s) => TYPE_LABEL[s.candidateType] ?? s.candidateType, cell: (s) => <span className="whitespace-nowrap">{TYPE_LABEL[s.candidateType] ?? s.candidateType}</span> },
     { key: 'source', header: 'Lead source', sort: (s) => s.leadSource, csv: (s) => SOURCE_LABEL[s.leadSource], cell: (s) => <span className="whitespace-nowrap">{SOURCE_LABEL[s.leadSource]}</span> },
-    { key: 'campaign', header: 'Campaign', csv: (s) => s.lastTouch?.utm_campaign ?? '', cell: (s) => <span className="whitespace-nowrap text-ink-500">{s.lastTouch?.utm_campaign ? campaignLabel(s.lastTouch.utm_campaign) : '—'}</span> },
+    { key: 'campaign', header: 'Campaign', defaultHidden: true, csv: (s) => s.lastTouch?.utm_campaign ?? '', cell: (s) => <span className="whitespace-nowrap text-ink-500">{s.lastTouch?.utm_campaign ? campaignLabel(s.lastTouch.utm_campaign) : '—'}</span> },
     { key: 'city', header: 'City', defaultHidden: true, sort: (s) => s.city, csv: (s) => `${s.city}, ${s.state}`, cell: (s) => <span className="whitespace-nowrap">{s.city}</span> },
     { key: 'stage', header: 'Lifecycle stage', sort: (s) => db.crmStages.indexOf(s.crmStage), csv: (s) => s.crmStage, cell: (s) => <span className="whitespace-nowrap">{s.crmStage}</span> },
     { key: 'score', header: 'Score', align: 'right', sort: (s) => s.scorePct ?? -1, csv: (s) => s.scorePct ?? '', cell: (s) => (s.scorePct == null ? <span className="text-ink-300">—</span> : `${s.scorePct.toFixed(0)}%`) },
@@ -83,14 +83,14 @@ function Register({ db, cohort, now }: { db: DemoDB; cohort: Student[]; now: num
   return (
     <div className="space-y-4">
       <MetricStrip items={[
-        { label: 'Candidates', value: cohort.length, hint: `${cohort.filter((s) => now - Date.parse(s.createdAt) < 7 * DAY).length} registered in the last 7 days` },
+        { label: 'Candidates', value: cohort.length, hint: `${cohort.filter((s) => now - Date.parse(s.createdAt) < 7 * DAY).length} new in 7 days` },
         { label: 'Active in last 7 days', value: cohort.filter((s) => now - Date.parse(s.lastActivityAt) < 7 * DAY).length, hint: 'By last recorded activity' },
         { label: 'Paying candidates', value: paid, hint: `${pctOf(paid, cohort.length)} of candidates` },
-        { label: 'Net value', value: money(sum(cohort, (s) => value.get(s.id) ?? 0)), hint: 'Captured payments less refunds' },
-        { label: 'Marketing consent', value: pctOf(cohort.filter((s) => s.consents.marketing).length, cohort.length, 0), hint: 'May receive promotional messages' },
-        { label: 'Employer sharing consent', value: cohort.filter((s) => s.consents.employerSharing).length, hint: 'Profile may be shared with employers' },
+        { label: 'Net value', value: money(sum(cohort, (s) => value.get(s.id) ?? 0)), hint: 'Payments less refunds' },
+        { label: 'Marketing consent', value: pctOf(cohort.filter((s) => s.consents.marketing).length, cohort.length, 0), hint: 'Promotional messages' },
+        { label: 'Employer consent', value: cohort.filter((s) => s.consents.employerSharing).length, hint: 'Employer sharing' },
       ]} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
         {statusTable('Payment status', (s) => s.paymentStatus)}
         {statusTable('Assessment status', (s) => s.assessmentStatus)}
         {statusTable('Security status', (s) => s.securityStatus)}
@@ -108,11 +108,11 @@ function Register({ db, cohort, now }: { db: DemoDB; cohort: Student[]; now: num
 // ------------------------------------------------------------------ Distribution
 function Distribution({ cohort }: { cohort: Student[] }) {
   const n = cohort.length;
-  const expBand = (s: Student) => (s.experienceYears == null ? 'No work experience stated' : s.experienceYears < 1 ? 'Under 1 year' : s.experienceYears <= 2 ? '1 to 2 years' : s.experienceYears <= 5 ? '3 to 5 years' : 'Over 5 years');
+  const expBand = (s: Student) => (s.experienceYears == null ? 'None stated' : s.experienceYears < 1 ? 'Under 1 year' : s.experienceYears <= 2 ? '1 to 2 years' : s.experienceYears <= 5 ? '3 to 5 years' : 'Over 5 years');
   const ctcBand = (s: Student) => (s.expectedCtc == null ? 'Not stated' : s.expectedCtc < 8 ? 'Under ₹8 LPA' : s.expectedCtc < 15 ? '₹8 to ₹15 LPA' : s.expectedCtc < 25 ? '₹15 to ₹25 LPA' : '₹25 LPA and above');
   const paidCol = [{ key: 'paid', header: 'Paid rate', align: 'right' as const, cell: (r: { rows: Student[] }) => pctOf(r.rows.filter((s) => s.paymentStatus === 'SUCCESS' || s.paymentStatus === 'REFUNDED').length, r.rows.length, 0) }];
   return (
-    <div className="grid gap-4 xl:grid-cols-2" data-testid="candidate-distribution">
+    <div className="grid items-start gap-4 xl:grid-cols-2" data-testid="candidate-distribution">
       <DistributionTable title="By candidate type" rows={countBy(cohort, (s) => TYPE_LABEL[s.candidateType] ?? s.candidateType)} total={n} extra={paidCol} />
       <DistributionTable title="By lead source" rows={countBy(cohort, (s) => SOURCE_LABEL[s.leadSource])} total={n} extra={paidCol} />
       <DistributionTable title="By career domain" description="Candidates may choose more than one domain." rows={countBy(cohort, (s) => s.domains)} total={n} extra={paidCol} />
@@ -140,8 +140,8 @@ function AssessmentData({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
   const diff = bucket((r) => r.byDifficulty);
   type B = (typeof subj)[number];
   const bCols = (head: string) => [
-    { key: 'k', header: head, cell: (r: B) => <span className="text-ink-900">{head === 'Difficulty' ? titleCase(r.key) : r.key}</span> },
-    { key: 't', header: 'Questions answered', align: 'right' as const, cell: (r: B) => r.total },
+    { key: 'k', header: head, cell: (r: B) => <span className="whitespace-nowrap text-ink-900">{head === 'Difficulty' ? titleCase(r.key) : r.key}</span> },
+    { key: 't', header: 'Questions', align: 'right' as const, cell: (r: B) => r.total },
     { key: 'c', header: 'Correct', align: 'right' as const, cell: (r: B) => pctOf(r.correct, r.total) },
     { key: 'b', header: '', cell: (r: B) => <Bar value={r.correct} max={r.total} />, className: 'w-[22%]' },
     { key: 'i', header: 'Incorrect', align: 'right' as const, cell: (r: B) => pctOf(r.incorrect, r.total) },
@@ -165,13 +165,13 @@ function AssessmentData({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
       ]} />
       <div className="grid grid-cols-12 gap-4">
         <section className="panel col-span-12 overflow-hidden xl:col-span-7">
-          <div className="panel-head"><div><h3 className="panel-title">Performance by subject</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Share of questions answered correctly, weakest subject first.</p></div></div>
+          <div className="panel-head"><div><h3 className="panel-title">Performance by subject</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Share of questions answered correctly across all submitted attempts, weakest subject first.</p></div></div>
           <MiniTable rows={subj} rowKey={(r) => r.key} cols={bCols('Subject')} empty="No scored attempts match the filters." />
         </section>
         <div className="col-span-12 space-y-4 xl:col-span-5">
           <section className="panel overflow-hidden">
             <div className="panel-head"><h3 className="panel-title">Performance by difficulty</h3></div>
-            <MiniTable rows={diff} rowKey={(r) => r.key} cols={bCols('Difficulty').filter((c) => c.key !== 'i')} empty="No scored attempts match the filters." />
+            <MiniTable rows={diff} rowKey={(r) => r.key} cols={bCols('Difficulty').filter((c) => c.key !== 'i' && c.key !== 'b')} empty="No scored attempts match the filters." />
           </section>
           <section className="panel overflow-hidden">
             <div className="panel-head"><h3 className="panel-title">Scores by candidate type</h3></div>

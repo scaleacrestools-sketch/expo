@@ -159,7 +159,7 @@ export default function ExecutiveDashboard() {
         </section>
 
         <section className="panel col-span-12 overflow-hidden xl:col-span-7" data-testid="exec-counsellors">
-          <div className="panel-head"><div><h3 className="panel-title">Counsellor performance</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Counselling sessions and training enrolments for assigned candidates. Enrol rate is enrolments over completed sessions.</p></div><Link href="/super-admin/teams?tab=counsellors" className="link text-[13px]">Counsellors</Link></div>
+          <div className="panel-head"><div><h3 className="panel-title">Counsellor performance</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Sessions and enrolments for assigned candidates.</p></div><Link href="/super-admin/teams?tab=counsellors" className="link text-[13px]">Counsellors</Link></div>
           <MiniTable rows={counsellors} rowKey={(r) => r.c.id} cols={[
             { key: 'c', header: 'Counsellor', cell: (r) => <span className="whitespace-nowrap text-ink-900">{r.c.name}</span> },
             { key: 'a', header: 'Assigned', align: 'right', cell: (r) => r.assigned },
@@ -168,8 +168,7 @@ export default function ExecutiveDashboard() {
             { key: 'n', header: 'No-show', align: 'right', cell: (r) => r.noShow },
             { key: 'e', header: 'Enrolled', align: 'right', cell: (r) => r.enrolled },
             { key: 'cv', header: 'Enrol rate', align: 'right', cell: (r) => pctOf(r.enrolled, r.done) },
-            { key: 'f', header: 'Follow-ups', align: 'right', cell: (r) => r.open },
-          ]} foot={['All counsellors', sum(counsellors, (r) => r.assigned), sum(counsellors, (r) => r.booked), sum(counsellors, (r) => r.done), sum(counsellors, (r) => r.noShow), sum(counsellors, (r) => r.enrolled), pctOf(sum(counsellors, (r) => r.enrolled), sum(counsellors, (r) => r.done)), sum(counsellors, (r) => r.open)]} />
+          ]} foot={['All counsellors', sum(counsellors, (r) => r.assigned), sum(counsellors, (r) => r.booked), sum(counsellors, (r) => r.done), sum(counsellors, (r) => r.noShow), sum(counsellors, (r) => r.enrolled), pctOf(sum(counsellors, (r) => r.enrolled), sum(counsellors, (r) => r.done))]} />
         </section>
 
         <ChartPanel className="col-span-12 xl:col-span-5" title="Assessment completion trend" description={`Attempts started and submitted per ${b.unit}.`} height={236} actions={<Legend items={[{ label: 'Started', color: C.light }, { label: 'Submitted', color: C.ink }, { label: 'Registrations', color: C.brand, line: true }]} />}>

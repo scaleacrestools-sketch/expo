@@ -42,7 +42,7 @@ export default function TemplatesPage() {
   const vars = student ? { ...baseVars(db, student), ...EXTRA } : { ...EXTRA };
   const used = d ? varsIn(`${d.subject} ${d.body}`) : [];
   const unknown = used.filter((v) => !(v in VAR_HELP));
-  const usedBy = t ? db.rules.filter((r) => r.templateKey === t.key && r.channels.includes(t.channel)) : [];
+  const usedBy = t ? db.rules.filter((r) => `${t.channel === 'WHATSAPP' ? 'wa' : 'em'}_${r.templateKey}` === t.key && r.channels.includes(t.channel)) : [];
   const choose = (k: string) => { if (dirty && !window.confirm('Discard unsaved template changes?')) return; setDraft(null); setKey(k); };
   const insert = (v: string) => {
     if (!d) return; const el = bodyRef.current; const token = `{{${v}}}`;
@@ -69,7 +69,7 @@ export default function TemplatesPage() {
       <PageHeader title={channel === 'WHATSAPP' ? 'WhatsApp templates' : 'Email templates'} description={channel === 'WHATSAPP' ? 'Utility templates used by the automation rules. A changed body needs provider approval again before it can be sent for real.' : 'Transactional email used by the automation rules.'} actions={<DemoBadge label="Simulated sending" />} />
       <Tabs className="mb-4" value={tab} onChange={(v) => { if (dirty && !window.confirm('Discard unsaved template changes?')) return; setDraft(null); setKey(null); setTab(v as (typeof TABS)[number]); }} tabs={[{ value: 'whatsapp', label: 'WhatsApp', count: db.templates.filter((x) => x.channel === 'WHATSAPP').length }, { value: 'email', label: 'Email', count: db.templates.filter((x) => x.channel === 'EMAIL').length }]} />
       {!t || !d ? <Alert tone="info">No templates for this channel.</Alert> : (
-        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)_380px]">
+        <div className="grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)_330px]">
           <nav aria-label="Templates" className="panel self-start overflow-hidden">
             <ul className="scroll-thin max-h-[70vh] divide-y divide-line overflow-y-auto">
               {list.map((x) => (
@@ -102,7 +102,7 @@ export default function TemplatesPage() {
             </div>
           </section>
 
-          <section className="panel min-w-0 self-start lg:col-span-2 2xl:col-span-1">
+          <section className="panel min-w-0 self-start lg:col-span-2 xl:col-span-1">
             <div className="panel-head"><h2 className="panel-title">Preview</h2><span className="text-[12px] text-ink-500">Sample values</span></div>
             <div className="space-y-3 p-4">
               <Select aria-label="Sample candidate" className="field-sm" value={student?.id ?? ''} onChange={(e) => setSample(e.target.value)}>{db.students.slice(0, 40).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.id}</option>)}</Select>

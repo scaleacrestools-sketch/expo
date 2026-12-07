@@ -94,10 +94,10 @@ export default function AdminUsersPage() {
     { key: 'name', header: 'Employee', cell: nameCell, sort: (u) => u.name, csv: (u) => u.name, locked: true },
     { key: 'team', header: 'Team', cell: (u) => teamName(db, u) ?? <span className="text-ink-400">No team</span>, sort: (u) => teamName(db, u) ?? '', csv: (u) => teamName(db, u) ?? '' },
     { key: 'role', header: 'Role', cell: (u) => roleName(db, u), sort: (u) => roleName(db, u), csv: (u) => roleName(db, u) },
-    { key: 'scope', header: 'Data access', cell: (u) => (u.role === 'SUPER_ADMIN' ? 'Organisation' : u.restrictToAssigned ? 'Assigned candidates only' : 'All candidates in role scope'), csv: (u) => (u.restrictToAssigned ? 'Assigned only' : 'Role scope') },
+    { key: 'scope', header: 'Data access', cell: (u) => (u.role === 'SUPER_ADMIN' ? 'Organisation' : u.restrictToAssigned ? 'Assigned only' : 'Role scope'), csv: (u) => (u.restrictToAssigned ? 'Assigned only' : 'Role scope') },
     { key: 'assigned', header: 'Assigned', align: 'right', cell: (u) => assignedTo(u).length, sort: (u) => assignedTo(u).length, csv: (u) => assignedTo(u).length },
-    { key: 'actions30', header: 'Actions logged', align: 'right', cell: (u) => actionsBy(u).length, sort: (u) => actionsBy(u).length, csv: (u) => actionsBy(u).length },
-    { key: 'lastAction', header: 'Last action', cell: (u) => { const a = actionsBy(u)[0]; return a ? <span title={fmtDateTime(a.at)}>{titleCase(a.action)} <span className="text-ink-400">· {relTime(a.at)}</span></span> : <span className="text-ink-400">None</span>; }, sort: (u) => actionsBy(u)[0]?.at ?? '' },
+    { key: 'actions30', header: 'Actions', align: 'right', cell: (u) => actionsBy(u).length, sort: (u) => actionsBy(u).length, csv: (u) => actionsBy(u).length },
+    { key: 'lastAction', header: 'Last action', cell: (u) => { const a = actionsBy(u)[0]; return a ? <span title={fmtDateTime(a.at)}><span className="block max-w-[190px] truncate">{titleCase(a.action)}</span><span className="block text-[12px] text-ink-500">{relTime(a.at)}</span></span> : <span className="text-ink-400">None</span>; }, sort: (u) => actionsBy(u)[0]?.at ?? '' },
     { key: 'actions', header: '', align: 'right', cell: actionCell, locked: true },
   ];
   const filters = [
@@ -111,7 +111,7 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <PageHeader title="Admin users" description="People who can sign in to the Operations and Business Control portals. Every change here is checked on the server and written to the audit log."
+      <PageHeader title={tab === 'users' ? 'Admin users' : 'Employees'} description={tab === 'users' ? 'Accounts that can sign in to the Operations and Business Control portals. Every change is checked on the server and written to the audit log.' : 'Team, data access, assigned candidates and logged actions for each employee.'}
         actions={<Button variant="primary" onClick={() => { setError(''); setForm(blank); }} data-testid="add-user"><Plus className="h-4 w-4" />Add user</Button>} />
       <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'users', label: 'Accounts', count: staff.length }, { value: 'employees', label: 'Employees' }]} />
       {tab === 'users' && db.settings.security.mfaRequiredForStaff && noMfa > 0 && <Alert tone="warning" className="mb-4">{noMfa} active user{noMfa === 1 ? ' has' : 's have'} not enrolled in MFA although it is required for staff.</Alert>}

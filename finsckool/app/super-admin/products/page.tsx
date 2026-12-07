@@ -184,12 +184,11 @@ function Training({ db }: { db: DemoDB }) {
       <section className="panel overflow-hidden" data-testid="training-products">
         <div className="panel-head"><h3 className="panel-title">Programmes</h3></div>
         <MiniTable rows={products} rowKey={(p) => p.id} cols={[
-          { key: 'n', header: 'Programme', cell: (p) => <div className="min-w-[240px]"><p className="font-medium text-ink-900">{p.name}</p><p className="mt-0.5 text-[12.5px] text-ink-500">{p.description}</p></div> },
+          { key: 'n', header: 'Programme', cell: (p) => <div className="min-w-[240px]"><p className="font-medium text-ink-900">{p.name}</p><p className="mt-0.5 text-[12.5px] text-ink-500">{p.description} {p.meta}.</p></div> },
           { key: 's', header: 'Status', cell: (p) => <StatusBadge status={p.status} /> },
-          { key: 'f', header: 'Approved fee', align: 'right', cell: (p) => (p.pricePaise == null ? <span className="text-ink-400" data-testid="training-fee-unset">Not configured</span> : <span className="font-medium text-ink-900">{money(p.pricePaise)}</span>) },
+          { key: 'f', header: 'Approved fee', align: 'right', cell: (p) => (p.pricePaise == null ? <span className="whitespace-nowrap text-ink-400" data-testid="training-fee-unset">Not configured</span> : <span className="font-medium text-ink-900">{money(p.pricePaise)}</span>) },
           { key: 'e', header: 'Enrolments', align: 'right', cell: (p) => enr.filter((e) => e.program === p.name && e.status !== 'WITHDRAWN').length },
           { key: 'c', header: 'Completed', align: 'right', cell: (p) => enr.filter((e) => e.program === p.name && e.status === 'COMPLETED').length },
-          { key: 'm', header: 'Note', cell: (p) => <span className="text-ink-500">{p.meta ?? '—'}</span> },
           { key: 'a', header: '', align: 'right', cell: (p) => (
             <span className="flex justify-end gap-1.5">
               <Button variant="outline" size="sm" onClick={() => setEdit({ p, fee: p.pricePaise == null ? '' : String(p.pricePaise / 100) })} data-testid="set-training-fee">{p.pricePaise == null ? 'Set approved fee' : 'Change fee'}</Button>
