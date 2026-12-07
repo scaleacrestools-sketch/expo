@@ -46,9 +46,8 @@ export default function TeamsPage() {
   const teamCols: Column<Team>[] = [
     { key: 'name', header: 'Team', locked: true, sort: (t) => t.name, csv: (t) => t.name, cell: (t) => <button type="button" className="text-left" onClick={() => { setError(''); setForm({ id: t.id, name: t.name, purpose: t.purpose, leadId: t.leadId ?? '', memberIds: t.memberIds }); }}><span className="block font-medium text-ink-900 hover:underline">{t.name}</span><span className="block text-[12.5px] text-ink-500">{t.purpose}</span></button> },
     { key: 'lead', header: 'Lead', cell: (t) => person(t.leadId)?.name ?? <span className="text-ink-400">No lead</span>, sort: (t) => person(t.leadId)?.name ?? '', csv: (t) => person(t.leadId)?.name ?? '' },
-    { key: 'members', header: 'Members', cell: (t) => { const m = t.memberIds.map(person).filter(Boolean); return m.length ? <span className="text-ink-700">{m.slice(0, 3).map((p) => p!.name).join(', ')}{m.length > 3 && ` and ${m.length - 3} more`}</span> : <span className="text-ink-400">None</span>; }, csv: (t) => t.memberIds.map((m) => person(m)?.name).filter(Boolean).join('; ') },
+    { key: 'members', header: 'Members', cell: (t) => { const m = t.memberIds.map(person).filter(Boolean); return m.length ? <span className="text-ink-700">{m.slice(0, 2).map((p) => p!.name).join(', ')}{m.length > 2 && ` and ${m.length - 2} more`}</span> : <span className="text-ink-400">None</span>; }, csv: (t) => t.memberIds.map((m) => person(m)?.name).filter(Boolean).join('; ') },
     { key: 'count', header: 'Size', align: 'right', cell: (t) => t.memberIds.filter(person).length, sort: (t) => t.memberIds.length },
-    { key: 'roles', header: 'Roles covered', cell: (t) => [...new Set(t.memberIds.map((m) => person(m)?.role).filter(Boolean))].map((r) => ROLE_LABEL[r!]).join(', ') || '—' },
     { key: 'actions', header: '', align: 'right', locked: true, cell: (t) => <RowMenu items={[{ label: 'Edit team', onClick: () => { setError(''); setForm({ id: t.id, name: t.name, purpose: t.purpose, leadId: t.leadId ?? '', memberIds: t.memberIds }); } }, { label: 'Delete team', danger: true, onClick: () => setRemove(t) }]} /> },
   ];
   const cCols: Column<Counsellor>[] = [
@@ -95,7 +94,7 @@ export default function TeamsPage() {
             <div>
               <p className="mb-1.5 text-[13px] font-medium text-ink-900">Members <span className="font-normal text-ink-500">({form.memberIds.length})</span></p>
               <ul className="scroll-thin max-h-72 divide-y divide-line overflow-y-auto rounded-md border border-line">
-                {db.staff.filter((s) => s.active).map((s) => (
+                {db.staff.filter((s) => s.active && s.role !== 'EMPLOYER').map((s) => (
                   <li key={s.id}><label className="flex cursor-pointer items-center gap-3 px-3 py-2 hover:bg-surface"><Checkbox checked={form.memberIds.includes(s.id)} onChange={(e) => setForm({ ...form, memberIds: e.target.checked ? [...form.memberIds, s.id] : form.memberIds.filter((m) => m !== s.id), leadId: !e.target.checked && form.leadId === s.id ? '' : form.leadId })} /><span className="min-w-0 flex-1 text-[13.5px] text-ink-900">{s.name}</span><span className="text-[12.5px] text-ink-500">{ROLE_LABEL[s.role]}</span></label></li>
                 ))}
               </ul>

@@ -73,14 +73,13 @@ function Trend({ db, cohort, pays, range, now }: { db: DemoDB; cohort: Student[]
     { key: 'k', header: head, cell: (r: Row) => <span className="whitespace-nowrap text-ink-900">{r.label}</span> },
     { key: 'p', header: 'Paid', align: 'right' as const, cell: (r: Row) => r.r.captured },
     { key: 'g', header: 'Gross', align: 'right' as const, cell: (r: Row) => money(r.r.gross) },
-    { key: 'rf', header: 'Refunds', align: 'right' as const, cell: (r: Row) => money(r.r.refunds) },
     { key: 'n', header: 'Net', align: 'right' as const, cell: (r: Row) => <span className="font-medium text-ink-900">{money(r.r.net)}</span> },
     { key: 's', header: 'Share of net', align: 'right' as const, cell: (r: Row) => pctOf(r.r.net, total.net) },
-    { key: 'rr', header: 'Per registration', align: 'right' as const, cell: (r: Row) => (r.registered ? money(r.r.net / r.registered) : '—') },
+    { key: 'rr', header: 'Per reg.', align: 'right' as const, cell: (r: Row) => (r.registered ? money(r.r.net / r.registered) : '—') },
   ];
 
   return (
-    <div className="grid grid-cols-12 gap-4">
+    <div className="grid grid-cols-12 items-start gap-4">
       <ChartPanel className="col-span-12" title="Revenue over time" description={`Collected and refunded per ${b.unit}, with cumulative net revenue (₹).`} height={280} actions={<Legend items={[{ label: 'Gross collected', color: C.ink }, { label: 'Refunds', color: C.light }, { label: 'Cumulative net', color: C.brand, line: true }]} />}>
         {series.some((d) => d.gross) ? (
           <ResponsiveContainer width="100%" height="100%">
@@ -99,11 +98,11 @@ function Trend({ db, cohort, pays, range, now }: { db: DemoDB; cohort: Student[]
       </ChartPanel>
       <section className="panel col-span-12 overflow-hidden xl:col-span-6">
         <div className="panel-head"><h3 className="panel-title">Revenue by lead source</h3></div>
-        <MiniTable rows={bySource} rowKey={(r) => r.key} cols={cols('Source')} foot={['Total', total.captured, money(total.gross), money(total.refunds), money(total.net), total.net ? '100.0%' : '—', cohort.length ? money(total.net / cohort.length) : '—']} />
+        <MiniTable rows={bySource} rowKey={(r) => r.key} cols={cols('Source')} foot={['Total', total.captured, money(total.gross), money(total.net), total.net ? '100.0%' : '—', cohort.length ? money(total.net / cohort.length) : '—']} />
       </section>
       <section className="panel col-span-12 overflow-hidden xl:col-span-6">
         <div className="panel-head"><h3 className="panel-title">Revenue by candidate type</h3></div>
-        <MiniTable rows={byType} rowKey={(r) => r.key} cols={cols('Candidate type')} foot={['Total', total.captured, money(total.gross), money(total.refunds), money(total.net), total.net ? '100.0%' : '—', cohort.length ? money(total.net / cohort.length) : '—']} />
+        <MiniTable rows={byType} rowKey={(r) => r.key} cols={cols('Candidate type')} foot={['Total', total.captured, money(total.gross), money(total.net), total.net ? '100.0%' : '—', cohort.length ? money(total.net / cohort.length) : '—']} />
       </section>
       <p className="col-span-12 -mt-1 text-[12px] text-ink-500">Lead source is the last touch recorded at registration. See <Link href="/super-admin/analytics" className="link">Marketing Attribution</Link> for spend and cost figures. {db.settings.payment.trainingFeePaise == null && 'Training revenue is not shown because no training fee has been approved.'}</p>
     </div>

@@ -38,7 +38,9 @@ export default function AdminUsersPage() {
   const [candQ, setCandQ] = React.useState('');
   if (!db) return <PageSkeleton />;
 
-  const user = db.staff.find((s) => s.id === openId) ?? null;
+  // Employer contacts sign in to the employer portal and are managed with their company, not here.
+  const staff = db.staff.filter((s) => s.role !== 'EMPLOYER' && s.role !== 'STUDENT');
+  const user = staff.find((s) => s.id === openId) ?? null;
   const actionsBy = (u: StaffUser) => db.audit.filter((a) => a.actor === u.name);
   const loginsOf = (u: StaffUser) => db.accessLogs.filter((a) => a.actor === u.name || a.actor === u.email);
   const assignedTo = (u: StaffUser) => u.assignedStudentIds ?? (db.counsellors.some((c) => c.id === u.id) ? db.students.filter((s) => s.counsellorId === u.id).map((s) => s.id) : []);
@@ -103,7 +105,7 @@ export default function AdminUsersPage() {
     { key: 'status', label: 'Status', options: ['Active', 'Invited', 'Deactivated'].map((v) => ({ value: v, label: v })), get: (u: StaffUser) => statusOf(u).label },
     { key: 'mfa', label: 'MFA', options: [{ value: 'yes', label: 'Enrolled' }, { value: 'no', label: 'Not enrolled' }], get: (u: StaffUser) => (u.mfa ? 'yes' : 'no') },
   ];
-  const noMfa = db.staff.filter((s) => s.active && !s.mfa).length;
+  const noMfa = staff.filter((s) => s.active && !s.mfa).length;
   const cands = user ? db.students.filter((s) => !candQ.trim() || `${s.name} ${s.id} ${s.email}`.toLowerCase().includes(candQ.trim().toLowerCase())) : [];
   const sel = picked ?? (user ? assignedTo(user) : []);
 
@@ -111,11 +113,11 @@ export default function AdminUsersPage() {
     <div>
       <PageHeader title="Admin users" description="People who can sign in to the Operations and Business Control portals. Every change here is checked on the server and written to the audit log."
         actions={<Button variant="primary" onClick={() => { setError(''); setForm(blank); }} data-testid="add-user"><Plus className="h-4 w-4" />Add user</Button>} />
-      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'users', label: 'Accounts', count: db.staff.length }, { value: 'employees', label: 'Employees' }]} />
+      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'users', label: 'Accounts', count: staff.length }, { value: 'employees', label: 'Employees' }]} />
       {tab === 'users' && db.settings.security.mfaRequiredForStaff && noMfa > 0 && <Alert tone="warning" className="mb-4">{noMfa} active user{noMfa === 1 ? ' has' : 's have'} not enrolled in MFA although it is required for staff.</Alert>}
       {tab === 'users'
-        ? <DataTable rows={db.staff} columns={userCols} rowKey={(u) => u.id} search={(u) => `${u.name} ${u.email} ${roleName(db, u)}`} searchPlaceholder="Search name, email or role" filters={filters} exportName="admin-users" storageKey="sa-admin-users" initialSort={{ key: 'name', dir: 'asc' }} />
-        : <DataTable rows={db.staff} columns={empCols} rowKey={(u) => u.id} search={(u) => `${u.name} ${u.email} ${teamName(db, u) ?? ''}`} searchPlaceholder="Search name or team" filters={[filters[0], { key: 'team', label: 'Team', options: db.teams.map((t) => ({ value: t.name, label: t.name })), get: (u: StaffUser) => teamName(db, u) }]} exportName="employees" storageKey="sa-employees" initialSort={{ key: 'name', dir: 'asc' }} />}
+        ? <DataTable rows={staff} columns={userCols} rowKey={(u) => u.id} search={(u) => `${u.name} ${u.email} ${roleName(db, u)}`} searchPlaceholder="Search name, email or role" filters={filters} exportName="admin-users" storageKey="sa-admin-users" initialSort={{ key: 'name', dir: 'asc' }} />
+        : <DataTable rows={staff} columns={empCols} rowKey={(u) => u.id} search={(u) => `${u.name} ${u.email} ${teamName(db, u) ?? ''}`} searchPlaceholder="Search name or team" filters={[filters[0], { key: 'team', label: 'Team', options: db.teams.map((t) => ({ value: t.name, label: t.name })), get: (u: StaffUser) => teamName(db, u) }]} exportName="employees" storageKey="sa-employees" initialSort={{ key: 'name', dir: 'asc' }} />}
       <p className="mt-3 text-[12px] text-ink-400">Sample accounts. Demo sign-in uses the role selector on the login page; these records are not credentials.</p>
 
       <Drawer open={!!form} onClose={() => setForm(null)} title={form?.id ? 'Edit user' : 'Add user'} description={form?.id ? form.email : 'Create the account now or record an invitation.'}
