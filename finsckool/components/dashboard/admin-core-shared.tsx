@@ -17,7 +17,7 @@ export const TIP = {
 
 export const SOURCE_LABEL: Record<string, string> = { META_ADS: 'Meta Ads', GOOGLE_ADS: 'Google Ads', LINKEDIN_ADS: 'LinkedIn Ads', ORGANIC: 'Organic', REFERRAL: 'Referral' };
 export const SOURCE_COLOR: Record<string, string> = { META_ADS: '#2D2D2E', GOOGLE_ADS: '#FBBD0D', LINKEDIN_ADS: '#6B7280', ORGANIC: '#9CA3AF', REFERRAL: '#D1D5DB' };
-export const TYPE_LABEL: Record<string, string> = { STUDENT: 'Student', FRESHER: 'Fresher', WORKING_PROFESSIONAL: 'Working professional' };
+export const TYPE_LABEL: Record<string, string> = { STUDENT: 'Student', FRESHER: 'Fresher', WORKING_PROFESSIONAL: 'Working professional', CAREER_SWITCHER: 'Career switcher' };
 export const SUBJECT_SHORT: Record<string, string> = {
   'Accounting and Finance Fundamentals': 'Accounting', 'Financial Modeling': 'Modeling', 'Equity Research': 'Equity Research',
   'Investment Banking': 'Inv. Banking', 'Valuation': 'Valuation', 'Practical Finance and AI': 'Finance and AI',

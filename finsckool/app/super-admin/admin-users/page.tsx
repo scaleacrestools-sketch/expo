@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
     { key: 'email', header: 'Email', cell: (u) => u.email, csv: (u) => u.email, defaultHidden: true },
     { key: 'role', header: 'Role', cell: (u) => roleName(db, u), sort: (u) => roleName(db, u), csv: (u) => roleName(db, u) },
     { key: 'status', header: 'Status', cell: (u) => { const s = statusOf(u); return <Dot tone={s.tone}>{s.label}</Dot>; }, sort: (u) => statusOf(u).label, csv: (u) => statusOf(u).label },
-    { key: 'mfa', header: 'MFA', cell: (u) => (u.mfa ? <Dot tone="green">Enrolled</Dot> : <Dot tone="amber">Not enrolled</Dot>), sort: (u) => (u.mfa ? 1 : 0), csv: (u) => (u.mfa ? 'Enrolled' : 'Not enrolled') },
+    { key: 'mfa', header: 'MFA', cell: (u) => (u.mfa ? (u.invited && !u.lastLogin ? <Dot tone="amber">Required at first sign-in</Dot> : <Dot tone="green">Enrolled</Dot>) : <Dot tone="amber">Not enrolled</Dot>), sort: (u) => (u.mfa ? 1 : 0), csv: (u) => (u.mfa ? 'Enrolled' : 'Not enrolled') },
     { key: 'sessions', header: 'Sessions', align: 'right', cell: (u) => u.sessions?.length ?? 0, sort: (u) => u.sessions?.length ?? 0, csv: (u) => u.sessions?.length ?? 0 },
     { key: 'last', header: 'Last sign-in', cell: (u) => (u.lastLogin ? <span title={fmtDateTime(u.lastLogin)}>{relTime(u.lastLogin)}</span> : <span className="text-ink-400">Never</span>), sort: (u) => u.lastLogin ?? '', csv: (u) => u.lastLogin ?? '' },
     { key: 'actions', header: '', align: 'right', cell: actionCell, locked: true },

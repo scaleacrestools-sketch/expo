@@ -5,7 +5,7 @@ export const uniq = () => `${Date.now().toString(36)}${Math.random().toString(36
 export async function demoLogin(page: Page, role: string) {
   await page.goto('/login');
   await page.click(`[data-testid="demo-${role}"]`);
-  await page.waitForURL(role === 'STUDENT' ? '**/student/dashboard' : role === 'EMPLOYER' ? '**/employer**' : '**/admin/**');
+  await page.waitForURL(role === 'STUDENT' ? '**/student/dashboard' : role === 'EMPLOYER' ? '**/employer**' : role === 'SUPER_ADMIN' ? '**/super-admin/**' : '**/admin/**');
 }
 
 /** API-level sign-in as a brand-new candidate id (no browser needed). */

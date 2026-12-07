@@ -10,7 +10,7 @@ export function demoConfigFor(db: DemoDB, audience: 'FRESHER' | 'PROFESSIONAL') 
   const a = db.settings.assessment;
   return { durationMinutes: a.durationMinutes, negativeMarking: a.negativeMarking, maxAttempts: a.maxAttempts, categories: a.categories, blueprint: db.blueprints.find((b) => b.audience === audience) };
 }
-export const audienceOf = (s: Student): 'FRESHER' | 'PROFESSIONAL' => (s.candidateType === 'WORKING_PROFESSIONAL' ? 'PROFESSIONAL' : 'FRESHER');
+export const audienceOf = (s: Student): 'FRESHER' | 'PROFESSIONAL' => (s.candidateType === 'WORKING_PROFESSIONAL' || s.candidateType === 'CAREER_SWITCHER' ? 'PROFESSIONAL' : 'FRESHER');
 
 /** Seeded sample candidates have no server-signed grant; the preview-only endpoint issues one bounded to their seeded window. */
 export async function ensureAccessToken(student: Student): Promise<{ ok: true; token: string } | { ok: false; message: string }> {

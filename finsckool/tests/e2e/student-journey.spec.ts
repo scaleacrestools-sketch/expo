@@ -8,11 +8,9 @@ test('complete candidate journey', async ({ page }) => {
   const errors = consoleErrors(page);
   const email = `journey${Date.now()}@example.com`;
 
-  // 1. Landing page
+  // 1. Root route redirects into registration, keeping campaign parameters
   await page.goto('/?utm_source=facebook&utm_medium=paid&utm_campaign=e2e');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Finance Skills');
-  await page.getByRole('link', { name: /Take Career Assessment/ }).first().click();
-  await expect(page).toHaveURL(/\/register/);
+  await expect(page).toHaveURL(/\/register\/personal-details/);   // no marketing page: the root goes straight to registration
 
   // 2. Register
   await page.fill('#name', 'Journey Tester'); await page.fill('#email', email); await page.fill('#phone', '98765 12345'); await page.fill('#city', 'Mumbai'); await page.selectOption('#state', 'Maharashtra');
@@ -58,16 +56,16 @@ test('complete candidate journey', async ({ page }) => {
 
   // 8. Instructions
   await page.click('[data-testid="start-assessment"]');
-  await page.check('[data-testid="ack-instructions"]'); await page.click('[data-testid="to-device-check"]');
+  for (const a of ['ack-instructions', 'ack-conduct', 'ack-technical']) await page.check(`[data-testid="${a}"]`);
+  await page.click('[data-testid="to-device-check"]');
 
   // 9. Device verification with real (fake-device) camera and microphone permissions
   await page.waitForSelector('[data-testid="panel-camPermission"]');
   await expect(page.getByTestId('allow-camera')).toBeDisabled();                 // consent comes before the permission prompt
   await page.check('[data-testid="agree-devices"]'); await page.click('[data-testid="allow-camera"]');
   await page.click('[data-testid="confirm-preview"]'); await page.click('[data-testid="allow-mic"]');
-  await page.waitForSelector('[data-testid="panel-identity"]', { timeout: 30_000 });
-  await page.click('[data-testid="capture-photo"]'); await page.check('[data-testid="confirm-identity"]'); await page.click('[data-testid="identity-next"]');
-  await page.check('[data-testid="accept-rules"]'); await page.click('[data-testid="rules-next"]');
+  await page.waitForSelector('[data-testid="panel-consent"]', { timeout: 30_000 });
+  await page.check('[data-testid="confirm-identity"]'); await page.check('[data-testid="accept-rules"]');
   await page.check('[data-testid="accept-consent"]'); await page.click('[data-testid="consent-next"]');
 
   // 10. Start
@@ -127,7 +125,7 @@ test('complete candidate journey', async ({ page }) => {
     expect(download.suggestedFilename()).toBe(`Finsckool-Career-Readiness-Report-${cid}.pdf`);
     // 18. Book counselling
     await page.goto('/student/counselling');
-    await page.click('[data-testid="slot-14:00"]'); await page.click('[data-testid="book-session"]');
+    await page.click('[data-testid="slot-14:00"]'); await page.click('[data-testid="book-session"]'); await page.click('[data-testid="confirm-booking"]');
     await expect(page.getByTestId('booking-row').first()).toBeVisible();
   } else {
     expect(me2.securityStatus).toBe('UNDER_REVIEW');
@@ -172,8 +170,8 @@ test('a second tab cannot run the same assessment', async ({ page, context }) =>
   await page.goto('/student/assessment/device-check');
   await page.waitForSelector('[data-testid="panel-camPermission"]');
   await page.click('[data-testid="skip-camera"]'); await page.click('[data-testid="skip-mic"]');
-  await page.check('[data-testid="confirm-identity"]'); await page.click('[data-testid="identity-next"]');
-  await page.check('[data-testid="accept-rules"]'); await page.click('[data-testid="rules-next"]');
+  await page.waitForSelector('[data-testid="panel-consent"]', { timeout: 30_000 });
+  await page.check('[data-testid="confirm-identity"]'); await page.check('[data-testid="accept-rules"]');
   await page.check('[data-testid="accept-consent"]'); await page.click('[data-testid="consent-next"]');
   await page.click('[data-testid="begin-exam"]');
   await page.waitForSelector('[data-testid="question-text"]');

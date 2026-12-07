@@ -53,10 +53,10 @@ export default function PermissionsPage() {
     <div>
       <PageHeader title="Access management" description="What each role may do in each module. The server checks this matrix before any privileged change; the interface only mirrors it."
         actions={<Link href="/super-admin/roles" className={buttonClass('outline')}>Manage roles</Link>} />
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label="Roles" className="panel self-start overflow-hidden">
           <p className="border-b border-line bg-surface px-3.5 py-2 text-[12px] font-medium text-ink-500">Roles</p>
-          <ul className="scroll-thin flex gap-1 overflow-x-auto p-1.5 lg:block lg:space-y-0.5">
+          <ul className="scroll-thin flex gap-1 overflow-x-auto p-1.5 xl:block xl:space-y-0.5">
             {db.roles.map((r) => (
               <li key={r.id} className="shrink-0"><button type="button" onClick={() => pick(r.id)} aria-current={r.id === role.id} data-testid={`perm-role-${r.id}`}
                 className={cn('flex w-full items-center justify-between gap-3 whitespace-nowrap rounded px-2.5 py-1.5 text-left text-[13.5px]', r.id === role.id ? 'bg-surface-2 font-medium text-ink-900' : 'text-ink-700 hover:bg-surface')}>
