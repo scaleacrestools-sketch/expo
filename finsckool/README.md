@@ -65,7 +65,7 @@ To walk the candidate journey from the start, use **Register** on the landing pa
 through the simulated checkout and begin the assessment. "Reset demo data" under Admin,
 Settings, System restores the sample data in your browser.
 
-**Hosted preview URL:** see the final delivery message.
+**Hosted preview URL:** none yet. No Netlify deployment has been generated. See `docs/DEPLOYMENT.md` for the steps.
 
 ## Scripts
 

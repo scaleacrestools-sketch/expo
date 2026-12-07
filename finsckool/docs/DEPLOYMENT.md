@@ -91,8 +91,7 @@ The preview runs on Netlify with the official Next.js runtime (`@netlify/plugin-
 declared in `netlify.toml`). Pages are static or server-rendered and API routes run as
 Netlify Functions.
 
-**Live preview URL:** see the final delivery message. It is not written here because the
-address is assigned by Netlify at deploy time.
+**Live preview URL:** none yet. No Netlify deployment has been generated. Creating a new Netlify project failed from the build session, so the site has to be created in the Netlify dashboard (Add new project, import `scaleacrestools-sketch/expo`, branch `claude/jolly-hawking-wl66d5`, base directory `finsckool`) or an empty project has to be supplied for the deploy.
 
 ### Deploy from Git (recommended)
 
