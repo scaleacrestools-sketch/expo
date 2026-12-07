@@ -1,8 +1,7 @@
 'use client';
 import * as React from 'react';
-import { Activity, CheckCircle2, Clock, ShieldAlert } from 'lucide-react';
 import type { Attempt } from '@/types';
-import { Badge, Button, Card, PageHeader, PageSkeleton, SampleDataNote, StatCard, StatusBadge } from '@/components/ui';
+import { Badge, MetricStrip, PageHeader, PageSkeleton, SampleDataNote, StatusBadge } from '@/components/ui';
 import { DataTable, type Column, type Filter } from '@/components/ui/data-table';
 import { useDemo } from '@/services/mock/store';
 import { ScorePill, StudentLink } from '@/components/dashboard/admin-core-shared';
@@ -34,7 +33,7 @@ export default function AttemptsPage() {
     { key: 'score', header: 'Score', align: 'right', sort: (a) => a.result?.scorePct ?? -1, csv: (a) => a.result?.scorePct ?? '', cell: (a) => <ScorePill pct={a.result?.scorePct} /> },
     { key: 'events', header: 'Security events', align: 'right', sort: (a) => eventCount.get(a.id)?.all ?? 0, csv: (a) => eventCount.get(a.id)?.all ?? 0, cell: (a) => { const c = eventCount.get(a.id); return c ? <button className="font-medium text-ink-900 underline decoration-line underline-offset-2 hover:decoration-ink" onClick={(e) => { e.stopPropagation(); setView({ id: a.id, tab: 'security' }); }}>{c.all}{c.serious > 0 && <span className="ml-1 text-danger">({c.serious} high)</span>}</button> : <span className="text-ink-300">0</span>; } },
     { key: 'review', header: 'Review', sort: (a) => review.get(a.id)?.status ?? '', csv: (a) => review.get(a.id)?.status ?? 'NOT_REQUIRED', cell: (a) => { const r = review.get(a.id); return r ? <StatusBadge status={r.status} label={r.status === 'PENDING' ? 'Review pending' : undefined} /> : <span className="text-[12.5px] text-ink-400">Not required</span>; } },
-    { key: 'actions', header: '', cell: (a) => <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setView({ id: a.id, tab: a.result ? 'questions' : 'summary' }); }}>Details</Button> },
+    { key: 'actions', header: '', locked: true, cell: (a) => <button type="button" className="link whitespace-nowrap text-[13px]" onClick={(e) => { e.stopPropagation(); setView({ id: a.id, tab: a.result ? 'questions' : 'summary' }); }}>Details</button> },
   ];
   const filters: Filter<Attempt>[] = [
     { key: 'status', label: 'Status', options: [{ value: 'IN_PROGRESS', label: 'In progress' }, { value: 'SUBMITTED', label: 'Submitted' }, { value: 'INVALIDATED', label: 'Invalidated' }], get: (a) => a.status },
@@ -46,17 +45,17 @@ export default function AttemptsPage() {
 
   return (
     <div>
-      <PageHeader title="Assessment Attempts" description="Every attempt with timing, score and security signals. Papers are generated and scored on the server; the browser never holds answer keys." />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total attempts" value={rows.length} icon={Activity} hint={`${rows.filter((a) => a.status === 'IN_PROGRESS').length} in progress now`} />
-        <StatCard label="Submitted and scored" value={submitted.length} icon={CheckCircle2} tone="green" hint={`${submitted.filter((a) => a.result!.autoSubmitted).length} auto-submitted at time out`} />
-        <StatCard label="Average time taken" value={submitted.length ? fmtDuration(avgTime) : '—'} icon={Clock} hint={`Of ${db.settings.assessment.durationMinutes} minutes allowed`} />
-        <StatCard label="Routed to manual review" value={db.reviews.length} icon={ShieldAlert} tone="purple" hint={`${db.reviews.filter((r) => r.status === 'PENDING').length} awaiting a decision`} />
-      </div>
-      <Card className="overflow-hidden">
+      <PageHeader title="Assessment Attempts" description="Every attempt with timing, score and security signals. Papers are generated and scored on the server." />
+      <MetricStrip className="mb-4" items={[
+        { label: 'Total attempts', value: rows.length, hint: `${rows.filter((a) => a.status === 'IN_PROGRESS').length} in progress now` },
+        { label: 'Submitted and scored', value: submitted.length, hint: `${submitted.filter((a) => a.result!.autoSubmitted).length} auto-submitted at time out` },
+        { label: 'Average time taken', value: submitted.length ? fmtDuration(avgTime) : '—', hint: `Of ${db.settings.assessment.durationMinutes} minutes allowed` },
+        { label: 'Routed to manual review', value: db.reviews.length, hint: `${db.reviews.filter((r) => r.status === 'PENDING').length} awaiting a decision` },
+      ]} />
+      <div className="panel overflow-hidden">
         <DataTable rows={rows} columns={columns} rowKey={(a) => a.id} search={(a) => `${byId.get(a.studentId)?.name ?? ''} ${a.studentId} ${a.id}`} searchPlaceholder="Search candidate or attempt ID…" filters={filters}
-          exportName="finsckool-attempts" initialSort={{ key: 'started', dir: 'desc' }} onRowClick={(a) => setView({ id: a.id, tab: 'summary' })} emptyTitle="No attempts yet" />
-      </Card>
+          exportName="finsckool-attempts" storageKey="fsk_admin_attempts" dateOf={(a) => a.startedAt} dateLabel="Started" initialSort={{ key: 'started', dir: 'desc' }} onRowClick={(a) => setView({ id: a.id, tab: 'summary' })} emptyTitle="No attempts yet" />
+      </div>
       <SampleDataNote className="mt-3">Attempts marked Sample carry synthetic results for demonstration. Attempts taken in this preview are scored by the server from the real seed question bank.</SampleDataNote>
       <AttemptDialog db={db} attempt={current} initialTab={view?.tab} onClose={() => setView(null)} />
     </div>

@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { History, Lock, Pencil, Plus, Tags as TagsIcon, Trash2, Workflow, Zap } from 'lucide-react';
 import type { Student, Tag, TagChange } from '@/types';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, StatCard, Tabs, useToast, type Tone } from '@/components/ui';
+import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, Tabs, useToast, type Tone } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { CandidateCell, SOURCE_NAME, TagChips, tagTone } from '@/components/ops/shared';
 import { DERIVED_TAGS } from '@/features/crm/tags';
@@ -78,7 +78,7 @@ export default function TagsPage() {
     { key: 'at', header: 'Time', cell: (h) => <span className="tabular whitespace-nowrap text-[13px]">{fmtDateTime(h.at)}</span>, sort: (h) => Date.parse(h.at), csv: (h) => h.at },
     { key: 'candidate', header: 'Candidate', cell: (h) => <CandidateCell student={students.get(h.studentId)} id={h.studentId} />, sort: (h) => students.get(h.studentId)?.name ?? '', csv: (h) => `${students.get(h.studentId)?.name ?? ''} (${h.studentId})` },
     { key: 'tag', header: 'Tag', cell: (h) => <Badge tone={tagTone(db.tags.find((t) => t.key === h.tag))}>{tagLabel(h.tag)}</Badge>, sort: (h) => h.tag },
-    { key: 'action', header: 'Change', cell: (h) => <Badge tone={h.action === 'ADDED' ? 'green' : 'slate'} dot>{h.action === 'ADDED' ? 'Added' : 'Removed'}</Badge>, sort: (h) => h.action },
+    { key: 'action', header: 'Change', cell: (h) => <span className={h.action === 'ADDED' ? 'text-ink-900' : 'text-ink-500'}>{h.action === 'ADDED' ? 'Added' : 'Removed'}</span>, sort: (h) => h.action },
     { key: 'by', header: 'By', cell: (h) => <span className="text-[13px]">{h.by}</span>, sort: (h) => h.by },
     { key: 'reason', header: 'Reason', cell: (h) => <span className="text-[13px] text-ink-500">{h.reason}</span>, csv: (h) => h.reason },
   ];
@@ -91,43 +91,42 @@ export default function TagsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Automation" title="Tags" description="Lifecycle tags are set automatically from verified records. Manual and custom tags sit alongside them for your own segmentation."
-        actions={<Button variant="dark" size="sm" onClick={openCreate}><Plus className="h-4 w-4" />Create custom tag</Button>} />
+      <PageHeader title="Candidate tags" description="Lifecycle tags are set automatically from verified records. Manual and custom tags sit alongside them for your own segmentation."
+        actions={<Button variant="dark" size="sm" onClick={openCreate}><Plus className="h-3.5 w-3.5" />Create tag</Button>} />
 
-      <Tabs className="mb-5" value={tab} onChange={(v) => setTab(v as typeof TABS[number])} tabs={[
+      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as typeof TABS[number])} tabs={[
         { value: 'catalogue', label: 'Tag catalogue', count: db.tags.length }, { value: 'rules', label: 'Automatic rules' }, { value: 'bulk', label: 'Bulk tagging' }, { value: 'history', label: 'Tag history', count: db.tagHistory.length },
       ]} />
 
       {tab === 'catalogue' && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard label="Tags in catalogue" value={db.tags.length} icon={TagsIcon} />
-            <StatCard label="Automatic lifecycle tags" value={db.tags.filter((t) => isDerived(t.key)).length} icon={Zap} tone="blue" hint="Locked to verified records" />
-            <StatCard label="Manual tags" value={manualTags.length} icon={Pencil} tone="brand" hint={`${custom.length} custom`} />
-            <StatCard label="Tag changes recorded" value={db.tagHistory.length} icon={History} />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {groups.map((g) => (
-              <Card key={g}>
-                <CardHeader title={g} description={`${db.tags.filter((t) => t.group === g).length} tag(s)`} />
-                <CardBody className="flex flex-wrap gap-2">
-                  {db.tags.filter((t) => t.group === g).map((t) => (
-                    <div key={t.key} className="group inline-flex items-center gap-1 rounded-lg border border-line bg-white py-1 pl-1 pr-1.5">
-                      <button onClick={() => setViewTag(t)} className="inline-flex items-center gap-1.5 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" title="View candidates with this tag">
-                        <Badge tone={tagTone(t)}>{t.label}</Badge><span className="tabular text-[12px] font-semibold text-ink-700">{usage.get(t.key) ?? 0}</span>
-                      </button>
-                      {isDerived(t.key) ? <span title="Automatic: derived from verified records"><Lock className="h-3 w-3 text-ink-300" aria-label="Automatic tag" /></span>
-                        : !t.system ? (<>
-                          <button aria-label={`Edit ${t.label}`} onClick={() => { setEdit(t); setGroup(t.group); setColor(tagTone(t)); }} className="rounded p-0.5 text-ink-300 hover:bg-surface hover:text-ink"><Pencil className="h-3 w-3" /></button>
-                          <button aria-label={`Delete ${t.label}`} onClick={() => setDel(t)} className="rounded p-0.5 text-ink-300 hover:bg-danger-soft hover:text-danger"><Trash2 className="h-3 w-3" /></button>
-                        </>) : <span className="text-[10px] font-medium uppercase tracking-wide text-ink-300">Manual</span>}
-                    </div>
-                  ))}
-                </CardBody>
-              </Card>
-            ))}
-          </div>
-          <SampleDataNote>Counts are from sample candidates. A lock marks tags the system sets and removes by itself; they cannot be edited by hand.</SampleDataNote>
+        <div>
+          <MetricStrip className="mb-4" items={[
+            { label: 'Tags in catalogue', value: db.tags.length },
+            { label: 'Automatic lifecycle tags', value: db.tags.filter((t) => isDerived(t.key)).length, hint: 'Locked to verified records' },
+            { label: 'Manual tags', value: manualTags.length, hint: `${custom.length} custom` },
+            { label: 'Tag changes recorded', value: db.tagHistory.length },
+          ]} />
+          <Card data-testid="tag-catalogue">
+            <DataTable rows={db.tags} rowKey={(t) => t.key} exportName="candidate-tags" onRowClick={setViewTag} pageSize={50}
+              search={(t) => `${t.label} ${t.group}`} searchPlaceholder="Search tags"
+              filters={[
+                { key: 'group', label: 'Group', options: groups.map((g) => ({ value: g, label: g })), get: (t) => t.group },
+                { key: 'type', label: 'Type', options: [{ value: 'auto', label: 'Automatic' }, { value: 'manual', label: 'Manual' }, { value: 'custom', label: 'Custom' }], get: (t) => (isDerived(t.key) ? 'auto' : t.system ? 'manual' : 'custom') },
+              ]}
+              columns={[
+                { key: 'tag', header: 'Tag', locked: true, cell: (t) => <Badge tone={tagTone(t)}>{t.label}</Badge>, sort: (t) => t.label, csv: (t) => t.label },
+                { key: 'group', header: 'Group', cell: (t) => <span className="text-ink-700">{t.group}</span>, sort: (t) => t.group },
+                { key: 'type', header: 'Type', cell: (t) => isDerived(t.key) ? <span className="inline-flex items-center gap-1.5 text-ink-500" title="Derived from verified records"><Lock className="h-3 w-3" aria-hidden />Automatic</span> : <span className="text-ink-700">{t.system ? 'Manual' : 'Custom'}</span>, sort: (t) => (isDerived(t.key) ? 'Automatic' : t.system ? 'Manual' : 'Custom'), csv: (t) => (isDerived(t.key) ? 'Automatic' : t.system ? 'Manual' : 'Custom') },
+                { key: 'count', header: 'Candidates', align: 'right', cell: (t) => <span className="tabular">{usage.get(t.key) ?? 0}</span>, sort: (t) => usage.get(t.key) ?? 0, csv: (t) => usage.get(t.key) ?? 0 },
+                { key: 'actions', header: '', align: 'right', locked: true, cell: (t) => !isDerived(t.key) && !t.system ? (
+                  <span className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                    <button aria-label={`Edit ${t.label}`} onClick={() => { setEdit(t); setGroup(t.group); setColor(tagTone(t)); }} className="rounded p-1 text-ink-400 hover:bg-surface hover:text-ink-900"><Pencil className="h-3.5 w-3.5" /></button>
+                    <button aria-label={`Delete ${t.label}`} onClick={() => setDel(t)} className="rounded p-1 text-ink-400 hover:bg-danger-soft hover:text-danger"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </span>
+                ) : null },
+              ]} />
+          </Card>
+          <SampleDataNote className="mt-3">Counts are from sample candidates. Automatic tags are set and removed by the system from verified records and cannot be edited by hand.</SampleDataNote>
         </div>
       )}
 
@@ -173,7 +172,7 @@ export default function TagsPage() {
             ]}
             bulkActions={(ids, clear) => (<><Button size="sm" variant="dark" onClick={() => applyBulk(ids, true, clear)} data-testid="bulk-apply">Apply tag</Button><Button size="sm" variant="outline" onClick={() => applyBulk(ids, false, clear)}>Remove tag</Button></>)}
             emptyTitle="No candidates match" emptyDescription="Change the search or filters." />
-          <div className="border-t border-line px-5 py-3"><SampleDataNote /></div>
+          
         </Card>
       )}
 
@@ -187,7 +186,7 @@ export default function TagsPage() {
               { key: 'by', label: 'By', options: [...new Set(db.tagHistory.map((h) => h.by))].map((b) => ({ value: b, label: b })), get: (h) => h.by },
             ]}
             emptyTitle="No tag changes yet" emptyDescription="Every automatic and manual tag change is recorded here." />
-          <div className="border-t border-line px-5 py-3"><SampleDataNote /></div>
+          
         </Card>
       )}
 

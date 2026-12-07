@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LegalPage } from '@/components/layout/legal';
+import { LegalPage } from '@/components/funnel/legal-page';
 export const metadata: Metadata = { title: 'Terms of Use' };
 export default function Terms() {
   return <LegalPage title="Terms of Use" updated="December 2026" sections={[

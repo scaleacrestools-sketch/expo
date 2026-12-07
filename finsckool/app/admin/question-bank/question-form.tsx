@@ -5,6 +5,7 @@ import type { Difficulty, Question, QuestionType } from '@/types';
 import { Alert, Button, Checkbox, Dialog, Field, Input, Select, Textarea } from '@/components/ui';
 import { ALL_SUBJECTS, DIFF_LABEL, TYPE_LABEL } from '@/features/questions/use-question-bank';
 import { cn } from '@/lib/utils';
+import { QuestionView } from './question-view';
 
 export interface QuestionDraftForm {
   text: string; type: QuestionType; options: string[]; correct: number[]; explanation: string;
@@ -70,12 +71,15 @@ export function QuestionFormDialog({ open, onClose, initial, title, description,
   }));
   const toggleCorrect = (i: number) => set('correct', multi ? (f.correct.includes(i) ? f.correct.filter((c) => c !== i) : [...f.correct, i].sort()) : [i]);
   const removeOption = (i: number) => setF((x) => ({ ...x, options: x.options.filter((_, j) => j !== i), correct: x.correct.filter((c) => c !== i).map((c) => (c > i ? c - 1 : c)) }));
+  const [asCandidate, setAsCandidate] = React.useState(false);
+  const previewTable = textToTable(f.tableText);
   const submit = () => { setTouched(true); if (Object.keys(errors).length) return; onSave({ ...f, text: f.text.trim(), options: f.options.map((o) => o.trim()), topic: f.topic.trim(), subtopic: f.subtopic.trim(), explanation: f.explanation.trim() }, change.trim()); };
 
   return (
     <Dialog open={open} onClose={onClose} title={title} description={description} size="xl"
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="dark" onClick={submit} data-testid="save-question">{saveLabel}</Button></>}>
-      <div className="space-y-4">
+      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={submit} data-testid="save-question">{saveLabel}</Button></>}>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-4">
         {touched && Object.keys(errors).length > 0 && <Alert tone="error">Fix the highlighted fields before saving.</Alert>}
         <Field label="Question text" htmlFor="q-text" error={err('text')} required><Textarea id="q-text" data-autofocus rows={3} value={f.text} invalid={!!err('text')} onChange={(e) => set('text', e.target.value)} /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -88,7 +92,7 @@ export function QuestionFormDialog({ open, onClose, initial, title, description,
           <legend className="mb-1.5 text-[13px] font-medium text-ink-700">Answer options <span className="text-danger" aria-hidden>*</span> <span className="font-normal text-ink-400">({multi ? 'tick every correct option' : 'select the one correct option'})</span></legend>
           <div className="space-y-2">
             {f.options.map((o, i) => (
-              <div key={i} className={cn('flex items-center gap-2 rounded-lg border px-2.5 py-1.5', f.correct.includes(i) ? 'border-green-300 bg-success-soft' : 'border-line')}>
+              <div key={i} className={cn('flex items-center gap-2 rounded-md border px-2.5 py-1', f.correct.includes(i) ? 'border-success bg-success-soft' : 'border-line-strong')}>
                 {multi
                   ? <Checkbox aria-label={`Option ${String.fromCharCode(65 + i)} is correct`} checked={f.correct.includes(i)} onChange={() => toggleCorrect(i)} />
                   : <input type="radio" name="q-correct" aria-label={`Option ${String.fromCharCode(65 + i)} is correct`} checked={f.correct.includes(i)} onChange={() => toggleCorrect(i)} className="h-4 w-4 shrink-0 accent-[#16A34A]" />}
@@ -115,12 +119,25 @@ export function QuestionFormDialog({ open, onClose, initial, title, description,
         </div>
         <Field label="Data table (optional)" htmlFor="q-table" error={err('tableText')} hint="One line per row, cells separated by | and the first line as the header. Example: Particulars | FY2025"><Textarea id="q-table" rows={3} value={f.tableText} invalid={!!err('tableText')} onChange={(e) => set('tableText', e.target.value)} className="font-mono text-[13px]" placeholder={'Particulars | FY2025\nRevenue | ₹50 Cr\nEBITDA | ₹20 Cr'} /></Field>
         {!lockStatus && (
-          <label className={cn('flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm', f.reviewStatus !== 'APPROVED' && 'opacity-60')}>
+          <label className={cn('flex items-start gap-2.5 rounded-md border border-line px-3 py-2.5 text-[13.5px]', f.reviewStatus !== 'APPROVED' && 'opacity-60')}>
             <Checkbox className="mt-0.5" checked={f.published} disabled={f.reviewStatus !== 'APPROVED'} onChange={(e) => set('published', e.target.checked)} />
             <span><span className="font-medium text-ink-900">Published</span><span className="block text-[13px] text-ink-500">Only approved questions can be published and drawn into candidate papers.</span></span>
           </label>
         )}
         {!lockStatus && <Field label="Change note" htmlFor="q-change" hint="Recorded in the version history."><Input id="q-change" value={change} maxLength={140} onChange={(e) => setChange(e.target.value)} placeholder="What changed and why" /></Field>}
+      </div>
+      <aside className="min-w-0 lg:sticky lg:top-0 lg:self-start" aria-label="Live preview" data-testid="question-live-preview">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="label">Live preview</p>
+          <button type="button" onClick={() => setAsCandidate((v) => !v)} className="text-[12px] text-ink-500 underline-offset-2 hover:text-ink-900 hover:underline">{asCandidate ? 'Show answer key' : 'Show as candidate'}</button>
+        </div>
+        <div className="rounded-md border border-line bg-surface p-3">
+          <div className="rounded-md border border-line bg-white p-3">
+            <QuestionView compact showAnswers={!asCandidate} q={{ text: f.text || 'Question text appears here.', type: f.type, options: f.options.map((o, i) => o || `Option ${String.fromCharCode(65 + i)}`), correct: f.correct, explanation: f.explanation, subject: f.subject, topic: f.topic || 'Topic', subtopic: f.subtopic || undefined, difficulty: f.difficulty, marks: Number.isFinite(f.marks) ? f.marks : 0, estSeconds: Number.isFinite(f.estSeconds) ? f.estSeconds : undefined, table: previewTable && previewTable.rows.every((r) => r.length === previewTable.headers.length) ? previewTable : undefined }} />
+          </div>
+        </div>
+        <p className="mt-2 text-[12px] leading-snug text-ink-400">{asCandidate ? 'Candidates see options in a shuffled order and never receive the answer key during a test.' : 'Reviewer view with the answer key and explanation.'}</p>
+      </aside>
       </div>
     </Dialog>
   );

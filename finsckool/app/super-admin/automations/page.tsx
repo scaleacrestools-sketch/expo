@@ -1,224 +1,158 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { AlertTriangle, BellRing, CheckCircle2, Clock, Mail, MessageCircle, Moon, Pencil, Send, ShieldCheck } from 'lucide-react';
-import type { AutomationRule, DemoDB, NotificationTemplate } from '@/types';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, DemoBadge, Dialog, Field, Input, PageHeader, PageSkeleton, Select, StatusBadge, Switch, Tabs, Textarea, buttonClass, useToast } from '@/components/ui';
-import { MessagePreview } from '@/components/ops/shared';
-import { baseVars, render } from '@/features/automation/engine';
+import { Plus } from 'lucide-react';
+import type { AutomationRule, NotificationLog } from '@/types';
+import { Alert, Button, Checkbox, ConfirmDialog, DemoBadge, Drawer, Field, Input, MetricStrip, PageHeader, PageSkeleton, Select, Switch, Tabs, Textarea, useToast } from '@/components/ui';
+import { DataTable, type Column } from '@/components/ui/data-table';
+import { Dot, RowMenu, SimpleTable, delayLabel, useGuarded } from '@/components/super/org/shared';
 import { useActor } from '@/hooks/use-session';
 import { useTab } from '@/hooks/use-tab';
 import { useDemo } from '@/services/mock/store';
-import { saveTemplate, sendTestNotification, updateRule } from '@/services/mock/actions-ops';
-import { cn, fmtDateTime, titleCase } from '@/lib/utils';
+import { deleteAutomationRule, retryFailedNotifications, saveAutomationRule, setRuleEnabled, type RuleInput } from '@/services/mock/actions-org';
+import { fmtDateTime, titleCase } from '@/lib/utils';
 
-const TABS = ['rules', 'whatsapp', 'email'] as const;
-const TRIGGER_LABEL: Record<string, string> = {
+const TABS = ['rules', 'delivery', 'performance'] as const;
+const TRIGGERS: Record<string, string> = {
   REGISTRATION_COMPLETED: 'Registration completed', PAYMENT_SUCCESS: 'Payment verified', ACCESS_EXPIRED: 'Access expired', TEST_COMPLETED: 'Assessment submitted', REPORT_AVAILABLE: 'Report released',
-  COUNSELLING_BOOKED: 'Counselling booked', COUNSELLING_REMINDER: 'One hour before counselling', TRAINING_ENROLLED: 'Training enrollment', INTERVIEW_SCHEDULED: 'Interview scheduled',
+  COUNSELLING_BOOKED: 'Counselling booked', COUNSELLING_REMINDER: 'One hour before counselling', TRAINING_ENROLLED: 'Training enrolment', INTERVIEW_SCHEDULED: 'Interview scheduled',
 };
-const CANCEL_LABEL: Record<string, string> = { PAYMENT_SUCCESS: 'Payment is completed or refunded', TEST_STARTED: 'Assessment is started or access has expired', COUNSELLING_CANCELLED: 'Session is cancelled', NEVER: 'Never cancelled' };
-const EXTRA_VARS = { session_datetime: '12 Dec 2026, 4:00 pm IST', counsellor_name: 'Demo Counsellor', company_name: 'Sample Capital Advisors' };
-const VAR_HELP: Record<string, string> = {
-  student_name: 'First name', candidate_id: 'Candidate ID', amount: 'Amount paid', payment_id: 'Payment reference', test_duration: 'Assessment duration', expiry_datetime: 'Access expiry (IST)',
-  support_email: 'Support email', session_datetime: 'Session or interview time', counsellor_name: 'Counsellor name', company_name: 'Employer name',
-};
-const PROMO = /\b(discount|offer price|limited seats|enrol now|enroll now|buy now|% off|course fee|special price|hurry)\b/i;
-const delayLabel = (m: number) => m === 0 ? 'Immediately' : m % 1440 === 0 ? `${m / 1440} day${m === 1440 ? '' : 's'} later` : m % 60 === 0 ? `${m / 60} hour${m === 60 ? '' : 's'} later` : `${m} minutes later`;
+const CANCEL: Record<string, string> = { NEVER: 'Always send', PAYMENT_SUCCESS: 'Payment still pending', TEST_STARTED: 'Assessment not started and access valid', COUNSELLING_CANCELLED: 'Session not cancelled' };
+const RECIPIENT = { CANDIDATE: 'Candidate', COUNSELLOR: 'Assigned counsellor', ADMIN: 'Operations admin' } as const;
+const CH = { WHATSAPP: 'WhatsApp', EMAIL: 'Email' } as const;
+const retryOf = (r: AutomationRule) => r.retry ?? { attempts: 2, backoffMinutes: 15 };
+const retryLabel = (r: AutomationRule) => { const x = retryOf(r); return x.attempts === 0 ? 'No retry' : `${x.attempts} ${x.attempts === 1 ? 'retry' : 'retries'}, ${delayLabel(x.backoffMinutes)} apart`; };
+const conditionLabel = (r: AutomationRule) => [CANCEL[r.cancelWhen] ?? titleCase(r.cancelWhen), r.conditions].filter((x) => x && x !== CANCEL.NEVER).join('; ') || 'None';
+const STATUS_TONE: Record<NotificationLog['status'], 'green' | 'amber' | 'red' | 'grey' | 'blue'> = { QUEUED: 'amber', SENT: 'blue', DELIVERED: 'green', READ: 'green', FAILED: 'red', CANCELLED: 'grey' };
+const rate = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : '—');
 
-function TemplateEditor({ db, channel }: { db: DemoDB; channel: 'WHATSAPP' | 'EMAIL' }) {
-  const actor = useActor();
-  const toast = useToast();
-  const templates = db.templates.filter((t) => t.channel === channel);
-  const [key, setKey] = React.useState(templates[0]?.key ?? '');
-  const tpl = templates.find((t) => t.key === key) ?? templates[0];
-  const [draft, setDraft] = React.useState<Pick<NotificationTemplate, 'name' | 'subject' | 'body' | 'buttonLabel'>>({ name: '', body: '' });
-  const [sampleId, setSampleId] = React.useState(db.students.find((s) => s.access)?.id ?? db.students[0]?.id ?? '');
-  const bodyRef = React.useRef<HTMLTextAreaElement>(null);
-  const tplKey = tpl?.key; const tplUpdated = tpl?.updatedAt;
-  React.useEffect(() => {
-    if (tpl) setDraft({ name: tpl.name, subject: tpl.subject, body: tpl.body, buttonLabel: tpl.buttonLabel });
-    // Reset the draft only when a different template is opened or the stored one is saved.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tplKey, tplUpdated]);
-  if (!tpl) return null;
-  const sample = db.students.find((s) => s.id === sampleId) ?? db.students[0];
-  const vars = { ...baseVars(db, sample), ...EXTRA_VARS };
-  const dirty = draft.name !== tpl.name || (draft.subject ?? '') !== (tpl.subject ?? '') || draft.body !== tpl.body || (draft.buttonLabel ?? '') !== (tpl.buttonLabel ?? '');
-  const unknown = [...new Set([...`${draft.subject ?? ''} ${draft.body}`.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].filter((v) => !(v in vars));
-  const promo = tpl.category === 'TRANSACTIONAL' && PROMO.test(draft.body);
-  const usedBy = db.rules.filter((r) => `${channel === 'WHATSAPP' ? 'wa' : 'em'}_${r.templateKey}` === tpl.key);
-  const insert = (v: string) => {
-    const el = bodyRef.current; const token = `{{${v}}}`;
-    const start = el?.selectionStart ?? draft.body.length, end = el?.selectionEnd ?? draft.body.length;
-    setDraft((d) => ({ ...d, body: d.body.slice(0, start) + token + d.body.slice(end) }));
-    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(start + token.length, start + token.length); });
-  };
-
-  return (
-    <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
-      <Card className="h-fit overflow-hidden">
-        <ul className="scroll-thin max-h-[640px] divide-y divide-line overflow-y-auto" aria-label={`${channel === 'WHATSAPP' ? 'WhatsApp' : 'Email'} templates`}>
-          {templates.map((t) => (
-            <li key={t.key}>
-              <button onClick={() => setKey(t.key)} aria-current={t.key === tpl.key} className={cn('block w-full px-4 py-3 text-left transition hover:bg-surface', t.key === tpl.key && 'bg-brand-50 hover:bg-brand-50')}>
-                <p className="text-[13px] font-semibold text-ink-900">{t.name}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5"><Badge tone={t.category === 'TRANSACTIONAL' ? 'blue' : t.category === 'REMINDER' ? 'amber' : 'purple'}>{titleCase(t.category)}</Badge>{channel === 'WHATSAPP' && <Badge tone={t.approved ? 'green' : 'slate'}>{t.approved ? 'Approved' : 'Needs approval'}</Badge>}</div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
-        <Card>
-          <CardHeader title="Edit template" description={`Key ${tpl.key} · updated ${fmtDateTime(tpl.updatedAt)}`} />
-          <CardBody className="space-y-3">
-            <Field label="Template name"><Input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} maxLength={80} /></Field>
-            {channel === 'EMAIL' && <Field label="Subject line"><Input value={draft.subject ?? ''} onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))} maxLength={150} /></Field>}
-            <Field label="Message body" hint={channel === 'WHATSAPP' ? 'Wrap text in asterisks for bold, as in WhatsApp.' : undefined}>
-              <Textarea ref={bodyRef} rows={channel === 'EMAIL' ? 12 : 9} value={draft.body} onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))} className="font-mono text-[12.5px] leading-relaxed" data-testid="template-body" />
-            </Field>
-            <div>
-              <p className="text-[12px] font-medium text-ink-500">Variables (click to insert)</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">{Object.keys(vars).map((v) => <button key={v} type="button" onClick={() => insert(v)} title={VAR_HELP[v]} className="tabular rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11.5px] text-ink-700 hover:border-ink-300 hover:bg-white">{`{{${v}}}`}</button>)}</div>
-            </div>
-            <Field label="Button label" hint="Optional call to action"><Input value={draft.buttonLabel ?? ''} onChange={(e) => setDraft((d) => ({ ...d, buttonLabel: e.target.value || undefined }))} maxLength={25} /></Field>
-            {unknown.length > 0 && <Alert tone="warning" title="Unknown variable">{unknown.map((v) => `{{${v}}}`).join(', ')} will be sent as plain text because no value exists for it.</Alert>}
-            {promo && <Alert tone="warning" title="Promotional wording in a transactional message">Transactional messages must stay free of course pitches. WhatsApp also rejects utility templates that contain promotions.</Alert>}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-              <p className="text-[12px] text-ink-400">Used by {usedBy.length ? usedBy.map((r) => r.name).join('; ') : 'no rule'}.</p>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={!dirty} onClick={() => setDraft({ name: tpl.name, subject: tpl.subject, body: tpl.body, buttonLabel: tpl.buttonLabel })}>Discard</Button>
-                <Button variant="dark" size="sm" disabled={!dirty || draft.body.trim().length < 10 || draft.name.trim().length < 3} onClick={() => { saveTemplate(tpl.key, { ...draft, name: draft.name.trim() }, actor); toast({ tone: 'success', title: 'Template saved', description: channel === 'WHATSAPP' && draft.body !== tpl.body ? 'A changed WhatsApp body needs provider approval again before real sending.' : undefined }); }} data-testid="template-save">Save template</Button>
-              </div>
-            </div>
-          </CardBody>
-        </Card>
-
-        <Card className="h-fit">
-          <CardHeader title="Live preview" description="Rendered with a sample candidate's data" action={<DemoBadge label="Preview" />} />
-          <CardBody className="space-y-3">
-            <Field label="Preview as"><Select value={sample.id} onChange={(e) => setSampleId(e.target.value)}>{db.students.slice(0, 40).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.id}</option>)}</Select></Field>
-            <div data-testid="template-preview"><MessagePreview channel={channel} subject={draft.subject ? render(draft.subject, vars) : undefined} body={render(draft.body, vars)} button={draft.buttonLabel} to={channel === 'WHATSAPP' ? `+91 ${sample.phone}` : sample.email} /></div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12px] text-ink-400">Sample session and employer values are placeholders.</p>
-              <Button variant="outline" size="sm" disabled={dirty} title={dirty ? 'Save the template first' : undefined} onClick={() => { sendTestNotification(tpl.key, sample.id, actor); toast({ tone: 'success', title: 'Test written to the outbox', description: 'Nothing was sent outside this browser.' }); }}><Send className="h-3.5 w-3.5" />Send test to outbox</Button>
-            </div>
-          </CardBody>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-export default function AutomationPage() {
+export default function AutomationsPage() {
   const db = useDemo();
   const actor = useActor();
   const toast = useToast();
+  const { run, busy } = useGuarded();
   const [tab, setTab] = useTab(TABS);
-  const [edit, setEdit] = React.useState<AutomationRule | null>(null);
-  const [delay, setDelay] = React.useState(0); const [unit, setUnit] = React.useState<'min' | 'hour'>('min');
-  const [channels, setChannels] = React.useState<AutomationRule['channels']>([]); const [quiet, setQuiet] = React.useState(false);
-
+  const [form, setForm] = React.useState<RuleInput | null>(null);
+  const [error, setError] = React.useState('');
+  const [remove, setRemove] = React.useState<AutomationRule | null>(null);
   if (!db) return <PageSkeleton />;
-  const wa = db.settings.integrations.whatsapp, em = db.settings.integrations.email;
-  const openEdit = (r: AutomationRule) => { setEdit(r); const h = r.delayMinutes >= 60 && r.delayMinutes % 60 === 0; setUnit(h ? 'hour' : 'min'); setDelay(h ? r.delayMinutes / 60 : r.delayMinutes); setChannels(r.channels); setQuiet(r.quietHours); };
-  const tplFor = (r: AutomationRule, ch: 'WHATSAPP' | 'EMAIL') => db.templates.find((t) => t.key === `${ch === 'WHATSAPP' ? 'wa' : 'em'}_${r.templateKey}`);
+
+  const templateKeys = [...new Set(db.templates.map((t) => t.key))];
+  const templateName = (key: string) => db.templates.find((t) => t.key === key)?.name ?? key;
+  const student = (id: string) => db.students.find((s) => s.id === id);
+  const open = (r: AutomationRule) => { setError(''); setForm({ ...r, recipient: r.recipient ?? 'CANDIDATE', retry: retryOf(r), conditions: r.conditions ?? '' }); };
+  const submit = () => form && run('settings', 'configure', () => {
+    const r = saveAutomationRule(form, actor);
+    if (!r.ok) { setError(r.reason ?? 'Could not save.'); return false; }
+    toast({ tone: 'success', title: form.id ? 'Rule saved' : 'Rule created' }); setForm(null);
+  });
+
+  const ruleCols: Column<AutomationRule>[] = [
+    { key: 'name', header: 'Rule', locked: true, sort: (r) => r.name, csv: (r) => r.name, cell: (r) => <button type="button" onClick={() => open(r)} className="text-left font-medium text-ink-900 hover:underline" data-testid={`rule-${r.id}`}>{r.name}</button> },
+    { key: 'trigger', header: 'Trigger', cell: (r) => TRIGGERS[r.trigger] ?? titleCase(r.trigger), sort: (r) => r.trigger, csv: (r) => TRIGGERS[r.trigger] ?? r.trigger },
+    { key: 'conditions', header: 'Conditions', cell: (r) => <span className="text-ink-700">{conditionLabel(r)}{r.quietHours && <span className="block text-[12px] text-ink-500">Held during quiet hours</span>}</span>, csv: conditionLabel },
+    { key: 'delay', header: 'Delay', cell: (r) => delayLabel(r.delayMinutes), sort: (r) => r.delayMinutes, csv: (r) => r.delayMinutes },
+    { key: 'channel', header: 'Channel', cell: (r) => r.channels.map((c) => CH[c]).join(', '), csv: (r) => r.channels.join(' + ') },
+    { key: 'template', header: 'Template', cell: (r) => <Link href={`/super-admin/templates?key=${r.templateKey}`} className="link">{templateName(r.templateKey)}</Link>, csv: (r) => r.templateKey },
+    { key: 'recipient', header: 'Recipient', cell: (r) => RECIPIENT[r.recipient ?? 'CANDIDATE'], csv: (r) => r.recipient ?? 'CANDIDATE' },
+    { key: 'retry', header: 'Retry policy', cell: retryLabel, csv: retryLabel },
+    { key: 'status', header: 'Status', sort: (r) => (r.enabled ? 1 : 0), csv: (r) => (r.enabled ? 'Active' : 'Paused'), cell: (r) => <span className="flex items-center gap-2"><Switch checked={r.enabled} label={`${r.name} enabled`} onChange={(v) => run('settings', 'configure', () => { setRuleEnabled(r.id, v, actor); })} /><span className="text-[13px] text-ink-700">{r.enabled ? 'Active' : 'Paused'}</span></span> },
+    { key: 'actions', header: '', align: 'right', locked: true, cell: (r) => <RowMenu items={[{ label: 'Edit rule', onClick: () => open(r) }, { label: 'Duplicate', onClick: () => { setError(''); setForm({ ...r, id: undefined, name: `${r.name} (copy)`, enabled: false, retry: retryOf(r), recipient: r.recipient ?? 'CANDIDATE' }); } }, { label: 'Delete rule', danger: true, onClick: () => setRemove(r) }]} /> },
+  ];
+
+  const logs = db.notifications;
+  const by = (s: NotificationLog['status']) => logs.filter((l) => l.status === s).length;
+  const delivered = by('DELIVERED') + by('READ');
+  const logCols: Column<NotificationLog>[] = [
+    { key: 'at', header: 'Queued', cell: (l) => <span className="whitespace-nowrap">{fmtDateTime(l.queuedAt)}</span>, sort: (l) => l.queuedAt, csv: (l) => l.queuedAt },
+    { key: 'cand', header: 'Candidate', cell: (l) => { const s = student(l.studentId); return <Link href={`/admin/candidates/${l.studentId}`} className="block"><span className="block text-ink-900 hover:underline">{s?.name ?? l.studentId}</span><span className="block text-[12px] text-ink-500">{l.studentId}</span></Link>; }, csv: (l) => student(l.studentId)?.name ?? l.studentId },
+    { key: 'channel', header: 'Channel', cell: (l) => CH[l.channel], csv: (l) => l.channel },
+    { key: 'template', header: 'Template', cell: (l) => templateName(l.template), csv: (l) => l.template },
+    { key: 'to', header: 'Sent to', cell: (l) => l.to, csv: (l) => l.to, defaultHidden: true },
+    { key: 'category', header: 'Category', cell: (l) => titleCase(l.category), csv: (l) => l.category },
+    { key: 'status', header: 'Status', cell: (l) => <Dot tone={STATUS_TONE[l.status]}>{titleCase(l.status)}</Dot>, sort: (l) => l.status, csv: (l) => l.status },
+    { key: 'attempts', header: 'Attempts', align: 'right', cell: (l) => l.attempts, sort: (l) => l.attempts, csv: (l) => l.attempts },
+    { key: 'sent', header: 'Sent', cell: (l) => (l.sentAt ? <span className="whitespace-nowrap">{fmtDateTime(l.sentAt)}</span> : l.scheduledFor && l.status === 'QUEUED' ? <span className="whitespace-nowrap text-ink-500">Due {fmtDateTime(l.scheduledFor)}</span> : '—'), csv: (l) => l.sentAt ?? '' },
+    { key: 'error', header: 'Error', cell: (l) => (l.error ? <span className="text-danger">{l.error}</span> : ''), csv: (l) => l.error ?? '' },
+  ];
+
+  const perf = db.rules.map((r) => {
+    const mine = logs.filter((l) => l.template === r.templateKey && r.channels.includes(l.channel));
+    const sent = mine.filter((l) => ['SENT', 'DELIVERED', 'READ'].includes(l.status)).length;
+    return { r, total: mine.length, sent, delivered: mine.filter((l) => l.status === 'DELIVERED' || l.status === 'READ').length, read: mine.filter((l) => l.status === 'READ').length, failed: mine.filter((l) => l.status === 'FAILED').length, cancelled: mine.filter((l) => l.status === 'CANCELLED').length, queued: mine.filter((l) => l.status === 'QUEUED').length };
+  });
+  const chan = (['WHATSAPP', 'EMAIL'] as const).map((c) => { const m = logs.filter((l) => l.channel === c); const sent = m.filter((l) => ['SENT', 'DELIVERED', 'READ'].includes(l.status)).length; return { c, total: m.length, sent, delivered: m.filter((l) => l.status === 'DELIVERED' || l.status === 'READ').length, read: m.filter((l) => l.status === 'READ').length, failed: m.filter((l) => l.status === 'FAILED').length }; });
 
   return (
     <div>
-      <PageHeader eyebrow="Automation" title="WhatsApp and email automation" description="Rules decide when a message is queued. Templates decide what it says. Reminders are cancelled automatically when they stop being relevant."
-        actions={<><DemoBadge label="Demo mode · simulated sending" /><Link href="/admin/notifications" className={buttonClass('outline', 'sm')}><BellRing className="h-4 w-4" />Notification logs</Link></>} />
+      <PageHeader title={tab === 'rules' ? 'Automation rules' : tab === 'delivery' ? 'Notification delivery' : 'Automation performance'}
+        description={tab === 'rules' ? 'When an event happens, wait, check the conditions, then send a template to a recipient.' : tab === 'delivery' ? 'Every message queued by the rules, with its delivery state.' : 'Delivery outcomes for each rule and channel.'}
+        actions={<><DemoBadge label="Simulated sending" />{tab === 'rules' && <Button variant="primary" onClick={() => { setError(''); setForm({ name: '', trigger: 'PAYMENT_SUCCESS', delayMinutes: 0, channels: ['WHATSAPP'], templateKey: templateKeys[0] ?? '', cancelWhen: 'NEVER', enabled: false, quietHours: true, conditions: '', recipient: 'CANDIDATE', retry: { attempts: 2, backoffMinutes: 15 } }); }} data-testid="add-rule"><Plus className="h-4 w-4" />New rule</Button>}</>} />
+      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'rules', label: 'Rules', count: db.rules.length }, { value: 'delivery', label: 'Delivery', count: logs.length }, { value: 'performance', label: 'Performance' }]} />
 
-      <Alert tone="warning" title="Messages are not sent in this preview" className="mb-5">
-        Every message is written to a notification outbox inside this browser. Real delivery starts once the WhatsApp Business provider (with approved utility templates) and the transactional email provider are connected with server-side credentials. Current status: WhatsApp <strong>{wa?.status === 'CONNECTED' ? 'connected' : 'simulated'}</strong>, email <strong>{em?.status === 'CONNECTED' ? 'connected' : 'simulated'}</strong>.
-      </Alert>
+      {tab === 'rules' && <>
+        <DataTable rows={db.rules} columns={ruleCols} rowKey={(r) => r.id} search={(r) => `${r.name} ${TRIGGERS[r.trigger] ?? r.trigger} ${templateName(r.templateKey)}`} searchPlaceholder="Search rules" exportName="automation-rules" storageKey="sa-rules"
+          filters={[{ key: 'trigger', label: 'Trigger', options: Object.entries(TRIGGERS).map(([value, label]) => ({ value, label })), get: (r) => r.trigger }, { key: 'channel', label: 'Channel', options: [{ value: 'WHATSAPP', label: 'WhatsApp' }, { value: 'EMAIL', label: 'Email' }], get: (r) => r.channels }, { key: 'status', label: 'Status', options: [{ value: 'on', label: 'Active' }, { value: 'off', label: 'Paused' }], get: (r) => (r.enabled ? 'on' : 'off') }]} />
+        <p className="mt-3 text-[12px] text-ink-400">In this preview a rule writes a simulated message to the outbox. No WhatsApp message or email leaves the browser. Reminders held during quiet hours go out at 08:00 IST.</p>
+      </>}
 
-      <Tabs className="mb-5" value={tab} onChange={(v) => setTab(v as typeof TABS[number])} tabs={[
-        { value: 'rules', label: 'Automation rules', count: db.rules.length }, { value: 'whatsapp', label: 'WhatsApp templates', count: db.templates.filter((t) => t.channel === 'WHATSAPP').length },
-        { value: 'email', label: 'Email templates', count: db.templates.filter((t) => t.channel === 'EMAIL').length },
-      ]} />
+      {tab === 'delivery' && <>
+        <MetricStrip className="mb-4" items={[{ label: 'Messages', value: logs.length }, { label: 'Queued', value: by('QUEUED') }, { label: 'Delivered', value: delivered, hint: rate(delivered, logs.length - by('QUEUED') - by('CANCELLED')) + ' of sent' }, { label: 'Read', value: by('READ') }, { label: 'Failed', value: by('FAILED') }, { label: 'Cancelled', value: by('CANCELLED'), hint: 'Condition no longer met' }]} />
+        <DataTable rows={logs} columns={logCols} rowKey={(l) => l.id} search={(l) => `${student(l.studentId)?.name ?? ''} ${l.studentId} ${l.to} ${l.template}`} searchPlaceholder="Search candidate, ID or template" exportName="notification-delivery" storageKey="sa-delivery" dateOf={(l) => l.queuedAt} dateLabel="Queued" initialSort={{ key: 'at', dir: 'desc' }} selectable
+          bulkActions={(ids, clear) => <Button size="sm" variant="outline" onClick={() => run('settings', 'configure', () => { const n = retryFailedNotifications(ids, actor); toast(n ? { tone: 'success', title: `${n} message${n === 1 ? '' : 's'} queued again` } : { tone: 'info', title: 'Nothing to retry', description: 'Only failed messages can be retried.' }); clear(); })} data-testid="retry-failed">Retry failed</Button>}
+          filters={[{ key: 'status', label: 'Status', options: (['QUEUED', 'SENT', 'DELIVERED', 'READ', 'FAILED', 'CANCELLED'] as const).map((s) => ({ value: s, label: titleCase(s) })), get: (l) => l.status }, { key: 'channel', label: 'Channel', options: [{ value: 'WHATSAPP', label: 'WhatsApp' }, { value: 'EMAIL', label: 'Email' }], get: (l) => l.channel }, { key: 'category', label: 'Category', options: ['TRANSACTIONAL', 'REMINDER', 'MARKETING'].map((s) => ({ value: s, label: titleCase(s) })), get: (l) => l.category }]}
+          emptyTitle="No messages yet" emptyDescription="Messages appear here when a rule fires." />
+        <p className="mt-3 text-[12px] text-ink-400">All delivery states here are simulated. They are not provider receipts.</p>
+      </>}
 
-      {tab === 'rules' && (
-        <div className="space-y-5">
-          <Card>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px]">
-                <thead className="bg-surface"><tr><th className="th pl-5">Rule</th><th className="th">Trigger</th><th className="th">Timing</th><th className="th">Channels and template</th><th className="th">Cancelled when</th><th className="th">Quiet hours</th><th className="th">Enabled</th><th className="th pr-5" /></tr></thead>
-                <tbody className="divide-y divide-line">
-                  {db.rules.map((r) => (
-                    <tr key={r.id} className={cn(!r.enabled && 'bg-surface/60')}>
-                      <td className="td pl-5"><p className={cn('max-w-[240px] text-sm font-medium', r.enabled ? 'text-ink-900' : 'text-ink-400')}>{r.name}</p></td>
-                      <td className="td text-[13px]">{TRIGGER_LABEL[r.trigger] ?? titleCase(r.trigger)}</td>
-                      <td className="td"><span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-ink-900"><Clock className="h-3.5 w-3.5 text-ink-400" />{delayLabel(r.delayMinutes)}</span></td>
-                      <td className="td">
-                        <div className="flex flex-col gap-1">
-                          {r.channels.map((ch) => { const t = tplFor(r, ch); return (
-                            <span key={ch} className="flex items-start gap-1.5 text-[12.5px]">{ch === 'WHATSAPP' ? <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" /> : <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" />}
-                              {t ? <button onClick={() => setTab(ch === 'WHATSAPP' ? 'whatsapp' : 'email')} className="text-left text-ink-700 underline-offset-2 hover:underline">{t.name}</button> : <span className="text-danger">No {ch === 'WHATSAPP' ? 'WhatsApp' : 'email'} template</span>}</span>
-                          ); })}
-                        </div>
-                      </td>
-                      <td className="td text-[13px] text-ink-500">{CANCEL_LABEL[r.cancelWhen] ?? titleCase(r.cancelWhen)}</td>
-                      <td className="td">{r.quietHours ? <Badge tone="indigo"><Moon className="h-3 w-3" />Respected</Badge> : <span className="text-[12.5px] text-ink-400">Sends any time</span>}</td>
-                      <td className="td"><Switch checked={r.enabled} onChange={(v) => { updateRule(r.id, { enabled: v }, actor); toast({ tone: 'success', title: v ? 'Rule enabled' : 'Rule paused', description: r.name }); }} label={`${r.name} enabled`} /></td>
-                      <td className="td pr-5 text-right"><Button size="sm" variant="outline" onClick={() => openEdit(r)} aria-label={`Edit ${r.name}`}><Pencil className="h-3.5 w-3.5" />Edit</Button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            <Card><CardBody>
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink-900"><CheckCircle2 className="h-4 w-4 text-success" />Instant confirmations, all day</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-500">Transactional messages such as the payment confirmation are queued the moment the server verifies the event. They never wait for office hours or for an admin.</p>
-            </CardBody></Card>
-            <Card><CardBody>
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink-900"><Moon className="h-4 w-4 text-indigo-600" />Quiet hours: 9:00 pm to 8:00 am IST</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-500">Delayed reminders that would land overnight are held until 8:00 am India time. All schedules are stored in UTC and evaluated in Asia/Kolkata.</p>
-            </CardBody></Card>
-            <Card><CardBody>
-              <p className="flex items-center gap-2 text-sm font-semibold text-ink-900"><ShieldCheck className="h-4 w-4 text-ink-500" />Consent, retries and cancellation</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-500">Marketing templates go only to candidates who opted in. Failed sends are retried up to three times, then logged as failed. Queued reminders are cancelled when the condition in the table is met.</p>
-            </CardBody></Card>
-          </div>
+      {tab === 'performance' && (
+        <div className="space-y-4">
+          <section className="panel overflow-hidden">
+            <div className="panel-head"><h2 className="panel-title">By rule</h2></div>
+            <SimpleTable head={['Rule', 'Status', { label: 'Queued', align: 'right' }, { label: 'Sent', align: 'right' }, { label: 'Delivered', align: 'right' }, { label: 'Read', align: 'right' }, { label: 'Failed', align: 'right' }, { label: 'Cancelled', align: 'right' }, { label: 'Delivery rate', align: 'right' }, { label: 'Read rate', align: 'right' }]}
+              rows={perf.map((p) => [<span key="n" className="text-ink-900">{p.r.name}</span>, p.r.enabled ? <Dot key="s" tone="green">Active</Dot> : <Dot key="s">Paused</Dot>, p.queued, p.sent, p.delivered, p.read, p.failed ? <span key="f" className="text-danger">{p.failed}</span> : 0, p.cancelled, rate(p.delivered, p.sent + p.failed), rate(p.read, p.delivered)])} />
+          </section>
+          <section className="panel overflow-hidden">
+            <div className="panel-head"><h2 className="panel-title">By channel</h2></div>
+            <SimpleTable head={['Channel', { label: 'Messages', align: 'right' }, { label: 'Sent', align: 'right' }, { label: 'Delivered', align: 'right' }, { label: 'Read', align: 'right' }, { label: 'Failed', align: 'right' }, { label: 'Delivery rate', align: 'right' }, { label: 'Read rate', align: 'right' }]}
+              rows={chan.map((c) => [CH[c.c], c.total, c.sent, c.delivered, c.read, c.failed, rate(c.delivered, c.sent + c.failed), rate(c.read, c.delivered)])} />
+          </section>
+          <p className="text-[12px] text-ink-400">Counted from the simulated outbox in this browser. Read receipts for email are not tracked. Where two rules share a template and channel, their messages are counted under both.</p>
         </div>
       )}
 
-      {tab === 'whatsapp' && <TemplateEditor key="wa" db={db} channel="WHATSAPP" />}
-      {tab === 'email' && <TemplateEditor key="em" db={db} channel="EMAIL" />}
-
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title="Edit automation rule" description={edit?.name}
-        footer={<><Button variant="outline" onClick={() => setEdit(null)}>Cancel</Button><Button variant="dark" disabled={channels.length === 0 || !Number.isFinite(delay) || delay < 0} onClick={() => { if (!edit) return; updateRule(edit.id, { delayMinutes: unit === 'hour' ? delay * 60 : delay, channels, quietHours: quiet }, actor); setEdit(null); toast({ tone: 'success', title: 'Rule updated', description: 'Applies to messages queued from now on.' }); }} data-testid="rule-save">Save rule</Button></>}>
-        {edit && (
+      <Drawer open={!!form} onClose={() => setForm(null)} width="lg" title={form?.id ? 'Edit rule' : 'New rule'} description="Changes apply to events that happen after saving. Messages already queued keep their schedule."
+        footer={<><Button variant="outline" onClick={() => setForm(null)}>Cancel</Button><Button variant="primary" loading={busy} onClick={submit} data-testid="save-rule">{form?.id ? 'Save rule' : 'Create rule'}</Button></>}>
+        {form && (
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Trigger"><Input value={TRIGGER_LABEL[edit.trigger] ?? edit.trigger} disabled readOnly /></Field>
-              <Field label="Cancelled when"><Input value={CANCEL_LABEL[edit.cancelWhen] ?? edit.cancelWhen} disabled readOnly /></Field>
+            {error && <Alert tone="error">{error}</Alert>}
+            <Field label="Rule name" required htmlFor="ar-name"><Input id="ar-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="rule-name" /></Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Trigger" htmlFor="ar-trigger"><Select id="ar-trigger" value={form.trigger} onChange={(e) => setForm({ ...form, trigger: e.target.value })}>{Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+              <Field label="Delay after trigger (minutes)" htmlFor="ar-delay" hint={delayLabel(Math.max(0, Math.round(form.delayMinutes || 0)))}><Input id="ar-delay" type="number" min={0} max={43200} value={form.delayMinutes} onChange={(e) => setForm({ ...form, delayMinutes: Number(e.target.value) })} /></Field>
             </div>
-            <Field label="Send after the trigger" hint="Use 0 to send immediately.">
-              <div className="flex gap-2"><Input type="number" min={0} max={unit === 'hour' ? 720 : 43200} value={delay} onChange={(e) => setDelay(Number(e.target.value))} className="w-28" data-testid="rule-delay" /><Select value={unit} onChange={(e) => setUnit(e.target.value as 'min' | 'hour')} className="w-32"><option value="min">minutes</option><option value="hour">hours</option></Select></div>
-            </Field>
-            <fieldset>
-              <legend className="text-[13px] font-medium text-ink-900">Channels</legend>
-              <div className="mt-2 flex flex-wrap gap-4">
-                {(['WHATSAPP', 'EMAIL'] as const).map((ch) => { const has = !!tplFor(edit, ch); return (
-                  <label key={ch} className={cn('flex items-center gap-2 text-sm', has ? 'text-ink-900' : 'text-ink-400')}>
-                    <Checkbox checked={channels.includes(ch)} disabled={!has} onChange={(e) => setChannels((c) => e.target.checked ? [...new Set([...c, ch])] : c.filter((x) => x !== ch))} />
-                    {ch === 'WHATSAPP' ? 'WhatsApp' : 'Email'}{!has && ' (no template)'}
-                  </label>
-                ); })}
-              </div>
-              {channels.length === 0 && <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-danger"><AlertTriangle className="h-3.5 w-3.5" />Select at least one channel.</p>}
+            <Field label="Send only if" htmlFor="ar-cancel" hint="Checked again at send time. If it no longer holds, the message is cancelled."><Select id="ar-cancel" value={form.cancelWhen} onChange={(e) => setForm({ ...form, cancelWhen: e.target.value })}>{Object.entries(CANCEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+            <Field label="Additional condition" htmlFor="ar-cond" hint="Optional note describing an extra filter, for example a candidate type or tag. Recorded with the rule; not evaluated in the preview."><Textarea id="ar-cond" rows={2} value={form.conditions ?? ''} onChange={(e) => setForm({ ...form, conditions: e.target.value })} /></Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Template" htmlFor="ar-template"><Select id="ar-template" value={form.templateKey} onChange={(e) => setForm({ ...form, templateKey: e.target.value })}>{templateKeys.map((k) => <option key={k} value={k}>{templateName(k)}</option>)}</Select></Field>
+              <Field label="Recipient" htmlFor="ar-rec"><Select id="ar-rec" value={form.recipient ?? 'CANDIDATE'} onChange={(e) => setForm({ ...form, recipient: e.target.value as keyof typeof RECIPIENT })}>{Object.entries(RECIPIENT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+            </div>
+            <fieldset><legend className="mb-1.5 text-[13px] font-medium text-ink-900">Channels</legend>
+              <div className="flex gap-5">{(['WHATSAPP', 'EMAIL'] as const).map((c) => { const has = db.templates.some((t) => t.key === form.templateKey && t.channel === c); return <label key={c} className="flex items-center gap-2 text-[13.5px] text-ink-700"><Checkbox checked={form.channels.includes(c)} disabled={!has} onChange={(e) => setForm({ ...form, channels: e.target.checked ? [...form.channels, c] : form.channels.filter((x) => x !== c) })} />{CH[c]}{!has && <span className="text-[12px] text-ink-400">no template</span>}</label>; })}</div>
             </fieldset>
-            <div className="flex items-center gap-2.5 text-[13px] text-ink-900"><Switch checked={quiet} onChange={setQuiet} label="Respect quiet hours" />Respect quiet hours (9:00 pm to 8:00 am IST) for delayed sends</div>
-            <p className="flex items-center gap-2 text-[12.5px] text-ink-500">Template status: {(['WHATSAPP', 'EMAIL'] as const).filter((ch) => tplFor(edit, ch)).map((ch) => <StatusBadge key={ch} status={tplFor(edit, ch)!.approved ? 'APPROVED' : 'PENDING'} label={`${ch === 'WHATSAPP' ? 'WhatsApp' : 'Email'} ${tplFor(edit, ch)!.approved ? 'approved' : 'needs approval'}`} />)}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Retries on failure" htmlFor="ar-retry" hint="0 to 5"><Input id="ar-retry" type="number" min={0} max={5} value={form.retry?.attempts ?? 2} onChange={(e) => setForm({ ...form, retry: { attempts: Number(e.target.value), backoffMinutes: form.retry?.backoffMinutes ?? 15 } })} /></Field>
+              <Field label="Minutes between retries" htmlFor="ar-backoff"><Input id="ar-backoff" type="number" min={1} max={1440} value={form.retry?.backoffMinutes ?? 15} onChange={(e) => setForm({ ...form, retry: { attempts: form.retry?.attempts ?? 2, backoffMinutes: Number(e.target.value) } })} /></Field>
+            </div>
+            <div className="divide-y divide-line rounded-md border border-line">
+              <div className="flex items-center justify-between gap-4 px-3.5 py-3"><div><p className="text-[13.5px] font-medium text-ink-900">Respect quiet hours</p><p className="text-[12.5px] text-ink-500">Hold reminders between 21:00 and 08:00 IST. Transactional messages are never held.</p></div><Switch checked={form.quietHours} onChange={(v) => setForm({ ...form, quietHours: v })} label="Respect quiet hours" /></div>
+              <div className="flex items-center justify-between gap-4 px-3.5 py-3"><div><p className="text-[13.5px] font-medium text-ink-900">Active</p><p className="text-[12.5px] text-ink-500">Paused rules queue nothing.</p></div><Switch checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} label="Rule active" /></div>
+            </div>
           </div>
         )}
-      </Dialog>
+      </Drawer>
+      <ConfirmDialog open={!!remove} onClose={() => setRemove(null)} tone="danger" title="Delete this rule?" description={`${remove?.name ?? ''}. Messages already queued are not removed.`} confirmLabel="Delete rule"
+        onConfirm={() => remove && run('settings', 'configure', () => { deleteAutomationRule(remove.id, actor); toast({ tone: 'success', title: 'Rule deleted' }); })} />
     </div>
   );
 }

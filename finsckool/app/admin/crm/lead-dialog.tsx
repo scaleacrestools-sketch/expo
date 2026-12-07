@@ -3,7 +3,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { CalendarClock, ExternalLink, Mail, MessageCircle, Phone, StickyNote } from 'lucide-react';
 import type { DemoDB, Note, Student } from '@/types';
-import { Badge, Button, Dialog, Field, Input, KeyValue, Select, StatusBadge, Tabs, Textarea, useToast } from '@/components/ui';
+import { Badge, Button, Drawer, Field, Input, KeyValue, Select, StatusBadge, Tabs, Textarea, useToast } from '@/components/ui';
 import { SOURCE_NAME, TagChips, counsellorName, toLocalInput } from '@/components/ops/shared';
 import { useActor } from '@/hooks/use-session';
 import { addNote, bookCounselling } from '@/services/mock/actions';
@@ -36,8 +36,8 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
   const future = (v: string) => !!v && Date.parse(v) > Date.now();
 
   return (
-    <Dialog open onClose={onClose} size="lg" title={s.name} description={`${s.id} · ${s.email} · +91 ${s.phone}`}
-      footer={<><Link href={`/admin/candidates/${s.id}`} className="mr-auto inline-flex items-center gap-1 text-[13px] font-medium text-ink-900 underline-offset-2 hover:underline">Open full profile<ExternalLink className="h-3.5 w-3.5" /></Link><Button variant="outline" onClick={onClose}>Close</Button></>}>
+    <Drawer open onClose={onClose} width="lg" title={s.name} description={`${s.id} · ${s.email} · +91 ${s.phone}`}
+      footer={<><Link href={`/admin/candidates/${s.id}`} className="link mr-auto inline-flex items-center gap-1 text-[13px]">Open full profile<ExternalLink className="h-3.5 w-3.5" /></Link><Button variant="outline" onClick={onClose}>Close</Button></>}>
       <KeyValue cols={3} items={[
         ['Payment', <StatusBadge key="p" status={s.paymentStatus} />], ['Assessment', <StatusBadge key="a" status={s.assessmentStatus} />], ['Security', <StatusBadge key="s" status={s.securityStatus} />],
         ['Score', s.scorePct != null && s.securityStatus !== 'UNDER_REVIEW' ? `${s.scorePct}%` : s.securityStatus === 'UNDER_REVIEW' ? 'Held for review' : 'Not available'],
@@ -74,7 +74,7 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
           <ul className="mt-3 space-y-3">
             {s.notes.length === 0 && <li className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-[13px] text-ink-400">No notes or calls logged yet.</li>}
             {s.notes.map((n) => { const Icon = KIND_ICON[n.kind]; return (
-              <li key={n.id} className="flex gap-3"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-500"><Icon className="h-3.5 w-3.5" /></span>
+              <li key={n.id} className="flex gap-3"><span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-ink-500"><Icon className="h-3.5 w-3.5" /></span>
                 <div className="min-w-0"><p className="text-[13px] leading-relaxed text-ink-900">{n.text}</p><p className="mt-0.5 text-[11.5px] text-ink-400">{KIND_LABEL[n.kind]} · {n.by} · {fmtDateTime(n.at)}</p></div></li>
             ); })}
           </ul>
@@ -86,7 +86,7 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
           {messages.length === 0 && <li className="py-6 text-center text-[13px] text-ink-400">No automated messages for this candidate yet.</li>}
           {messages.slice(0, 30).map((n) => (
             <li key={n.id} className="py-3">
-              <div className="flex flex-wrap items-center gap-2"><Badge tone={n.channel === 'WHATSAPP' ? 'green' : 'blue'}>{n.channel === 'WHATSAPP' ? 'WhatsApp' : 'Email'}</Badge><StatusBadge status={n.status} /><span className="text-[11.5px] text-ink-400">{fmtDateTime(n.sentAt ?? n.scheduledFor ?? n.queuedAt)}</span><Badge tone="amber">Simulated</Badge></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="text-[12.5px] font-medium text-ink-900">{n.channel === 'WHATSAPP' ? 'WhatsApp' : 'Email'}</span><StatusBadge status={n.status} /><span className="text-[11.5px] text-ink-400">{fmtDateTime(n.sentAt ?? n.scheduledFor ?? n.queuedAt)}</span><span className="text-[11.5px] text-ink-400">Simulated</span></div>
               <p className="mt-1.5 line-clamp-2 whitespace-pre-line text-[13px] text-ink-700">{n.subject ? `${n.subject}: ` : ''}{n.body}</p>
             </li>
           ))}
@@ -98,7 +98,7 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
           <div className="grid gap-2 sm:grid-cols-[200px_1fr_auto]">
             <Input type="datetime-local" aria-label="Follow-up due" value={fuAt} onChange={(e) => setFuAt(e.target.value)} />
             <Input value={fuNote} onChange={(e) => setFuNote(e.target.value)} placeholder="What needs to happen?" aria-label="Follow-up note" />
-            <Button size="sm" variant="dark" className="h-[38px]" disabled={fuNote.trim().length < 3 || !fuAt} onClick={() => {
+            <Button size="sm" variant="dark" className="h-[42px]" disabled={fuNote.trim().length < 3 || !fuAt} onClick={() => {
               const cId = s.counsellorId ?? activeCounsellors[0]?.id; if (!cId) { toast({ tone: 'error', title: 'No active counsellor', description: 'Add or activate a counsellor first.' }); return; }
               addFollowUp(s.id, cId, new Date(fuAt).toISOString(), fuNote.trim(), actor); setFuNote(''); toast({ tone: 'success', title: 'Follow-up scheduled', description: fmtDateTime(new Date(fuAt).toISOString()) });
             }}>Schedule</Button>
@@ -121,7 +121,7 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
             <div className="grid gap-2 sm:grid-cols-[200px_140px_auto]">
               <Input type="datetime-local" aria-label="Session time" value={bkAt} onChange={(e) => setBkAt(e.target.value)} />
               <Select aria-label="Session mode" value={bkMode} onChange={(e) => setBkMode(e.target.value as 'VIDEO' | 'PHONE')}><option value="VIDEO">Video call</option><option value="PHONE">Phone call</option></Select>
-              <Button size="sm" variant="dark" className="h-[38px]" disabled={!future(bkAt)} onClick={() => { bookCounselling(s.id, new Date(bkAt).toISOString(), bkMode, actor, s.counsellorId); toast({ tone: 'success', title: 'Counselling booked', description: 'A confirmation was written to the notification outbox.' }); }}><CalendarClock className="h-4 w-4" />Book session</Button>
+              <Button size="sm" variant="dark" className="h-[42px]" disabled={!future(bkAt)} onClick={() => { bookCounselling(s.id, new Date(bkAt).toISOString(), bkMode, actor, s.counsellorId); toast({ tone: 'success', title: 'Counselling booked', description: 'A confirmation was written to the notification outbox.' }); }}><CalendarClock className="h-4 w-4" />Book session</Button>
             </div>
           ) : <p className="rounded-lg bg-surface px-4 py-3 text-[13px] text-ink-500">Counselling can be booked once the assessment is completed and the report is released.</p>}
           <ul className="mt-3 divide-y divide-line">
@@ -135,6 +135,6 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
           </ul>
         </div>
       )}
-    </Dialog>
+    </Drawer>
   );
 }

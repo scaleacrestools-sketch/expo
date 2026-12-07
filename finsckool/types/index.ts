@@ -7,7 +7,7 @@ export type Role =
 
 export interface Session { role: Role; userId: string; name: string; email: string; exp: number }
 
-export type CandidateType = 'STUDENT' | 'FRESHER' | 'WORKING_PROFESSIONAL';
+export type CandidateType = 'STUDENT' | 'FRESHER' | 'WORKING_PROFESSIONAL' | 'CAREER_SWITCHER';
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUNDED';
 export type AssessmentStatus = 'NOT_AVAILABLE' | 'AVAILABLE' | 'IN_PROGRESS' | 'COMPLETED' | 'EXPIRED';
 export type SecurityStatus = 'NA' | 'CLEAR' | 'UNDER_REVIEW' | 'REVIEW_COMPLETED' | 'INVALIDATED';
@@ -17,7 +17,7 @@ export type Severity = 'INFO' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export interface Attribution {
   utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; utm_term?: string;
-  fbclid?: string; gclid?: string; gbraid?: string; wbraid?: string;
+  fbclid?: string; gclid?: string; gbraid?: string; wbraid?: string; msclkid?: string; ttclid?: string; li_fat_id?: string;
   landingPage?: string; referrer?: string; capturedAt?: string;
 }
 
@@ -34,7 +34,7 @@ export interface Student {
   id: string;               // Candidate ID e.g. FSK-2612-48213
   name: string; email: string; phone: string; city: string; state: string;
   candidateType: CandidateType;
-  qualification: string; college?: string; graduationYear?: number;
+  qualification: string; college?: string; course?: string; graduationYear?: number;
   company?: string; designation?: string; experienceYears?: number;
   currentCtc?: number; expectedCtc?: number;        // LPA
   domains: string[]; careerGoals?: string; preferredIndustry?: string;
@@ -65,6 +65,8 @@ export interface Payment {
   status: 'CREATED' | 'CAPTURED' | 'FAILED' | 'PENDING' | 'REFUNDED';
   method?: string; gatewayPaymentId?: string;
   createdAt: string; capturedAt?: string; refundedAt?: string; refundReason?: string;
+  /** Refund asked for by the candidate or support. Money moves only after an authorised approval. */
+  refundRequest?: { at: string; by: string; reason: string; status: 'REQUESTED' | 'APPROVED' | 'REJECTED'; decidedAt?: string; decidedBy?: string; note?: string };
   simulated: boolean;
 }
 
@@ -143,6 +145,8 @@ export interface SecurityReview {
   status: 'PENDING' | 'APPROVED' | 'REASSESSMENT' | 'INVALIDATED';
   openedAt: string; decidedAt?: string; decidedBy?: string; notes?: string;
   appeal?: { at: string; text: string; status: 'OPEN' | 'RESOLVED'; resolution?: string };
+  /** Set when a reviewer asks for a second reviewer before deciding. The report stays on hold. */
+  escalation?: { at: string; by: string; note: string };
 }
 
 // ---- Notifications & automation ----
@@ -164,6 +168,7 @@ export interface AutomationRule {
   id: string; name: string; trigger: string; delayMinutes: number;
   channels: ('WHATSAPP' | 'EMAIL')[]; templateKey: string;
   cancelWhen: string; enabled: boolean; quietHours: boolean;
+  conditions?: string; recipient?: 'CANDIDATE' | 'COUNSELLOR' | 'ADMIN'; retry?: { attempts: number; backoffMinutes: number };
 }
 
 export interface Tag { key: string; label: string; group: string; color: string; system: boolean; exclusiveGroup?: boolean }
@@ -209,6 +214,7 @@ export interface StaffUser {
   roleId?: string;            // custom role (RoleDef.id); built-in role applies when absent
   teamId?: string; invited?: boolean; restrictToAssigned?: boolean;
   sessions?: { id: string; device: string; location: string; at: string }[];
+  assignedStudentIds?: string[];
 }
 export const PERM_MODULES = ['candidates', 'assessments', 'questions', 'payments', 'refunds', 'security_evidence', 'crm', 'reports', 'settings', 'integrations', 'employees'] as const;
 export type PermModule = (typeof PERM_MODULES)[number];

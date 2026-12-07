@@ -31,9 +31,9 @@ export function Calculator({ open, onClose }: { open: boolean; onClose: () => vo
     setExpr((e) => (out && out !== 'Error' && /[+−×÷^]/.test(k) && e === '' ? out + k : e + k)); if (out) setOut('');
   };
   return (
-    <div className="fixed bottom-20 left-4 z-40 w-64 rounded-xl border border-line bg-white p-3 shadow-pop" role="dialog" aria-label="Calculator" data-testid="calculator">
-      <div className="flex items-center justify-between"><p className="text-[12px] font-semibold uppercase tracking-wider text-ink-400">Calculator</p><button onClick={onClose} aria-label="Close calculator" className="rounded p-1 text-ink-400 hover:bg-surface"><X className="h-4 w-4" /></button></div>
-      <div className="mt-2 rounded-lg bg-ink-900 px-3 py-2 text-right"><p className="tabular min-h-[18px] truncate text-[12px] text-white/60">{expr || '0'}</p><p className="tabular min-h-[28px] truncate text-xl font-semibold text-white" aria-live="polite">{out}</p></div>
+    <div className="fixed bottom-[92px] right-4 z-40 w-64 rounded-lg border border-line-strong bg-white p-3 shadow-pop lg:right-[264px] xl:right-[296px]" role="dialog" aria-label="Calculator" data-testid="calculator">
+      <div className="flex items-center justify-between"><p className="text-[12.5px] font-medium text-ink-900">Calculator</p><button onClick={onClose} aria-label="Close calculator" className="rounded p-1 text-ink-400 hover:bg-surface"><X className="h-4 w-4" /></button></div>
+      <div className="mt-2 rounded-md bg-ink-900 px-3 py-2 text-right"><p className="tabular min-h-[18px] truncate text-[12px] text-white/60">{expr || '0'}</p><p className="tabular min-h-[28px] truncate text-xl font-semibold text-white" aria-live="polite">{out}</p></div>
       <div className="mt-2 grid grid-cols-4 gap-1.5">
         {KEYS.map((k) => <button key={k} onClick={() => press(k)} className={cn('tabular h-9 rounded-md text-sm font-semibold transition', k === '=' ? 'bg-brand text-ink-900 hover:bg-brand-600' : /[0-9.]/.test(k) ? 'bg-surface text-ink-900 hover:bg-line' : 'bg-line/70 text-ink-700 hover:bg-line')}>{k}</button>)}
         <button onClick={() => setExpr((e) => e.slice(0, -1))} className="col-span-2 h-9 rounded-md bg-line/70 text-[12px] font-semibold text-ink-700 hover:bg-line">Backspace</button>

@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Building2, ExternalLink, Pencil, Plus } from 'lucide-react';
-import { Alert, Badge, Button, Card, Dialog, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, StatCard, StatusBadge, useToast } from '@/components/ui';
+import { Alert, Badge, Button, Card, Dialog, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, StatusBadge, useToast } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { useActor } from '@/hooks/use-session';
 import { useDemo } from '@/services/mock/store';
@@ -56,27 +56,26 @@ export default function CompaniesPage() {
 
   return (
     <div>
-      <PageHeader title="Companies and Employers" description="Hiring organisations the placement team is working with, their contacts and open roles."
-        actions={<Button variant="primary" onClick={() => { setErrors({}); setDraft({ ...blank }); }}><Plus className="h-4 w-4" />Add company</Button>} />
-      <Alert tone="warning" className="mb-5" title="Sample companies only">The companies listed here are fictional records created for this preview. They are not verified Finsckool hiring partners and must not be presented as such. Replace them with real, consented employer records before launch.</Alert>
-      <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Companies" value={db.companies.length} icon={Building2} />
-        <StatCard label="Active" value={db.companies.filter((c) => c.status === 'ACTIVE').length} tone="green" icon={Building2} />
-        <StatCard label="In discussion" value={db.companies.filter((c) => c.status === 'IN_DISCUSSION').length} tone="blue" icon={Building2} />
-        <StatCard label="Open roles" value={db.jobs.filter((j) => j.status === 'OPEN').length} tone="brand" icon={Building2} hint="Across all companies" />
-      </div>
+      <PageHeader title="Companies" description="Hiring organisations the placement team is working with, their contacts and open roles."
+        actions={<Button variant="dark" size="sm" onClick={() => { setErrors({}); setDraft({ ...blank }); }}><Plus className="h-3.5 w-3.5" />Add company</Button>} />
+      <MetricStrip className="mb-4" items={[
+        { label: 'Companies', value: db.companies.length },
+        { label: 'Active', value: db.companies.filter((c) => c.status === 'ACTIVE').length },
+        { label: 'In discussion', value: db.companies.filter((c) => c.status === 'IN_DISCUSSION').length },
+        { label: 'Open roles', value: db.jobs.filter((j) => j.status === 'OPEN').length, hint: 'Across all companies' },
+      ]} />
       <Card>
         <DataTable rows={db.companies} columns={columns} rowKey={(c) => c.id} search={(c) => `${c.name} ${c.industry} ${c.hrName} ${c.email}`} searchPlaceholder="Search companies or contacts"
           filters={[{ key: 'status', label: 'Status', options: STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })), get: (c) => c.status }, { key: 'industry', label: 'Industry', options: [...new Set(db.companies.map((c) => c.industry))].map((i) => ({ value: i, label: i })), get: (c) => c.industry }]}
           exportName="finsckool-companies" onRowClick={(c) => setView(c.id)} emptyTitle="No companies yet" />
       </Card>
-      <SampleDataNote className="mt-3" />
+      <SampleDataNote className="mt-3">Sample companies only. These are fictional records, not verified Finsckool hiring partners, and must not be presented as such.</SampleDataNote>
 
       <Dialog open={!!viewing} onClose={() => setView(null)} title={viewing?.name ?? ''} description={viewing ? `${viewing.industry} · ${STATUS_LABEL[viewing.status]}` : undefined} size="lg"
         footer={<><Button variant="outline" onClick={() => setView(null)}>Close</Button><Link href="/admin/placements" className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-900">Manage openings</Link></>}>
         {viewing && (
           <div className="space-y-5">
-            {viewing.sample && <Badge tone="amber">Sample company, not a verified partner</Badge>}
+            {viewing.sample && <p className="text-[12.5px] text-ink-500">Sample company, not a verified partner.</p>}
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div><dt className="text-xs text-ink-400">HR contact</dt><dd className="mt-0.5 font-medium text-ink-900">{viewing.hrName}</dd></div>
               <div><dt className="text-xs text-ink-400">Email</dt><dd className="mt-0.5 font-medium text-ink-900">{viewing.email}</dd></div>

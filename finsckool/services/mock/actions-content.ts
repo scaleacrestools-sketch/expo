@@ -7,11 +7,28 @@ import { audit, type Actor } from './actions';
 
 const nowIso = () => new Date().toISOString();
 
-export function saveAssessmentConfig(assessment: Settings['assessment'], blueprints: Blueprint[], actor: Actor, detail: string) {
+export type SecurityRules = Pick<Settings['proctoring'], 'requireWebcam' | 'requireMic' | 'requireFullscreen' | 'warnAfter' | 'flagAfter'>;
+
+/**
+ * Saves the assessment definition. Attempts already started keep the signed paper snapshot they
+ * were issued, so nothing saved here changes a paper that is in progress or completed.
+ */
+export function saveAssessmentConfig(assessment: Settings['assessment'], blueprints: Blueprint[], actor: Actor, detail: string, security?: SecurityRules) {
   mutate((d) => {
     d.settings.assessment = assessment;
     d.blueprints = blueprints;
+    if (security) d.settings.proctoring = { ...d.settings.proctoring, ...security };
     audit(d, actor, 'ASSESSMENT_CONFIG_UPDATED', 'assessments', undefined, detail);
+  });
+}
+
+export function setAssessmentStatus(status: Settings['assessment']['status'], actor: Actor) {
+  mutate((d) => {
+    const a = d.settings.assessment;
+    const from = a.status;
+    a.status = status;
+    if (status === 'PUBLISHED') a.publishedAt = nowIso();
+    audit(d, actor, status === 'PUBLISHED' ? 'ASSESSMENT_PUBLISHED' : status === 'ARCHIVED' ? 'ASSESSMENT_ARCHIVED' : 'ASSESSMENT_MOVED_TO_DRAFT', 'assessments', undefined, `${a.name}: ${from} to ${status}`);
   });
 }
 

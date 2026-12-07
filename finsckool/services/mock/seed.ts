@@ -292,6 +292,13 @@ export function seedDB(now = Date.now()): DemoDB {
   // Derive tags + CRM stage from authoritative state for every sample candidate, then run the queue.
   for (const s of db.students) refreshStudent(db, s.id, 'System (seed)', 'Initial sample data', Date.parse(s.lastActivityAt));
   processQueue(db, now);
+  // Sample refund requests awaiting a finance decision (Super Admin > Refunds).
+  const refundAsk = (name: string, hoursAfter: number, by: string, reason: string) => {
+    const st = db.students.find((x) => x.name === name); const p = st && db.payments.find((x) => x.studentId === st.id && x.status === 'CAPTURED');
+    if (p) p.refundRequest = { at: iso(Date.parse(p.capturedAt!) + hoursAfter * H), by, reason, status: 'REQUESTED' };
+  };
+  refundAsk('Kabir Malhotra', 3, 'Candidate (support email)', 'Paid twice by mistake from two UPI apps; has not started the assessment (sample).');
+  refundAsk('Meera Nambiar', 30, 'Candidate (WhatsApp)', 'Could not attempt within 24 hours because of a hospital visit; asks for a refund (sample).');
   db.audit.push(
     { id: 'aud_1', at: iso(now - 6 * D), actor: 'Demo Admin', role: 'ADMIN', action: 'DOCUMENT_UPLOADED', entity: 'uploaded_documents', entityId: 'doc_s1', detail: 'sample-company-model.xlsx' },
     { id: 'aud_2', at: iso(now - 6 * D + 10 * 60_000), actor: 'Demo Admin', role: 'ADMIN', action: 'QUESTIONS_APPROVED', entity: 'questions', detail: '12 AI-generated questions approved after review' },

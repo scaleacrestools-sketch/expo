@@ -14,7 +14,7 @@ function ProfileForm({ student }: { student: Student }) {
   const [f, setF] = React.useState({ name: student.name, phone: student.phone, city: student.city, state: student.state, qualification: student.qualification, college: student.college ?? '', company: student.company ?? '', designation: student.designation ?? '', currentCtc: student.currentCtc?.toString() ?? '', expectedCtc: student.expectedCtc?.toString() ?? '', careerGoals: student.careerGoals ?? '', domains: student.domains });
   const [err, setErr] = React.useState<Record<string, string>>({});
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
-  const pro = student.candidateType === 'WORKING_PROFESSIONAL';
+  const pro = student.candidateType !== 'STUDENT' && student.candidateType !== 'FRESHER';
   const save = () => {
     const e: Record<string, string> = {};
     if (f.name.trim().length < 2) e.name = 'Enter your full name';
@@ -28,9 +28,9 @@ function ProfileForm({ student }: { student: Student }) {
     toast({ tone: 'success', title: 'Profile saved' });
   };
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
       <Card>
-        <CardHeader title="Personal and career details" description="Used to personalise your report and recommendations." />
+        <CardHeader title="Personal and career details" />
         <CardBody className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name" required error={err.name} htmlFor="name"><Input id="name" value={f.name} onChange={set('name')} invalid={!!err.name} autoComplete="name" /></Field>
           <Field label="Email" hint="Contact support to change your login email." htmlFor="email"><Input id="email" value={student.email} disabled readOnly /></Field>
@@ -46,14 +46,14 @@ function ProfileForm({ student }: { student: Student }) {
           <Field label="Expected CTC (LPA)" hint="Optional" error={err.expectedCtc} htmlFor="ectc"><Input id="ectc" value={f.expectedCtc} onChange={set('expectedCtc')} inputMode="decimal" invalid={!!err.expectedCtc} /></Field>
           <div className="sm:col-span-2">
             <p className="text-[13px] font-medium text-ink-900">Finance domains of interest</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">{DOMAINS.map((d) => <label key={d} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-[13.5px] text-ink-700"><Checkbox checked={f.domains.includes(d)} onChange={(e) => setF((x) => ({ ...x, domains: e.target.checked ? [...x.domains, d] : x.domains.filter((y) => y !== d) }))} />{d}</label>)}</div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">{DOMAINS.map((d) => <label key={d} className="flex cursor-pointer items-center gap-2.5 rounded-md border border-line-strong px-3 py-2 text-[13.5px] text-ink-700"><Checkbox checked={f.domains.includes(d)} onChange={(e) => setF((x) => ({ ...x, domains: e.target.checked ? [...x.domains, d] : x.domains.filter((y) => y !== d) }))} />{d}</label>)}</div>
             {err.domains && <p className="field-error mt-1">{err.domains}</p>}
           </div>
           <Field label="Career goals" className="sm:col-span-2" htmlFor="goals"><Textarea id="goals" rows={3} value={f.careerGoals} onChange={set('careerGoals')} maxLength={600} /></Field>
           <div className="sm:col-span-2"><Button variant="primary" onClick={save} data-testid="save-profile">Save changes</Button></div>
         </CardBody>
       </Card>
-      <div className="space-y-6">
+      <div className="space-y-5">
         <Card>
           <CardHeader title="Account" />
           <CardBody><KeyValue cols={1} items={[['Candidate ID', <span key="i" className="tabular">{student.id}</span>], ['Candidate type', titleCase(student.candidateType)], ['Registered', fmtDateTime(student.createdAt)]]} /></CardBody>
@@ -73,5 +73,5 @@ function ProfileForm({ student }: { student: Student }) {
 }
 
 export default function Profile() {
-  return <StudentGate>{({ student }) => (<div className="space-y-6"><PageHeader title="Profile" description="Keep your details up to date." /><ProfileForm key={student.id} student={student} /></div>)}</StudentGate>;
+  return <StudentGate>{({ student }) => (<div><PageHeader title="Profile" description="Used to personalise your report and recommendations." /><ProfileForm key={student.id} student={student} /></div>)}</StudentGate>;
 }

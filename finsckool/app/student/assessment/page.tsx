@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { ArrowRight, CalendarClock, CheckCircle2, Clock, FileQuestion, Laptop, ListChecks, ShieldCheck, Target } from 'lucide-react';
-import { Alert, Card, CardBody, CardHeader, KeyValue, PageHeader, StatusBadge, buttonClass } from '@/components/ui';
-import { AccessCountdown, ReportLocked, StudentGate } from '@/components/assessment/student-bits';
+import { ArrowRight } from 'lucide-react';
+import { Alert, DefList, PageHeader, Section, StatusBadge, buttonClass } from '@/components/ui';
+import { Countdown, Locked, StudentGate } from '@/components/student/bits';
 import { journeyState } from '@/hooks/use-student';
 import { audienceOf } from '@/features/assessments/client';
 import { fmtDateTime, fmtDuration } from '@/lib/utils';
@@ -14,65 +14,54 @@ export default function MyAssessment() {
         const state = journeyState(student);
         const a = db.settings.assessment;
         const bp = db.blueprints.find((b) => b.audience === audienceOf(student));
-        const facts: [React.ComponentType<{ className?: string }>, string, string][] = [
-          [FileQuestion, `${a.totalQuestions} questions`, `${a.marksPerQuestion} marks each, ${a.totalMarks} marks in total`], [Clock, `${a.durationMinutes} minutes`, 'Timed on the server once you start'],
-          [Target, a.negativeMarking > 0 ? `Negative marking: ${a.negativeMarking}` : 'No negative marking', 'Attempt every question'], [ListChecks, `${a.maxAttempts} attempt`, 'Make sure you are ready before starting'],
-          [CalendarClock, `${a.accessHours}-hour access`, 'Counted from your verified payment time'], [Laptop, 'Laptop or desktop', 'Working webcam and microphone required'],
-        ];
+        const subjects = bp?.subjects.filter((s) => s.count > 0) ?? [];
         return (
-          <div className="space-y-6">
+          <div>
             <PageHeader title="My Assessment" description={a.name} actions={<StatusBadge status={student.assessmentStatus} />} />
 
             {state === 'AVAILABLE' && student.access && (
-              <Card className="p-6">
-                <div className="flex flex-wrap items-center justify-between gap-5">
-                  <div><p className="eyebrow text-success">Ready when you are</p><h2 className="mt-1 text-lg font-bold">Start before {fmtDateTime(student.access.expiry)}</h2><p className="mt-1 max-w-lg text-sm text-ink-500">If you begin before your access expires, you still get the full {a.durationMinutes} minutes.</p></div>
-                  <AccessCountdown expiry={student.access.expiry} />
+              <div className="panel mb-5 flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-ink-900">Start before {fmtDateTime(student.access.expiry)}</p>
+                  <p className="mt-0.5 text-[13px] text-ink-500">Time left to start: <Countdown expiry={student.access.expiry} />. Starting before expiry gives you the full {a.durationMinutes} minutes.</p>
+                  {(student.access.extensions?.length ?? 0) > 0 && <p className="mt-1 text-[12.5px] text-ink-500">Access updated by an administrator: {student.access.extensions[student.access.extensions.length - 1].reason}</p>}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-3 border-t border-line pt-5">
-                  <Link href="/student/assessment/instructions" className={buttonClass('primary', 'lg')}>Read instructions and start<ArrowRight className="h-4 w-4" /></Link>
-                </div>
-                {(student.access.extensions?.length ?? 0) > 0 && <p className="mt-3 text-[12.5px] text-ink-500">Access updated by an administrator: {student.access.extensions[student.access.extensions.length - 1].reason}</p>}
-              </Card>
+                <Link href="/student/assessment/instructions" className={buttonClass('primary', 'lg')}>Read instructions and start<ArrowRight className="h-4 w-4" /></Link>
+              </div>
             )}
-            {state === 'IN_PROGRESS' && attempt && (
-              <Alert tone="warning" title="Your assessment is in progress">The server timer ends at {fmtDateTime(attempt.deadline)}. <Link href="/student/assessment/exam" className="font-semibold underline">Resume now</Link>.</Alert>
-            )}
-            {(state === 'PAYMENT_PENDING' || state === 'EXPIRED' || state === 'REFUNDED') && <ReportLocked state={state} />}
+            {state === 'IN_PROGRESS' && attempt && <Alert tone="warning" className="mb-5" title="Your assessment is in progress">The server timer ends at {fmtDateTime(attempt.deadline)}. <Link href="/student/assessment/exam" className="link">Resume now</Link>.</Alert>}
+            {(state === 'PAYMENT_PENDING' || state === 'EXPIRED' || state === 'REFUNDED') && <div className="mb-5"><Locked state={state} /></div>}
             {student.assessmentStatus === 'COMPLETED' && attempt && (
-              <Card>
-                <CardHeader title="Your attempt" action={<StatusBadge status={student.securityStatus} />} />
-                <CardBody>
-                  <KeyValue cols={3} items={[['Attempt ID', <span key="a" className="tabular">{attempt.id}</span>], ['Started', fmtDateTime(attempt.startedAt)], ['Submitted', fmtDateTime(attempt.result?.submittedAt)], ['Time taken', attempt.result ? fmtDuration(attempt.result.timeTakenSec) : '—'], ['Submission', attempt.result?.autoSubmitted ? 'Auto-submitted at time limit' : 'Submitted by you'], ['Attempts used', `1 of ${a.maxAttempts}`]]} />
-                  <div className="mt-5 flex flex-wrap gap-3"><Link href="/student/results" className={buttonClass('dark', 'md')}>View results</Link><Link href="/student/career-report" className={buttonClass('outline', 'md')}>Career Readiness Report</Link></div>
-                </CardBody>
-              </Card>
+              <Section title="Your attempt" className="mb-5" actions={<><Link href="/student/results" className={buttonClass('outline', 'sm')}>Results</Link><Link href="/student/career-report" className={buttonClass('outline', 'sm')}>Career Report</Link></>}>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-6">
+                  {([['Attempt ID', attempt.id], ['Started', fmtDateTime(attempt.startedAt)], ['Submitted', fmtDateTime(attempt.result?.submittedAt)], ['Time taken', attempt.result ? fmtDuration(attempt.result.timeTakenSec) : 'Not recorded'], ['Submission', attempt.result?.autoSubmitted ? 'Automatic at time limit' : 'By candidate'], ['Security review', <StatusBadge key="s" status={student.securityStatus} />]] as [string, React.ReactNode][]).map(([k, v]) => <div key={k} className="min-w-0"><dt className="label">{k}</dt><dd className="tabular mt-0.5 break-words text-[13.5px] text-ink-900">{v}</dd></div>)}
+                </dl>
+              </Section>
             )}
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              <Card className="lg:col-span-2">
-                <CardHeader title="Assessment format" />
-                <CardBody className="grid gap-4 sm:grid-cols-2">
-                  {facts.map(([Icon, title, sub]) => (
-                    <div key={title} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-700"><Icon className="h-[18px] w-[18px]" /></span><div><p className="text-sm font-semibold text-ink-900">{title}</p><p className="text-[12.5px] text-ink-500">{sub}</p></div></div>
-                  ))}
-                </CardBody>
-              </Card>
-              <Card>
-                <CardHeader title="Subjects covered" description={bp?.name} />
-                <CardBody><ul className="space-y-2.5">{bp?.subjects.filter((s) => s.count > 0).map((s) => <li key={s.subject} className="flex items-center justify-between gap-3 text-sm"><span className="text-ink-700">{s.subject}</span><span className="tabular rounded-md bg-surface px-2 py-0.5 text-[12px] font-semibold text-ink-900">{s.count}</span></li>)}</ul></CardBody>
-              </Card>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Section title="Format">
+                <DefList items={[
+                  ['Questions', <span key="q" className="tabular">{a.totalQuestions} multiple choice</span>], ['Marks', <span key="m" className="tabular">{a.totalMarks} ({a.marksPerQuestion} per question)</span>],
+                  ['Duration', <span key="d" className="tabular">{a.durationMinutes} minutes, timed on the server</span>], ['Negative marking', a.negativeMarking > 0 ? `${a.negativeMarking} mark per wrong answer` : 'None'],
+                  ['Attempts', <span key="t" className="tabular">{a.maxAttempts}</span>], ['Access window', `${a.accessHours} hours from verified payment`], ['Device', 'Laptop or desktop with webcam and microphone'], ['Calculator', a.calculatorAllowed ? 'On-screen calculator provided' : 'Not permitted'],
+                ]} />
+              </Section>
+              <Section title="Subject distribution" description={bp?.name} flush>
+                <table className="w-full">
+                  <thead><tr className="border-b border-line"><th className="th text-left">Subject</th><th className="th w-24 text-right">Questions</th><th className="th w-20 text-right">Share</th></tr></thead>
+                  <tbody>{subjects.map((s) => <tr key={s.subject} className="border-b border-line last:border-0"><td className="td text-ink-900">{s.subject}</td><td className="td tabular text-right">{s.count}</td><td className="td tabular text-right text-ink-500">{Math.round((s.count / a.totalQuestions) * 100)}%</td></tr>)}</tbody>
+                </table>
+              </Section>
             </div>
 
-            <Card>
-              <CardHeader title="How your attempt is kept fair" />
-              <CardBody className="grid gap-4 md:grid-cols-3">
-                {[['Scored on the server', 'Answer keys never reach your browser. Your score is calculated from your submitted answers.'], ['Monitored, then reviewed by a person', 'Tab switches, loss of focus and leaving full screen are logged. A flag is only a signal for human review.'], ['You can appeal', 'If you face a technical failure or disagree with a review decision, raise it from Help and Support.']].map(([t, d]) => (
-                  <div key={t} className="flex gap-3"><ShieldCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-success" /><div><p className="text-sm font-semibold text-ink-900">{t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-ink-500">{d}</p></div></div>
+            <Section title="Fairness and review" className="mt-5">
+              <ul className="grid gap-x-8 gap-y-3 md:grid-cols-3">
+                {[['Scored on the server', 'Answer keys never reach your browser. Your score is calculated from your submitted answers and is not adjusted.'], ['Monitored, then reviewed by a person', 'Tab switches, loss of focus and leaving full screen are logged. A flag is a signal for human review, not a decision.'], ['You can appeal', 'For a technical failure or a review decision you disagree with, raise it from Support. Accessibility accommodations are arranged before you start.']].map(([t, d]) => (
+                  <li key={t}><p className="text-[13.5px] font-medium text-ink-900">{t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-ink-500">{d}</p></li>
                 ))}
-              </CardBody>
-            </Card>
-            <p className="flex items-center gap-2 text-[12.5px] text-ink-400"><CheckCircle2 className="h-3.5 w-3.5" />Need an accessibility accommodation? Contact support before you start.</p>
+              </ul>
+            </Section>
           </div>
         );
       }}

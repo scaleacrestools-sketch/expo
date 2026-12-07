@@ -1,33 +1,42 @@
 'use client';
 import Link from 'next/link';
-import { CheckCircle2, Clock, ShieldAlert } from 'lucide-react';
-import { Card, KeyValue, buttonClass } from '@/components/ui';
-import { ReportLocked, StudentGate } from '@/components/assessment/student-bits';
+import { DefList, StatusBadge, buttonClass } from '@/components/ui';
+import { Locked, StudentGate } from '@/components/student/bits';
 import { journeyState } from '@/hooks/use-student';
 import { fmtDateTime, fmtDuration } from '@/lib/utils';
 
 export default function Submitted() {
   return (
     <StudentGate>
-      {({ student, attempt, reportReleased }) => {
+      {({ db, student, attempt, reportReleased }) => {
         const r = attempt?.result;
-        if (student.assessmentStatus !== 'COMPLETED' || !attempt || !r) return <ReportLocked state={journeyState(student)} />;
+        if (student.assessmentStatus !== 'COMPLETED' || !attempt || !r) return <Locked state={journeyState(student)} />;
         const review = student.securityStatus === 'UNDER_REVIEW';
+        const invalid = student.securityStatus === 'INVALIDATED';
         return (
-          <div className="mx-auto max-w-2xl">
-            <Card className="p-7 text-center sm:p-9">
-              <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${review ? 'bg-warning-soft text-amber-700' : 'bg-success-soft text-success'}`}>{review ? <ShieldAlert className="h-7 w-7" /> : <CheckCircle2 className="h-7 w-7" />}</span>
-              <h1 className="mt-4 text-2xl font-bold" data-testid="submitted-title">{r.autoSubmitted ? 'Time is up. Your assessment was submitted.' : 'Your assessment has been submitted'}</h1>
-              <p className="mx-auto mt-2 max-w-md text-sm text-ink-500">{review ? 'Some security events were recorded, so a reviewer will check your attempt before the report is released. This is a routine step and not a finding of malpractice.' : 'Your answers were scored on the server and your Career Readiness Report is ready.'}</p>
-              <div className="mt-6 rounded-xl border border-line bg-surface/60 p-5 text-left">
-                <KeyValue cols={2} items={[['Attempt ID', <span key="a" className="tabular">{attempt.id}</span>], ['Submitted at', fmtDateTime(r.submittedAt)], ['Time taken', fmtDuration(r.timeTakenSec)], ['Questions answered', `${r.totalQuestions - r.unanswered} of ${r.totalQuestions}`]]} />
+          <div className="mx-auto max-w-[640px]">
+            <div className="panel">
+              <div className="border-b border-line px-5 py-4 sm:px-6">
+                <p className="text-[12px] font-medium text-ink-500">{db.settings.assessment.name}</p>
+                <h1 className="mt-0.5 text-[22px] font-semibold leading-7 text-ink-900" data-testid="submitted-title">{r.autoSubmitted ? 'Time is up. Your assessment was submitted.' : 'Assessment submitted'}</h1>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-500">{review ? 'Security events were recorded, so a reviewer checks your attempt before the result is released. This is a routine step and not a finding of malpractice. Reviews usually take up to 2 working days and you are notified on WhatsApp and email.' : invalid ? 'This attempt was invalidated after a manual review. You can appeal from Support.' : 'Your answers were scored on the server. Your result and Career Report are available now.'}</p>
               </div>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                {reportReleased ? (<><Link href="/student/career-report" className={buttonClass('primary', 'lg')} data-testid="view-report">View my Career Readiness Report</Link><Link href="/student/results" className={buttonClass('outline', 'lg')}>View results</Link></>)
-                  : (<><Link href="/student/dashboard" className={buttonClass('dark', 'lg')}>Go to dashboard</Link><Link href="/student/support" className={buttonClass('outline', 'lg')}>Report a technical issue</Link></>)}
+              <div className="px-5 py-2 sm:px-6">
+                <DefList items={[
+                  ['Answered', <span key="a" className="tabular" data-testid="submitted-answered">{r.totalQuestions - r.unanswered} of {r.totalQuestions}</span>],
+                  ['Unanswered', <span key="u" className="tabular">{r.unanswered}</span>],
+                  ['Time taken', <span key="t" className="tabular">{fmtDuration(r.timeTakenSec)}</span>],
+                  ['Submitted at', `${fmtDateTime(r.submittedAt)}${r.autoSubmitted ? ' (automatic)' : ''}`],
+                  ['Attempt ID', <span key="i" className="tabular">{attempt.id}</span>],
+                  ['Result processing', <StatusBadge key="p" status={reportReleased ? 'COMPLETED' : 'PENDING'} label={reportReleased ? 'Result available' : invalid ? 'Not released' : 'Held until review completes'} />],
+                  ['Security review', <StatusBadge key="s" status={student.securityStatus} />],
+                ]} />
               </div>
-              {review && <p className="mt-5 flex items-center justify-center gap-1.5 text-[12.5px] text-ink-500"><Clock className="h-3.5 w-3.5" />Reviews are usually completed within 2 working days. You will be notified on WhatsApp and email.</p>}
-            </Card>
+              <div className="flex flex-wrap gap-2 border-t border-line px-5 py-4 sm:px-6">
+                {reportReleased ? (<><Link href="/student/career-report" className={buttonClass('primary', 'lg')} data-testid="view-report">View Career Report</Link><Link href="/student/results" className={buttonClass('outline', 'lg')}>View results</Link></>)
+                  : (<><Link href="/student/dashboard" className={buttonClass('dark', 'lg')}>Go to Overview</Link><Link href="/student/support" className={buttonClass('outline', 'lg')}>{invalid ? 'Appeal the decision' : 'Report a technical issue'}</Link></>)}
+              </div>
+            </div>
           </div>
         );
       }}

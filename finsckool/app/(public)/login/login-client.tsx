@@ -1,23 +1,32 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Briefcase, Building2, GraduationCap, Headphones, KeyRound, Mail, ShieldCheck, UserCog } from 'lucide-react';
-import { Alert, Button, Card, DemoBadge, Field, Input, Select } from '@/components/ui';
+import { ChevronRight } from 'lucide-react';
+import { Alert, Button, DemoBadge, Field, Input, Select } from '@/components/ui';
+import { FunnelFrame } from '@/components/funnel/funnel-frame';
 import { api, useSession } from '@/hooks/use-session';
 import { useDemo } from '@/services/mock/store';
 import { DEMO_MODE } from '@/config/app';
 import { canAccess, ROLE_LABEL } from '@/config/permissions';
 import type { Role } from '@/types';
 
-const DEMO_ROLES: { role: Role; icon: React.ComponentType<{ className?: string }>; blurb: string }[] = [
-  { role: 'SUPER_ADMIN', icon: ShieldCheck, blurb: 'Everything, including settings, roles and audit logs' },
-  { role: 'ADMIN', icon: UserCog, blurb: 'Students, assessments, question bank, security, finance' },
-  { role: 'STUDENT', icon: GraduationCap, blurb: 'Dashboard, secure assessment, report and counselling' },
-  { role: 'COUNSELLOR', icon: Headphones, blurb: 'CRM pipeline, bookings, follow-ups and enrollments' },
-  { role: 'PLACEMENT_MANAGER', icon: Briefcase, blurb: 'Employers, job openings and placement tracking' },
-  { role: 'EMPLOYER', icon: Building2, blurb: 'Consented candidate profiles for your openings' },
+const DEMO_GROUPS: { title: string; roles: { role: Role; blurb: string }[] }[] = [
+  { title: 'Portals', roles: [
+    { role: 'STUDENT', blurb: 'Student Assessment Portal: assessment, results, report, counselling' },
+    { role: 'ADMIN', blurb: 'Admin Operations Portal: candidates, assessments, security, CRM' },
+    { role: 'SUPER_ADMIN', blurb: 'Super Admin Business Management Portal: revenue, roles, integrations, governance' },
+  ] },
+  { title: 'Restricted staff roles', roles: [
+    { role: 'COUNSELLOR', blurb: 'Counselling, CRM pipeline and follow-ups' },
+    { role: 'ASSESSMENT_MANAGER', blurb: 'Assessments, question bank and attempts' },
+    { role: 'CONTENT_MANAGER', blurb: 'Question bank, AI generator and documents' },
+    { role: 'SECURITY_REVIEWER', blurb: 'Active examinations and proctoring reviews' },
+    { role: 'PLACEMENT_MANAGER', blurb: 'Placement candidates and employers' },
+    { role: 'TRAINER', blurb: 'Training candidates' },
+    { role: 'EMPLOYER', blurb: 'Employer view of consented candidate profiles' },
+  ] },
 ];
-const OTHER_ROLES: Role[] = ['CONTENT_MANAGER', 'ASSESSMENT_MANAGER', 'SECURITY_REVIEWER', 'TRAINER'];
 
 export function LoginClient() {
   const router = useRouter();
@@ -61,58 +70,60 @@ export function LoginClient() {
     await refresh(); router.push(next && next.startsWith('/student') ? next : r.data.redirect);
   };
 
+  const stage = (s: NonNullable<typeof db>['students'][number]) => s.assessmentStatus === 'COMPLETED' ? (s.securityStatus === 'UNDER_REVIEW' ? 'Under review' : `Completed, ${s.scorePct}%`) : s.paymentStatus !== 'SUCCESS' ? `Payment ${s.paymentStatus.toLowerCase()}` : s.assessmentStatus.toLowerCase().replace('_', ' ');
+
   return (
-    <div className="bg-surface py-12">
-      <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.25fr]">
-        <Card className="h-fit p-6 sm:p-8">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-brand"><KeyRound className="h-5 w-5" /></span>
-          <h1 className="mt-4 text-2xl font-bold">Student login</h1>
-          <p className="mt-1 text-sm text-ink-500">Enter the email you registered with. We will send a one-time code; no password is needed.</p>
+    <FunnelFrame width={DEMO_MODE ? 'max-w-[1040px]' : 'max-w-[440px]'}>
+      <div className={DEMO_MODE ? 'grid items-start gap-5 lg:grid-cols-[400px_1fr]' : ''}>
+        <section className="panel p-5 sm:p-6">
+          <h1 className="text-[24px] font-semibold text-ink-900">Sign in</h1>
+          <p className="mt-1 text-[14px] text-ink-500">Enter your registered email. We send a one-time code; there is no password.</p>
           {error && <Alert tone="error" className="mt-4">{error}</Alert>}
           {!otpSent ? (
-            <form onSubmit={requestOtp} className="mt-6 space-y-4" noValidate>
-              <Field label="Email address" htmlFor="login-email" required><Input id="login-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></Field>
-              <Button type="submit" variant="dark" className="w-full" loading={busy === 'otp'} disabled={!email}><Mail className="h-4 w-4" />Send login code</Button>
+            <form onSubmit={requestOtp} className="mt-5 space-y-4" noValidate>
+              <Field label="Email address" htmlFor="login-email" required><Input id="login-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === 'otp'} disabled={!email}>Send login code</Button>
             </form>
           ) : (
-            <form onSubmit={verifyOtp} className="mt-6 space-y-4" noValidate>
-              {otpSent.demoOtp && <Alert tone="warning" title="Demo mode: code delivery is simulated">No email was sent. Your one-time code is <span className="tabular font-bold">{otpSent.demoOtp}</span>.</Alert>}
-              <Field label="6-digit code" htmlFor="login-otp" required><Input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} className="tabular tracking-[0.3em]" /></Field>
-              <Button type="submit" variant="dark" className="w-full" loading={busy === 'verify'} disabled={otp.length !== 6}>Verify and continue</Button>
-              <button type="button" className="text-[13px] font-medium text-ink-500 underline-offset-2 hover:underline" onClick={() => { setOtpSent(null); setOtp(''); }}>Use a different email</button>
+            <form onSubmit={verifyOtp} className="mt-5 space-y-4" noValidate>
+              {otpSent.demoOtp && <Alert tone="warning" title="Demo mode: code delivery is simulated">No email was sent. Your one-time code is <span className="tabular font-semibold">{otpSent.demoOtp}</span>.</Alert>}
+              <Field label="6-digit code" htmlFor="login-otp" required hint={`Sent to ${email.trim()}`}><Input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} className="tabular tracking-[0.3em]" /></Field>
+              <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === 'verify'} disabled={otp.length !== 6}>Verify and continue</Button>
+              <button type="button" className="text-[13px] text-ink-500 underline-offset-2 hover:text-ink-900 hover:underline" onClick={() => { setOtpSent(null); setOtp(''); }}>Use a different email</button>
             </form>
           )}
-          <p className="mt-6 border-t border-line pt-4 text-[13px] text-ink-500">New here? <a href="/register" className="font-semibold text-ink underline-offset-2 hover:underline">Register for the assessment</a></p>
-        </Card>
+          <p className="mt-5 border-t border-line pt-4 text-[13px] text-ink-500">Not registered yet? <Link href="/register" className="link font-medium">Start registration</Link></p>
+          <p className="mt-2 text-[12.5px] text-ink-500">Staff accounts sign in with the same email code. Access is limited by the role assigned to the account.</p>
+        </section>
 
         {DEMO_MODE && (
-          <Card className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Explore the preview by role</h2><DemoBadge label="Preview-only login" /></div>
-            <p className="mt-1 text-sm text-ink-500">One click signs you in as a demo account. This selector is disabled automatically when demo mode is turned off.</p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {DEMO_ROLES.map(({ role, icon: Icon, blurb }) => (
-                <button key={role} onClick={() => go(role)} disabled={!!busy} data-testid={`demo-${role}`}
-                  className="group flex items-start gap-3 rounded-xl border border-line bg-white p-4 text-left transition hover:border-ink hover:shadow-card disabled:opacity-60">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-ink group-hover:bg-brand"><Icon className="h-4 w-4" /></span>
-                  <span className="min-w-0"><span className="block text-sm font-semibold text-ink-900">{busy === role ? 'Signing in…' : ROLE_LABEL[role]}</span><span className="mt-0.5 block text-[12.5px] leading-snug text-ink-500">{blurb}</span></span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-5 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
-              <Field label="Student account to open" hint="Sample candidates cover every stage of the journey." htmlFor="demo-candidate">
+          <section className="panel" aria-label="Demo access">
+            <div className="panel-head"><div><h2 className="panel-title">Demo access</h2><p className="mt-0.5 text-[12.5px] text-ink-500">Opens a sample account for the selected role. This selector does not exist when demo mode is off.</p></div><DemoBadge label="Demo only" /></div>
+            {DEMO_GROUPS.map((g) => (
+              <div key={g.title}>
+                <p className="border-b border-line bg-surface px-4 py-1.5 text-[12px] font-medium text-ink-500">{g.title}</p>
+                <ul className="divide-y divide-line border-b border-line">
+                  {g.roles.map(({ role, blurb }) => (
+                    <li key={role}>
+                      <button type="button" onClick={() => go(role)} disabled={!!busy} data-testid={`demo-${role}`} className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface disabled:opacity-60">
+                        <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3"><span className="block shrink-0 text-[13.5px] font-medium text-ink-900 sm:w-[150px]">{busy === role ? 'Signing in…' : ROLE_LABEL[role]}</span><span className="block text-[12.5px] text-ink-500">{blurb}</span></span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-ink-300 group-hover:text-ink-900" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="p-4">
+              <Field label="Student account opened by the Student role" hint="Sample candidates cover every stage of the journey." htmlFor="demo-candidate">
                 <Select id="demo-candidate" value={candidate} onChange={(e) => setCandidate(e.target.value)}>
-                  {(db?.students ?? []).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.assessmentStatus === 'COMPLETED' ? (s.securityStatus === 'UNDER_REVIEW' ? 'Under review' : `Completed ${s.scorePct}%`) : s.paymentStatus !== 'SUCCESS' ? `Payment ${s.paymentStatus.toLowerCase()}` : s.assessmentStatus.toLowerCase().replace('_', ' ')}{s.sample ? '' : ' (you)'}</option>)}
-                </Select>
-              </Field>
-              <Field label="Other staff roles" htmlFor="demo-other" hint="Role-based navigation and route protection apply.">
-                <Select id="demo-other" value="" onChange={(e) => e.target.value && go(e.target.value as Role)}>
-                  <option value="">Sign in as…</option>{OTHER_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                  {(db?.students ?? []).map((s) => <option key={s.id} value={s.id}>{s.name} · {stage(s)}{s.sample ? '' : ' (registered in this browser)'}</option>)}
                 </Select>
               </Field>
             </div>
-          </Card>
+          </section>
         )}
       </div>
-    </div>
+    </FunnelFrame>
   );
 }

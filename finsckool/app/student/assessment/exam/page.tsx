@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Bookmark, BookmarkCheck, Calculator as CalcIcon, Camera, CameraOff, ChevronLeft, ChevronRight, Eraser, FileText, Maximize, ShieldAlert, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { AlertTriangle, Bookmark, BookmarkCheck, Calculator as CalcIcon, ChevronLeft, ChevronRight, Eraser, FileText, LayoutGrid, Maximize, ShieldAlert, Video, VideoOff } from 'lucide-react';
 import { Alert, Button, Card, DemoBadge, Dialog, EmptyState, PageSkeleton, buttonClass } from '@/components/ui';
 import { Calculator } from '@/components/assessment/calculator';
 import { api } from '@/hooks/use-session';
@@ -40,7 +40,11 @@ function Exam({ db, student, attempt }: { db: DemoDB; student: Student; attempt:
   const [warn, setWarn] = React.useState(false);
   const fsSupported = attempt.deviceCheck?.fullscreen !== 'warn';
   const [needFs, setNeedFs] = React.useState(false);
-  const [cam, setCam] = React.useState<'on' | 'off' | 'lost'>('off');
+  const [cam, setCam] = React.useState<'on' | 'off' | 'lost' | 'muted'>('off');
+  const [mic, setMic] = React.useState<'on' | 'off' | 'lost' | 'muted'>('off');
+  const [panel, setPanel] = React.useState<null | 'nav' | 'proctor'>(null);
+  const [subject, setSubject] = React.useState('');
+  const scrollRef = React.useRef<HTMLDivElement>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const answersRef = React.useRef(answers); answersRef.current = answers;
   const clock = React.useRef({ server: Date.now(), perf: performance.now() });
@@ -85,8 +89,18 @@ function Exam({ db, student, attempt }: { db: DemoDB; student: Student; attempt:
     let cancelled = false;
     const attach = (s: MediaStream) => {
       setCam('on'); const v = videoRef.current; if (v) { v.srcObject = s; v.play().catch(() => {}); }
-      s.getVideoTracks().forEach((t) => (t.onended = () => { setCam('lost'); record('WEBCAM_DISCONNECTED', 'The webcam stream ended.'); }));
-      s.getAudioTracks().forEach((t) => (t.onended = () => record('MIC_DISCONNECTED', 'The microphone stream ended.')));
+      s.getVideoTracks().forEach((t) => {
+        t.onended = () => { setCam('lost'); record('WEBCAM_DISCONNECTED', 'The webcam stream ended.'); };
+        t.onmute = () => { setCam('muted'); record('WEBCAM_DISCONNECTED', 'The webcam feed was interrupted.'); };
+        t.onunmute = () => setCam('on');
+      });
+      const audio = s.getAudioTracks();
+      setMic(audio.length ? (audio.some((t) => t.muted) ? 'muted' : 'on') : 'off');
+      audio.forEach((t) => {
+        t.onended = () => { setMic('lost'); record('MIC_DISCONNECTED', 'The microphone stream ended.'); };
+        t.onmute = () => { setMic('muted'); record('MIC_DISCONNECTED', 'The microphone was muted or interrupted.'); };
+        t.onunmute = () => setMic('on');
+      });
     };
     const existing = getStream();
     if (existing?.getVideoTracks().length) attach(existing);
@@ -113,152 +127,209 @@ function Exam({ db, student, attempt }: { db: DemoDB; student: Student; attempt:
 
   const setAnswer = (qid: string, next: number[]) => { const n = { ...answersRef.current, [qid]: next }; if (!next.length) delete n[qid]; answersRef.current = n; setAnswers(n); patchAttempt(attempt.id, { answers: n }); queueSave(); };
   const choose = (i: number) => { if (q.type === 'MULTIPLE') { const cur = answers[q.qid] ?? []; setAnswer(q.qid, cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort()); } else setAnswer(q.qid, [i]); };
-  const go = (n: number) => { const t = Math.max(0, Math.min(qs.length - 1, n)); setIdx(t); const id = qs[t].qid; if (!visited.includes(id)) { const v = [...visited, id]; setVisited(v); patchAttempt(attempt.id, { visited: v }); } window.scrollTo({ top: 0 }); };
+  const go = (n: number) => { const t = Math.max(0, Math.min(qs.length - 1, n)); setIdx(t); const id = qs[t].qid; if (!visited.includes(id)) { const v = [...visited, id]; setVisited(v); patchAttempt(attempt.id, { visited: v }); } scrollRef.current?.scrollTo({ top: 0 }); };
   const toggleMark = () => { const m = marked.includes(q.qid) ? marked.filter((x) => x !== q.qid) : [...marked, q.qid]; setMarked(m); patchAttempt(attempt.id, { marked: m }); };
 
   const answered = qs.filter((x) => answers[x.qid]?.length).length;
   const { h, m, s } = splitDuration(remaining); const low = remaining < 5 * 60_000;
   const timeText = h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
 
+  const unanswered = qs.length - answered;
+  const curMarked = marked.includes(q.qid);
+  const subjects = React.useMemo(() => Array.from(new Set(qs.map((x) => x.subject))), [qs]);
+  const alerts = db.events.filter((e) => e.attemptId === attempt.id && e.severity !== 'INFO').slice(-6).reverse();
+  const fsState = !p.requireFullscreen ? 'Not required' : !fsSupported ? 'Unavailable' : needFs ? 'Exited' : 'Active';
+  const saveText = save === 'saving' ? 'Saving…' : save === 'offline' ? 'Saved on this device. Waiting for connection.' : savedAt ? `Last saved ${fmtTime(savedAt)}` : 'Answers save automatically';
+
   if (duplicate) return (
-    <div className="flex min-h-screen items-center justify-center bg-surface p-6"><Card className="max-w-md p-8 text-center"><ShieldAlert className="mx-auto h-10 w-10 text-danger" /><h1 className="mt-3 text-xl font-bold" data-testid="duplicate-tab">This assessment is already open in another tab</h1><p className="mt-2 text-sm text-ink-500">Only one active session is allowed. Close this tab and continue in the original one. This event has been recorded.</p></Card></div>
+    <div className="flex min-h-screen items-center justify-center bg-surface p-6"><Card className="max-w-md p-7 text-center"><ShieldAlert className="mx-auto h-8 w-8 text-danger" /><h1 className="mt-3 text-lg font-semibold text-ink-900" data-testid="duplicate-tab">This assessment is already open in another tab</h1><p className="mt-2 text-[13.5px] text-ink-500">Only one active session is allowed. Close this tab and continue in the original one. This event has been recorded.</p></Card></div>
   );
 
   return (
-    <div className="no-select flex min-h-screen flex-col bg-surface">
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand font-display text-sm font-extrabold text-ink-900">F</span><div className="leading-tight"><p className="font-display text-[13px] font-extrabold tracking-wide text-ink-900">FINSCKOOL</p><p className="text-[11px] text-ink-500">{a.name}</p></div></div>
-          <div className="hidden border-l border-line pl-5 leading-tight md:block"><p className="text-[11px] text-ink-400">Candidate</p><p className="tabular text-[13px] font-semibold text-ink-900">{student.id}</p></div>
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-[12px] font-medium">
-            {DEMO_MODE && <DemoBadge label="Demo mode" />}
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1', events === 0 ? 'bg-success-soft text-success' : 'bg-warning-soft text-amber-800')} title="Browser-level monitoring is active">{events === 0 ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}<span className="hidden sm:inline">{events === 0 ? 'Monitored session' : `${events} security event${events > 1 ? 's' : ''}`}</span></span>
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1', online ? 'bg-surface text-ink-700' : 'bg-danger-soft text-danger')} data-testid="network-status">{online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}<span className="hidden sm:inline">{online ? 'Online' : 'Offline'}</span></span>
-            <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1', cam === 'on' ? 'bg-surface text-ink-700' : cam === 'lost' ? 'bg-danger-soft text-danger' : 'bg-surface text-ink-400')}>{cam === 'on' ? <Camera className="h-3.5 w-3.5" /> : <CameraOff className="h-3.5 w-3.5" />}<span className="hidden sm:inline">{cam === 'on' ? 'Camera on' : cam === 'lost' ? 'Camera lost' : 'Camera off'}</span></span>
-            <span role="timer" aria-label="Time remaining" data-testid="exam-timer" className={cn('tabular inline-flex min-w-[92px] items-center justify-center rounded-lg px-3 py-1.5 font-display text-lg font-bold', low ? 'bg-danger text-white' : 'bg-ink-900 text-white')}>{timeText}</span>
+    <div className="no-select flex h-screen min-h-[560px] flex-col overflow-hidden bg-surface" data-testid="exam-workspace">
+      {/* ---- header */}
+      <header className="z-30 shrink-0 border-b border-line bg-white">
+        <div className="flex h-14 items-center gap-3 px-3 sm:px-4">
+          <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink-700 lg:hidden" aria-label="Question navigation" aria-expanded={panel === 'nav'} onClick={() => setPanel(panel === 'nav' ? null : 'nav')} data-testid="toggle-nav"><LayoutGrid className="h-4 w-4" /></button>
+          <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brand text-[13px] font-bold text-ink-900">F</span>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[13.5px] font-semibold text-ink-900">{a.name}</p>
+            <p className="tabular truncate text-[11.5px] text-ink-500">Candidate <span data-testid="exam-candidate-id">{student.id}</span></p>
+          </div>
+          <div className="ml-auto flex items-center gap-3 text-[12.5px]">
+            {DEMO_MODE && <DemoBadge label="Demo mode" className="hidden sm:inline-flex" />}
+            <Dot tone={events === 0 ? 'ok' : 'warn'} className="hidden md:inline-flex" title="Browser-level monitoring is active. Events are reviewed by a person.">{events === 0 ? 'Monitored session' : `${events} event${events > 1 ? 's' : ''} recorded`}</Dot>
+            <Dot tone={online ? 'ok' : 'bad'} data-testid="network-status" className="hidden sm:inline-flex">{online ? 'Online' : 'Offline'}</Dot>
+            <span role="timer" aria-label="Time remaining" data-testid="exam-timer" className={cn('tabular inline-flex h-8 min-w-[76px] items-center justify-center rounded-md border px-2.5 text-[15px] font-semibold', low ? 'border-danger bg-danger-soft text-danger' : 'border-line-strong bg-white text-ink-900')}>{timeText}</span>
+            <Button variant="dark" size="sm" onClick={() => setConfirm(true)} loading={!!submitting} data-testid="submit-exam">Submit</Button>
+            <button type="button" className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink-700 lg:hidden" aria-label="Proctoring panel" aria-expanded={panel === 'proctor'} onClick={() => setPanel(panel === 'proctor' ? null : 'proctor')} data-testid="toggle-proctor"><Video className="h-4 w-4" /></button>
           </div>
         </div>
-        {notice && <div className="border-t border-amber-200 bg-warning-soft px-4 py-2 text-center text-[13px] text-amber-900" role="alert" data-testid="security-notice"><AlertTriangle className="mr-1.5 inline h-4 w-4" />Security event recorded: {EVENT_LABEL[notice.type] ?? notice.type}. Please stay on this screen.</div>}
-        {!online && <div className="border-t border-red-200 bg-danger-soft px-4 py-2 text-center text-[13px] text-danger" role="alert">You are offline. Keep answering: your answers are saved on this device and will sync when the connection returns. The timer keeps running.</div>}
+        {notice && <div className="border-t border-amber-200 bg-warning-soft px-4 py-1.5 text-center text-[12.5px] text-amber-900" role="alert" data-testid="security-notice"><AlertTriangle className="mr-1.5 inline h-3.5 w-3.5" />Security event recorded: {EVENT_LABEL[notice.type] ?? notice.type}. Please stay on this screen.</div>}
+        {!online && <div className="border-t border-red-200 bg-danger-soft px-4 py-1.5 text-center text-[12.5px] text-danger" role="alert">You are offline. Keep answering: your answers are saved on this device and will sync when the connection returns. The timer keeps running.</div>}
         <span className="sr-only" aria-live="polite">{low && remaining > 0 ? (remaining < 60_000 ? 'Less than one minute remaining' : 'Less than five minutes remaining') : ''}</span>
       </header>
 
-      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[1fr_320px]">
-        <main>
-          <Card className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
-              <div><p className="text-[12px] font-semibold uppercase tracking-wider text-ink-400">Question <span data-testid="question-number">{idx + 1}</span> of {qs.length}</p><p className="mt-0.5 text-[13px] font-medium text-brand-700">{q.subject}</p></div>
-              <div className="flex items-center gap-2 text-[12px] text-ink-500">{marked.includes(q.qid) && <span className="rounded-full bg-review-soft px-2.5 py-1 font-semibold text-review">Marked for review</span>}<span className="rounded-full bg-surface px-2.5 py-1 font-semibold text-ink-700">{q.marks} marks</span></div>
-            </div>
-            <p className="mt-5 whitespace-pre-line text-[16px] leading-relaxed text-ink-900" data-testid="question-text">{q.text}</p>
-            {q.table && (
-              <div className="scroll-thin mt-4 overflow-x-auto rounded-lg border border-line">
-                <table className="w-full text-sm"><thead><tr className="bg-surface">{q.table.headers.map((hd) => <th key={hd} className="tabular px-3 py-2 text-left text-[12px] font-semibold text-ink-700">{hd}</th>)}</tr></thead>
-                  <tbody>{q.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line">{r.map((c, ci) => <td key={ci} className={cn('tabular px-3 py-2', ci === 0 ? 'font-medium text-ink-900' : 'text-ink-700')}>{c}</td>)}</tr>)}</tbody></table>
-              </div>
-            )}
-            <fieldset className="mt-6 space-y-2.5">
-              <legend className="mb-2 text-[12.5px] text-ink-500">{q.type === 'MULTIPLE' ? 'Select all that apply' : 'Select one answer'}</legend>
-              {q.options.map((opt, i) => {
-                const on = (answers[q.qid] ?? []).includes(i);
-                return (
-                  <label key={i} data-testid={`option-${i}`} className={cn('flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-[15px] transition', on ? 'border-ink-900 bg-brand-50 ring-1 ring-ink-900' : 'border-line bg-white hover:border-ink-300')}>
-                    <input type={q.type === 'MULTIPLE' ? 'checkbox' : 'radio'} name={`q-${q.qid}`} checked={on} onChange={() => choose(i)} className="mt-1 h-4 w-4 accent-[#2D2D2E]" />
-                    <span className="tabular w-5 shrink-0 font-semibold text-ink-400">{String.fromCharCode(65 + i)}.</span><span className="text-ink-900">{opt}</span>
-                  </label>
-                );
+      <div className="relative flex min-h-0 flex-1">
+        {panel && <button type="button" aria-label="Close panel" className="absolute inset-0 z-10 bg-ink-900/30 lg:hidden" onClick={() => setPanel(null)} />}
+
+        {/* ---- question navigation */}
+        <aside aria-label="Question navigation" className={cn('scroll-thin z-20 w-[248px] shrink-0 flex-col overflow-y-auto border-r border-line bg-white xl:w-[264px]', panel === 'nav' ? 'absolute inset-y-0 left-0 flex' : 'hidden lg:flex')}>
+          <div className="border-b border-line px-4 py-3">
+            <div className="flex items-center justify-between text-[12.5px]"><span className="font-medium text-ink-900">Questions</span><span className="tabular text-ink-500" data-testid="progress-count">{answered} of {qs.length} answered</span></div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-line"><div className="h-full bg-brand transition-all" style={{ width: `${(answered / qs.length) * 100}%` }} /></div>
+            <dl className="mt-3 grid grid-cols-3 divide-x divide-line rounded-md border border-line text-center">
+              {([['Answered', answered, 'count-answered'], ['Unanswered', unanswered, 'count-unanswered'], ['Marked', marked.length, 'count-marked']] as const).map(([l, v, t]) => <div key={l} className="px-1 py-1.5"><dd className="tabular text-[15px] font-semibold text-ink-900" data-testid={t}>{v}</dd><dt className="text-[11px] text-ink-500">{l}</dt></div>)}
+            </dl>
+          </div>
+          <div className="px-4 py-3">
+            <label className="block text-[12px] text-ink-500" htmlFor="subject-filter">Subject</label>
+            <select id="subject-filter" value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="subject-filter" className="mt-1 h-9 w-full rounded-md border border-line-strong bg-white px-2 text-[13px] text-ink-900 focus:border-ink-900 focus:outline-none focus:ring-2 focus:ring-brand/40">
+              <option value="">All subjects ({qs.length})</option>
+              {subjects.map((sName) => <option key={sName} value={sName}>{sName} ({qs.filter((x) => x.subject === sName).length})</option>)}
+            </select>
+            <div className="mt-3 grid grid-cols-6 gap-1.5" role="navigation" aria-label="Question numbers">
+              {qs.map((x, i) => {
+                if (subject && x.subject !== subject) return null;
+                const isA = !!answers[x.qid]?.length, isM = marked.includes(x.qid), isC = i === idx;
+                const state = isC ? 'current' : isM ? 'marked' : isA ? 'answered' : 'unanswered';
+                return <button key={x.qid} type="button" onClick={() => { go(i); setPanel(null); }} data-testid={`grid-${i + 1}`} data-state={state} aria-label={`Question ${i + 1}, ${isC ? 'current' : isM ? 'marked for review' : isA ? 'answered' : 'unanswered'}`} aria-current={isC ? 'true' : undefined}
+                  className={cn('tabular relative h-8 rounded border text-[12.5px] font-medium transition-colors', isC ? 'border-ink-900 bg-brand text-ink-900' : isM ? 'border-review bg-review-soft text-review' : isA ? 'border-ink bg-ink text-white' : 'border-line-strong bg-white text-ink-700 hover:bg-surface')}>{i + 1}{isM && isA && !isC && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-ink" />}</button>;
               })}
-            </fieldset>
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" onClick={() => setAnswer(q.qid, [])} disabled={!answers[q.qid]?.length} data-testid="clear-response"><Eraser className="h-4 w-4" />Clear Response</Button>
-                <Button variant="outline" size="sm" onClick={toggleMark} data-testid="mark-review" aria-pressed={marked.includes(q.qid)}>{marked.includes(q.qid) ? <BookmarkCheck className="h-4 w-4 text-review" /> : <Bookmark className="h-4 w-4" />}{marked.includes(q.qid) ? 'Unmark' : 'Mark for Review'}</Button>
-                {a.calculatorAllowed && <Button variant="outline" size="sm" onClick={() => setCalc((c) => !c)} data-testid="open-calculator"><CalcIcon className="h-4 w-4" />Calculator</Button>}
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => go(idx - 1)} disabled={idx === 0} data-testid="prev"><ChevronLeft className="h-4 w-4" />Previous</Button>
-                {idx < qs.length - 1 ? <Button variant="dark" onClick={() => { pushSave(); go(idx + 1); }} data-testid="save-next">Save and Next<ChevronRight className="h-4 w-4" /></Button> : <Button variant="primary" onClick={() => { pushSave(); setConfirm(true); }} data-testid="review-submit">Review and Submit</Button>}
-              </div>
             </div>
-          </Card>
-          {submitError && <Alert tone="error" className="mt-4" title="Submission problem">{submitError}</Alert>}
+          </div>
+          <ul className="mt-auto grid grid-cols-2 gap-x-3 gap-y-1.5 border-t border-line px-4 py-3 text-[11.5px] text-ink-500">
+            {[['border-ink bg-ink', 'Answered'], ['border-ink-900 bg-brand', 'Current'], ['border-review bg-review-soft', 'Marked'], ['border-line-strong bg-white', 'Unanswered']].map(([c, l]) => <li key={l} className="flex items-center gap-1.5"><span className={cn('h-2.5 w-2.5 rounded-sm border', c)} />{l}</li>)}
+          </ul>
+        </aside>
+
+        {/* ---- question */}
+        <main className="flex min-w-0 flex-1 flex-col bg-white">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-2.5 lg:px-8">
+            <p className="text-[13px] font-semibold text-ink-900">Question <span data-testid="question-number">{idx + 1}</span> <span className="font-normal text-ink-500">of {qs.length}</span></p>
+            <span className="text-ink-300">/</span>
+            <p className="text-[13px] text-ink-700" data-testid="question-subject">{q.subject}</p>
+            <span className="tabular text-[12.5px] text-ink-500">{q.marks} mark{q.marks === 1 ? '' : 's'}</span>
+            {curMarked && <span className="rounded border border-review/30 bg-review-soft px-1.5 py-px text-[11.5px] font-medium text-review">Marked for review</span>}
+            <div className="ml-auto flex items-center gap-1">
+              {a.calculatorAllowed && <Button variant="ghost" size="sm" onClick={() => setCalc((c) => !c)} data-testid="open-calculator"><CalcIcon className="h-4 w-4" /><span className="hidden xl:inline">Calculator</span><span className="sr-only xl:hidden">Calculator</span></Button>}
+              <Button variant="ghost" size="sm" onClick={() => setShowRules(true)} data-testid="open-instructions"><FileText className="h-4 w-4" /><span className="hidden xl:inline">Instructions</span><span className="sr-only xl:hidden">Instructions</span></Button>
+            </div>
+          </div>
+
+          <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-5 py-6 lg:px-8" ref={scrollRef}>
+            <div className="mx-auto max-w-[760px]">
+              <p className="whitespace-pre-line text-[15.5px] leading-[1.65] text-ink-900" data-testid="question-text">{q.text}</p>
+              {q.table && (
+                <div className="scroll-thin mt-4 overflow-x-auto rounded-md border border-line">
+                  <table className="w-full text-[13px]"><thead><tr className="bg-surface">{q.table.headers.map((hd) => <th key={hd} className="tabular px-3 py-2 text-left text-[12px] font-medium text-ink-700">{hd}</th>)}</tr></thead>
+                    <tbody>{q.table.rows.map((r, ri) => <tr key={ri} className="border-t border-line">{r.map((c, ci) => <td key={ci} className={cn('tabular px-3 py-2', ci === 0 ? 'font-medium text-ink-900' : 'text-ink-700')}>{c}</td>)}</tr>)}</tbody></table>
+                </div>
+              )}
+              <fieldset className="mt-6 space-y-2">
+                <legend className="mb-2 text-[12.5px] text-ink-500">{q.type === 'MULTIPLE' ? 'Select all that apply' : 'Select one answer'}</legend>
+                {q.options.map((opt, i) => {
+                  const on = (answers[q.qid] ?? []).includes(i);
+                  return (
+                    <label key={i} data-testid={`option-${i}`} className={cn('flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 text-[14.5px] transition-colors', on ? 'border-ink-900 bg-brand-50' : 'border-line-strong bg-white hover:bg-surface')}>
+                      <input type={q.type === 'MULTIPLE' ? 'checkbox' : 'radio'} name={`q-${q.qid}`} checked={on} onChange={() => choose(i)} className="sr-only" />
+                      <span aria-hidden className={cn('tabular mt-px flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded border text-[12px] font-semibold', on ? 'border-ink-900 bg-brand text-ink-900' : 'border-line-strong text-ink-500')}>{String.fromCharCode(65 + i)}</span>
+                      <span className="leading-relaxed text-ink-900">{opt}</span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+              {submitError && <Alert tone="error" className="mt-5" title="Submission problem">{submitError}</Alert>}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-3 py-2.5 sm:px-5 xl:px-8">
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={toggleMark} data-testid="mark-review" aria-pressed={curMarked}>{curMarked ? <BookmarkCheck className="h-4 w-4 text-review" /> : <Bookmark className="h-4 w-4" />}<span className="whitespace-nowrap">{curMarked ? 'Unmark' : 'Mark for Review'}</span></Button>
+              <Button variant="ghost" size="sm" onClick={() => setAnswer(q.qid, [])} disabled={!answers[q.qid]?.length} data-testid="clear-response"><Eraser className="h-4 w-4" /><span className="hidden whitespace-nowrap sm:inline">Clear<span className="hidden xl:inline"> Response</span></span><span className="sr-only sm:hidden">Clear response</span></Button>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => go(idx - 1)} disabled={idx === 0} data-testid="prev"><ChevronLeft className="h-4 w-4" /><span className="hidden sm:inline">Previous</span><span className="sr-only sm:hidden">Previous</span></Button>
+              {idx < qs.length - 1 ? <Button variant="primary" size="sm" onClick={() => { pushSave(); go(idx + 1); }} data-testid="save-next"><span className="whitespace-nowrap">Save and Next</span><ChevronRight className="h-4 w-4" /></Button> : <Button variant="primary" size="sm" onClick={() => { pushSave(); setConfirm(true); }} data-testid="review-submit">Save and Review</Button>}
+            </div>
+          </div>
         </main>
 
-        <aside className="space-y-4">
-          <Card className="overflow-hidden">
-            <div className="relative aspect-video bg-ink-900">
-              <video ref={videoRef} muted playsInline autoPlay className={cn('h-full w-full -scale-x-100 object-cover', cam !== 'on' && 'hidden')} aria-label="Your webcam preview" />
-              {cam !== 'on' && <div className="flex h-full flex-col items-center justify-center gap-1 text-white/60"><CameraOff className="h-6 w-6" /><p className="text-[12px]">{cam === 'lost' ? 'Camera disconnected' : 'Camera not enabled (preview)'}</p></div>}
-              {cam === 'on' && <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />Live self-view</span>}
+        {/* ---- proctoring */}
+        <aside aria-label="Proctoring" className={cn('scroll-thin z-20 w-[248px] shrink-0 flex-col overflow-y-auto border-l border-line bg-white xl:w-[280px]', panel === 'proctor' ? 'absolute inset-y-0 right-0 flex' : 'hidden lg:flex')}>
+          <div className="border-b border-line p-3">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-ink-900">
+              <video ref={videoRef} muted playsInline autoPlay className={cn('h-full w-full -scale-x-100 object-cover', cam !== 'on' && 'hidden')} aria-label="Your webcam preview" data-testid="webcam-preview" />
+              {cam !== 'on' && <div className="flex h-full flex-col items-center justify-center gap-1.5 px-3 text-center text-white/60"><VideoOff className="h-5 w-5" /><p className="text-[12px]">{cam === 'lost' ? 'Camera disconnected' : cam === 'muted' ? 'Camera feed interrupted' : 'Camera not enabled'}</p></div>}
+              {cam === 'on' && <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] text-white"><span className="h-1.5 w-1.5 rounded-full bg-red-500" />Self-view</span>}
             </div>
-            {DEMO_MODE && <p className="border-t border-line px-3 py-2 text-[11.5px] leading-snug text-ink-500">Preview: the camera feed is not recorded or uploaded. AI face analysis needs the production proctoring service.</p>}
-          </Card>
-          <Card className="p-4">
-            <div className="flex items-center justify-between text-[13px]"><p className="font-semibold text-ink-900">Progress</p><p className="tabular text-ink-500" data-testid="progress-count">{answered} of {qs.length} answered</p></div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-success transition-all" style={{ width: `${(answered / qs.length) * 100}%` }} /></div>
-            <div className="mt-4 grid grid-cols-8 gap-1.5 lg:grid-cols-6" role="navigation" aria-label="Question navigation">
-              {qs.map((x, i) => {
-                const isA = !!answers[x.qid]?.length, isM = marked.includes(x.qid), isC = i === idx;
-                return <button key={x.qid} onClick={() => go(i)} data-testid={`grid-${i + 1}`} data-state={isC ? 'current' : isM ? 'marked' : isA ? 'answered' : 'unanswered'} aria-label={`Question ${i + 1}, ${isC ? 'current' : isM ? 'marked for review' : isA ? 'answered' : 'unanswered'}`} aria-current={isC ? 'true' : undefined}
-                  className={cn('tabular relative h-9 rounded-md text-[12.5px] font-semibold transition', isC ? 'bg-brand text-ink-900 ring-2 ring-ink-900' : isM ? 'bg-review text-white' : isA ? 'bg-success text-white' : 'bg-line/80 text-ink-700 hover:bg-line')}>{i + 1}{isM && isA && !isC && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-success ring-1 ring-white" />}</button>;
-              })}
-            </div>
-            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px] text-ink-700">
-              {[['bg-success', `Answered (${answered})`], ['bg-brand', 'Current'], ['bg-review', `Marked (${marked.length})`], ['bg-line', `Unanswered (${qs.length - answered})`]].map(([c, l]) => <li key={l} className="flex items-center gap-2"><span className={cn('h-3 w-3 rounded-sm', c)} />{l}</li>)}
-            </ul>
-          </Card>
-          <Card className="p-4 text-[12.5px]">
-            <p className="text-[13px] font-semibold text-ink-900">Security status</p>
-            <ul className="mt-2 space-y-1.5 text-ink-700">
-              <li className="flex justify-between"><span>Events recorded</span><span className="tabular font-semibold" data-testid="security-count">{events}</span></li>
-              <li className="flex justify-between"><span>Full screen</span><span className="font-semibold">{!p.requireFullscreen ? 'Not required' : !fsSupported ? 'Unavailable' : needFs ? 'Exited' : 'Active'}</span></li>
-              <li className="flex justify-between"><span>Secure browser</span><span className="font-semibold text-ink-400">Not in preview</span></li>
-            </ul>
-            <p className="mt-2 leading-snug text-ink-400">Events are reviewed by a person. A flag is not proof of malpractice.</p>
-          </Card>
+            <dl className="mt-3 space-y-1.5 text-[12.5px]">
+              <Row label="Camera"><Dot tone={cam === 'on' ? 'ok' : cam === 'off' ? 'idle' : 'bad'} data-testid="camera-status">{cam === 'on' ? 'Connected' : cam === 'lost' ? 'Disconnected' : cam === 'muted' ? 'Interrupted' : 'Not enabled'}</Dot></Row>
+              <Row label="Microphone"><Dot tone={mic === 'on' ? 'ok' : mic === 'off' ? 'idle' : 'bad'} data-testid="mic-status">{mic === 'on' ? 'Connected' : mic === 'lost' ? 'Disconnected' : mic === 'muted' ? 'Muted' : 'Not enabled'}</Dot></Row>
+              <Row label="Full screen"><span className="text-ink-900">{fsState}</span></Row>
+              <Row label="Secure browser"><span className="text-ink-500">Not in use</span></Row>
+            </dl>
+          </div>
+          <div className="flex-1 p-3">
+            <div className="flex items-center justify-between text-[12.5px]"><p className="font-medium text-ink-900">Security alerts</p><span className="tabular text-ink-500"><span data-testid="security-count">{events}</span> recorded</span></div>
+            {alerts.length === 0 ? <p className="mt-2 text-[12.5px] text-ink-500">No alerts in this session.</p> : (
+              <ul className="mt-2 divide-y divide-line rounded-md border border-line" data-testid="security-alerts">
+                {alerts.map((e) => <li key={e.id} className="flex items-start gap-2 px-2.5 py-1.5 text-[12px]"><span className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', e.severity === 'HIGH' || e.severity === 'CRITICAL' ? 'bg-danger' : 'bg-warning')} /><span className="min-w-0 flex-1 truncate text-ink-900" title={e.detail}>{EVENT_LABEL[e.type] ?? e.type}</span><span className="tabular shrink-0 text-ink-500">{new Date(e.at).toLocaleTimeString('en-IN', { hour12: false, timeZone: 'Asia/Kolkata' })}</span></li>)}
+              </ul>
+            )}
+          </div>
+          <p className="border-t border-line px-3 py-2.5 text-[11.5px] leading-snug text-ink-500">Alerts are reviewed by a person and are not proof of malpractice. {DEMO_MODE ? 'Demo: the camera and microphone feeds are not recorded or uploaded, and no AI analysis runs.' : ''}</p>
         </aside>
       </div>
 
-      <footer className="sticky bottom-0 z-20 border-t border-line bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Button variant="ghost" size="sm" onClick={() => setShowRules(true)}><FileText className="h-4 w-4" />Examination Instructions</Button>
-          <p className="text-[12.5px] text-ink-500" data-testid="last-saved" data-save={save}>{save === 'saving' ? 'Saving…' : save === 'offline' ? 'Saved on this device. Waiting for connection.' : savedAt ? `Last saved ${fmtTime(savedAt)}` : 'Answers save automatically'}</p>
-          <Button variant="primary" className="ml-auto" onClick={() => setConfirm(true)} loading={!!submitting} data-testid="submit-exam">Submit Assessment</Button>
-        </div>
+      {/* ---- status bar */}
+      <footer className="z-30 flex h-8 shrink-0 items-center gap-4 border-t border-line bg-white px-3 text-[12px] text-ink-500 sm:px-4">
+        <p className="flex min-w-0 items-center gap-1.5" data-testid="last-saved" data-save={save}><span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', save === 'offline' ? 'bg-warning' : save === 'saving' ? 'bg-ink-300' : 'bg-success')} /><span className="truncate">{saveText}</span></p>
+        <p className="tabular ml-auto hidden sm:block">{answered} answered, {unanswered} unanswered, {marked.length} marked</p>
+        <p className="tabular hidden md:block">{Math.round((answered / qs.length) * 100)}% complete</p>
+        <Dot tone={online ? 'ok' : 'bad'}>{online ? 'Connected' : 'Offline'}</Dot>
       </footer>
 
       <Calculator open={calc} onClose={() => setCalc(false)} />
 
       <Dialog open={confirm} onClose={() => setConfirm(false)} title="Submit your assessment?" description="You have one attempt. After submitting you cannot change your answers."
         footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Keep working</Button><Button variant="primary" onClick={() => submit(false)} data-testid="confirm-submit">Submit now</Button></>}>
-        <dl className="grid grid-cols-3 gap-3 text-center">
-          {[['Answered', answered, 'text-success'], ['Unanswered', qs.length - answered, 'text-ink-900'], ['Marked for review', marked.length, 'text-review']].map(([l, v, c]) => <div key={l as string} className="rounded-lg border border-line bg-surface/60 p-3"><dd className={cn('tabular text-2xl font-bold', c as string)}>{v}</dd><dt className="text-[12px] text-ink-500">{l}</dt></div>)}
+        <dl className="grid grid-cols-3 divide-x divide-line rounded-md border border-line text-center">
+          {[['Answered', answered], ['Unanswered', unanswered], ['Marked for review', marked.length]].map(([l, v]) => <div key={l as string} className="px-2 py-3"><dd className="tabular text-xl font-semibold text-ink-900">{v}</dd><dt className="mt-0.5 text-[12px] text-ink-500">{l}</dt></div>)}
         </dl>
-        {qs.length - answered > 0 && <Alert tone="warning" className="mt-4">{qs.length - answered} question{qs.length - answered > 1 ? 's are' : ' is'} unanswered. {a.negativeMarking > 0 ? '' : 'There is no negative marking.'}</Alert>}
-        <p className="mt-3 text-[12.5px] text-ink-500">Time remaining: <span className="tabular font-semibold text-ink-900">{timeText}</span></p>
+        {unanswered > 0 && <Alert tone="warning" className="mt-4">{unanswered} question{unanswered > 1 ? 's are' : ' is'} unanswered. {a.negativeMarking > 0 ? '' : 'There is no negative marking.'}</Alert>}
+        <p className="mt-3 text-[12.5px] text-ink-500">Time remaining: <span className="tabular font-medium text-ink-900">{timeText}</span></p>
       </Dialog>
 
       <Dialog open={showRules} onClose={() => setShowRules(false)} title="Examination instructions" footer={<Button variant="dark" onClick={() => setShowRules(false)}>Back to assessment</Button>}>
-        <ol className="space-y-2 text-sm leading-relaxed text-ink-700">{EXAM_RULES.map((r, i) => <li key={r} className="flex gap-2"><span className="tabular font-semibold text-ink-900">{i + 1}.</span>{r}</li>)}</ol>
+        <ol className="space-y-2 text-[13.5px] leading-relaxed text-ink-700">{EXAM_RULES.map((r, i) => <li key={r} className="flex gap-2"><span className="tabular font-medium text-ink-900">{i + 1}.</span>{r}</li>)}</ol>
         <p className="mt-3 text-[12.5px] text-ink-500">The timer continues while this window is open.</p>
       </Dialog>
 
       <Dialog open={warn} onClose={() => setWarn(false)} title="Security warning" footer={<Button variant="dark" onClick={() => setWarn(false)} data-testid="ack-warning">I understand</Button>}>
-        <p className="text-sm leading-relaxed text-ink-700">{events} security events have been recorded in this attempt. Please stay in full screen on this tab. If events continue, your attempt will be sent for a manual review before your report is released.</p>
+        <p className="text-[13.5px] leading-relaxed text-ink-700">{events} security events have been recorded in this attempt. Please stay in full screen on this tab. If events continue, your attempt will be sent for a manual review before your report is released.</p>
         <p className="mt-2 text-[12.5px] text-ink-500">This is a warning, not a penalty. Your score is not affected by this message.</p>
       </Dialog>
 
       {needFs && !submitting && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/90 p-6" role="alertdialog" aria-modal="true" aria-label="Return to full screen">
-          <Card className="max-w-md p-7 text-center"><Maximize className="mx-auto h-9 w-9 text-ink-900" /><h2 className="mt-3 text-lg font-bold">Return to full screen to continue</h2><p className="mt-2 text-sm text-ink-500">The assessment must stay in full screen. The timer is still running.</p>
-            <Button variant="primary" className="mt-5" onClick={async () => { const ok = await enterFullscreen(); if (!ok) record('FULLSCREEN_EXIT', 'Full screen could not be restored in this browser.', 'fs-unavailable'); setNeedFs(false); }} data-testid="reenter-fullscreen">Enter full screen</Button></Card>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/85 p-6" role="alertdialog" aria-modal="true" aria-label="Return to full screen">
+          <Card className="max-w-sm p-6 text-center"><Maximize className="mx-auto h-7 w-7 text-ink-900" /><h2 className="mt-3 text-[16px] font-semibold text-ink-900">Return to full screen to continue</h2><p className="mt-1.5 text-[13px] text-ink-500">The assessment must stay in full screen. The timer is still running.</p>
+            <Button variant="primary" className="mt-4" onClick={async () => { const ok = await enterFullscreen(); if (!ok) record('FULLSCREEN_EXIT', 'Full screen could not be restored in this browser.', 'fs-unavailable'); setNeedFs(false); }} data-testid="reenter-fullscreen">Enter full screen</Button></Card>
         </div>
       )}
       {submitting && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/90" role="status"><div className="text-center"><div className="mx-auto h-9 w-9 animate-spin rounded-full border-[3px] border-line border-t-ink-900" /><p className="mt-4 text-sm font-semibold text-ink-900">{submitting === 'auto' ? 'Time is up. Submitting your answers…' : 'Submitting your assessment…'}</p><p className="mt-1 text-[13px] text-ink-500">Please do not close this window.</p></div></div>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-white/95" role="status"><div className="text-center"><div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-line border-t-ink-900" /><p className="mt-4 text-[14px] font-medium text-ink-900">{submitting === 'auto' ? 'Time is up. Submitting your answers…' : 'Submitting your assessment…'}</p><p className="mt-1 text-[13px] text-ink-500">Please do not close this window.</p></div></div>
       )}
     </div>
   );
+}
+
+const DOT = { ok: 'bg-success', warn: 'bg-warning', bad: 'bg-danger', idle: 'bg-ink-300' } as const;
+function Dot({ tone, children, className, ...rest }: { tone: keyof typeof DOT; children: React.ReactNode; className?: string } & React.HTMLAttributes<HTMLSpanElement>) {
+  return <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap', tone === 'bad' ? 'text-danger' : 'text-ink-700', className)} {...rest}><span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', DOT[tone])} />{children}</span>;
+}
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="flex items-center justify-between gap-2"><dt className="text-ink-500">{label}</dt><dd>{children}</dd></div>;
 }
 
 export default function ExamPage() {

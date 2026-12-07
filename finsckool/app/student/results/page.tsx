@@ -1,10 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { CheckCircle2, CircleSlash, Clock, Lock, Target, XCircle } from 'lucide-react';
-import { Alert, Card, CardBody, CardHeader, PageHeader, StatCard, StatusBadge, buttonClass } from '@/components/ui';
-import { ReportLocked, StudentGate } from '@/components/assessment/student-bits';
-import { ScoreBars } from '@/components/assessment/report-bits';
-import { ScoreRing } from '@/components/assessment/score-ring';
+import { MetricStrip, PageHeader, Section, StatusBadge, buttonClass } from '@/components/ui';
+import { BandScale, Locked, ScoreTable, StudentGate } from '@/components/student/bits';
 import { journeyState } from '@/hooks/use-student';
 import { cn, fmtDateTime, fmtDuration, titleCase } from '@/lib/utils';
 
@@ -13,44 +10,41 @@ export default function Results() {
     <StudentGate>
       {({ db, student, attempt, reportReleased }) => {
         const r = attempt?.result;
-        if (!reportReleased || !r) return (<div className="space-y-6"><PageHeader title="Assessment Results" /><ReportLocked state={journeyState(student)} /></div>);
-        const disclose = db.settings.assessment.discloseAnswers;
+        if (!reportReleased || !r) return (<div><PageHeader title="Results" /><Locked state={journeyState(student)} /></div>);
+        const a = db.settings.assessment;
         return (
-          <div className="space-y-6">
-            <PageHeader title="Assessment Results" description={`${db.settings.assessment.name} · submitted ${fmtDateTime(r.submittedAt)}`} actions={<Link href="/student/career-report" className={buttonClass('primary', 'md')}>Open Career Readiness Report</Link>} />
-            <Card className="p-6">
-              <div className="flex flex-wrap items-center gap-6">
-                <ScoreRing value={r.scorePct} size={132} label="Overall" />
-                <div className="min-w-0 flex-1">
-                  <p className="eyebrow">Provisional screening category</p>
-                  <h2 className="mt-1 text-xl font-bold" data-testid="result-category">{r.category.label}</h2>
-                  <p className="mt-1 max-w-xl text-sm text-ink-500">{db.settings.assessment.categories.find((c) => c.key === r.category.key)?.description}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-500"><span>Security review:</span><StatusBadge status={student.securityStatus} />{r.autoSubmitted && <span className="rounded-full bg-surface px-2 py-0.5">Auto-submitted at time limit</span>}</div>
+          <div>
+            <PageHeader title="Results" description={`${a.name}. Submitted ${fmtDateTime(r.submittedAt)}.`} actions={<Link href="/student/career-report" className={buttonClass('primary', 'md')}>Open Career Report</Link>} />
+            <MetricStrip items={[
+              { label: 'Overall score', value: `${r.scorePct}%` },
+              { label: 'Marks', value: <span data-testid="result-marks">{r.marksAwarded} / {r.totalMarks}</span> },
+              { label: 'Correct', value: r.correct }, { label: 'Incorrect', value: r.incorrect }, { label: 'Unanswered', value: r.unanswered },
+              { label: 'Time taken', value: fmtDuration(r.timeTakenSec), hint: r.autoSubmitted ? 'Submitted automatically at time limit' : undefined },
+            ]} />
+
+            <Section title="Screening outcome" className="mt-5" actions={<span className="flex items-center gap-2 text-[12.5px] text-ink-500">Security review <StatusBadge status={student.securityStatus} /></span>}>
+              <p className="text-[15px] font-semibold text-ink-900" data-testid="result-category">{r.category.label}</p>
+              <p className="mt-0.5 max-w-2xl text-[13px] text-ink-500">{a.categories.find((c) => c.key === r.category.key)?.description}</p>
+              <div className="mt-4"><BandScale score={r.scorePct} /></div>
+            </Section>
+
+            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+              <Section title="Subject-wise performance" flush><ScoreTable rows={r.bySubject} head="Subject" /></Section>
+              <Section title="Difficulty-wise performance" flush>
+                <ScoreTable rows={r.byDifficulty} head="Difficulty" labelFor={titleCase} />
+                <p className="border-t border-line px-4 py-3 text-[12.5px] leading-relaxed text-ink-500">Scores are calculated on the server from your submitted answers. {a.negativeMarking > 0 ? `${a.negativeMarking} mark is deducted for each incorrect answer.` : 'There is no negative marking.'} Tick marks on each bar show the 60% and 80% thresholds.</p>
+              </Section>
+            </div>
+
+            <Section title="Question-level outcomes" className="mt-5" description={a.discloseAnswers ? 'Whether each question was answered correctly. Answer keys are not shown.' : undefined}>
+              {a.discloseAnswers ? (<>
+                <div className="grid grid-cols-10 gap-1 sm:grid-cols-[repeat(25,minmax(0,1fr))]">
+                  {r.outcomes.map((o) => <span key={o.n} title={`Q${o.n}: ${o.subject}, ${o.outcome.toLowerCase()}`} className={cn('tabular flex h-7 items-center justify-center rounded border text-[11.5px] font-medium', o.outcome === 'CORRECT' ? 'border-ink bg-ink text-white' : o.outcome === 'INCORRECT' ? 'border-danger bg-danger-soft text-danger' : 'border-line bg-white text-ink-400')}>{o.n}</span>)}
                 </div>
-              </div>
-            </Card>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-              <StatCard label="Marks" value={<span data-testid="result-marks">{r.marksAwarded} / {r.totalMarks}</span>} icon={Target} tone="brand" />
-              <StatCard label="Correct" value={r.correct} icon={CheckCircle2} tone="green" />
-              <StatCard label="Incorrect" value={r.incorrect} icon={XCircle} tone="red" />
-              <StatCard label="Unanswered" value={r.unanswered} icon={CircleSlash} />
-              <StatCard label="Time taken" value={fmtDuration(r.timeTakenSec)} icon={Clock} />
-            </div>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card><CardHeader title="Subject-wise performance" /><CardBody><ScoreBars rows={r.bySubject} /></CardBody></Card>
-              <Card><CardHeader title="Difficulty-wise performance" /><CardBody><ScoreBars rows={r.byDifficulty} labelFor={titleCase} /><p className="mt-5 text-[12.5px] leading-relaxed text-ink-500">Scores are calculated on the server from your submitted answers. {db.settings.assessment.negativeMarking > 0 ? `${db.settings.assessment.negativeMarking} mark is deducted for each incorrect answer.` : 'There is no negative marking.'}</p></CardBody></Card>
-            </div>
-            <Card>
-              <CardHeader title="Question-level outcomes" description={disclose ? 'Whether each question was answered correctly. Answer keys are not shown.' : undefined} />
-              <CardBody>
-                {disclose ? (
-                  <div className="grid grid-cols-10 gap-1.5 sm:grid-cols-[repeat(25,minmax(0,1fr))]">
-                    {r.outcomes.map((o) => <span key={o.n} title={`Q${o.n}: ${o.subject} · ${o.outcome.toLowerCase()}`} className={cn('tabular flex h-8 items-center justify-center rounded-md text-[11.5px] font-semibold', o.outcome === 'CORRECT' ? 'bg-success text-white' : o.outcome === 'INCORRECT' ? 'bg-danger text-white' : 'bg-line text-ink-700')}>{o.n}</span>)}
-                  </div>
-                ) : <Alert tone="info" title="Question-level details are not disclosed"><span className="flex gap-2"><Lock className="mt-0.5 hidden h-4 w-4" />To protect the reusable question bank, individual questions and answer keys are not shown after the assessment. Your subject-wise and difficulty-wise performance above reflects every answer you submitted.</span></Alert>}
-              </CardBody>
-            </Card>
-            <p className="text-[12.5px] leading-relaxed text-ink-400">Categories are provisional internal screening categories based on one assessment. They are not a universal employer eligibility standard.</p>
+                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-ink-500"><span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-ink align-middle" />Correct</span><span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm border border-danger bg-danger-soft align-middle" />Incorrect</span><span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm border border-line align-middle" />Unanswered</span></p>
+              </>) : <p className="max-w-3xl text-[13px] leading-relaxed text-ink-500">To protect the reusable question bank, individual questions and answer keys are not shown after the assessment. The subject-wise and difficulty-wise tables above reflect every answer you submitted.</p>}
+            </Section>
+            <p className="mt-4 text-[12.5px] leading-relaxed text-ink-500">Outcomes are provisional internal screening categories based on one assessment. They are not a universal employer eligibility standard and say nothing final about your career prospects.</p>
           </div>
         );
       }}

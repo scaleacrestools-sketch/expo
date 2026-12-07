@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Download, RefreshCw } from 'lucide-react';
 import type { Application, Attempt, Booking, DemoDB, NotificationLog, Payment, Student } from '@/types';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Checkbox, DemoBadge, Dialog, EmptyState, Field, Input, KeyValue, Progress, Select, StatusBadge, Textarea, buttonClass, useToast } from '@/components/ui';
-import { useActor } from '@/hooks/use-session';
+import { useActor, useSession } from '@/hooks/use-session';
+import { hasPermission } from '@/config/permissions';
 import { bookCounselling, enrollStudent, retryNotification, setTags, updateBooking, updateStudent } from '@/services/mock/actions';
 import { updateEnrollment } from '@/services/mock/actions-admin-core';
 import { DERIVED_TAGS } from '@/features/crm/tags';
@@ -18,7 +19,7 @@ import { fmtDate, fmtDateTime, fmtDuration, inr, lpa, relTime, titleCase } from 
 interface P { db: DemoDB; s: Student }
 const Th = ({ children, right }: { children?: React.ReactNode; right?: boolean }) => <th className={`th ${right ? 'text-right' : ''}`}>{children}</th>;
 function Table({ head, children }: { head: React.ReactNode; children: React.ReactNode }) {
-  return <div className="scroll-thin overflow-x-auto"><table className="w-full min-w-max border-collapse"><thead className="bg-surface/70"><tr>{head}</tr></thead><tbody className="divide-y divide-line">{children}</tbody></table></div>;
+  return <div className="scroll-thin overflow-x-auto"><table className="w-full min-w-max border-collapse"><thead><tr>{head}</tr></thead><tbody className="divide-y divide-line">{children}</tbody></table></div>;
 }
 const latestAttempt = (db: DemoDB, s: Student): Attempt | undefined => db.attempts.find((a) => a.id === s.attemptId) ?? db.attempts.filter((a) => a.studentId === s.id).sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0];
 
@@ -93,6 +94,9 @@ export function PersonalTab({ db, s }: P) {
 // ---------------------------------------------------------------- Payments
 export function PaymentsTab({ db, s }: P) {
   const [refund, setRefund] = React.useState<Payment | null>(null);
+  const { session } = useSession();
+  // Refunds are a Super Admin responsibility. The same rule is enforced by the server for the production refund endpoint.
+  const canRefund = hasPermission(session?.role, 'refunds', 'approve');
   const rows = db.payments.filter((p) => p.studentId === s.id).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   return (
     <Card className="overflow-hidden">
@@ -107,13 +111,14 @@ export function PaymentsTab({ db, s }: P) {
               <td className="td whitespace-nowrap text-ink-500">{fmtDateTime(p.createdAt)}</td><td className="td whitespace-nowrap text-ink-500">{fmtDateTime(p.capturedAt)}</td>
               <td className="td"><span className="flex justify-end gap-1.5">
                 {(p.status === 'CAPTURED' || p.status === 'REFUNDED') && <Button variant="ghost" size="sm" onClick={() => downloadReceipt(s, p)}><Download className="h-3.5 w-3.5" />Receipt</Button>}
-                {p.status === 'CAPTURED' && <Button variant="outline" size="sm" onClick={() => setRefund(p)}>Mark refunded</Button>}
+                {canRefund && p.status === 'CAPTURED' && <Button variant="outline" size="sm" onClick={() => setRefund(p)}>Mark refunded</Button>}
               </span></td>
             </tr>
           ))}
         </Table>
       )}
-      <RefundDialog db={db} payment={refund} onClose={() => setRefund(null)} />
+      {!canRefund && rows.length > 0 && <p className="border-t border-line px-4 py-2.5 text-[12.5px] text-ink-500">Refunds are processed by a Super Admin from the finance module.</p>}
+      {canRefund && <RefundDialog db={db} payment={refund} onClose={() => setRefund(null)} />}
     </Card>
   );
 }

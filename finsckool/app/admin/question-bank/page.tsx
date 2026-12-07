@@ -1,14 +1,14 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Archive, ArchiveRestore, BookOpen, Bot, Check, CheckCircle2, Copy, Download, Eye, EyeOff, FileUp, History, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Archive, ArchiveRestore, Check, Copy, Download, Eye, EyeOff, FileUp, History, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import type { Blueprint, Difficulty, Question } from '@/types';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Dialog, EmptyState, PageHeader, PageSkeleton, StatCard, StatusBadge, Tabs, buttonClass, useToast } from '@/components/ui';
+import { Alert, Button, ConfirmDialog, Drawer, MetricStrip, PageHeader, PageSkeleton, Section, Segmented, Tabs, buttonClass, useToast } from '@/components/ui';
 import { DataTable, type Column, type Filter } from '@/components/ui/data-table';
 import { useActor } from '@/hooks/use-session';
 import { useTab } from '@/hooks/use-tab';
 import { allocate, eligible, generatePaper } from '@/features/assessments/engine';
-import { ALL_SUBJECTS, DIFF_LABEL, DIFF_TONE, TYPE_LABEL, dedupeKey, useQuestionBank } from '@/features/questions/use-question-bank';
+import { ALL_SUBJECTS, DIFF_LABEL, TYPE_LABEL, dedupeKey, useQuestionBank } from '@/features/questions/use-question-bank';
 import { deleteQuestions, patchQuestions, saveQuestion } from '@/services/mock/actions';
 import { addQuestions } from '@/services/mock/actions-content';
 import { cn, downloadFile, fmtDate, fmtDateTime, toCsv } from '@/lib/utils';
@@ -19,7 +19,16 @@ import { ImportDialog, questionToCsvRow, type ImportRow } from './import-dialog'
 const TABS = ['questions', 'archived', 'coverage'] as const;
 const DIFFS: Difficulty[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 const SOURCE_LABEL: Record<string, string> = { SEED: 'Seed bank', MANUAL: 'Manual', AI: 'AI generated', IMPORT: 'Imported' };
-const SOURCE_TONE = { SEED: 'slate', MANUAL: 'blue', AI: 'purple', IMPORT: 'indigo' } as const;
+const REVIEW: Record<Question['reviewStatus'], { label: string; dot: string }> = { PENDING: { label: 'Pending review', dot: 'bg-warning' }, APPROVED: { label: 'Approved', dot: 'bg-success' }, REJECTED: { label: 'Rejected', dot: 'bg-danger' } };
+const Dot = ({ cls, children }: { cls: string; children: React.ReactNode }) => <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><span className={cn('h-1.5 w-1.5 rounded-full', cls)} aria-hidden />{children}</span>;
+function QuestionState({ q }: { q: Question }) {
+  return (
+    <div className="leading-5">
+      <Dot cls={REVIEW[q.reviewStatus].dot}>{REVIEW[q.reviewStatus].label}</Dot>
+      <span className="block text-[12px] text-ink-500">{q.archived ? 'Archived' : q.published ? 'Published' : 'Unpublished'}</span>
+    </div>
+  );
+}
 const newId = (p: string) => `Q-${p}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 const DAY = 86_400_000;
 const ageBucket = (iso: string) => { const d = Date.now() - Date.parse(iso); return d <= 7 * DAY ? '7' : d <= 30 * DAY ? '30' : 'older'; };
@@ -28,14 +37,13 @@ type Editing = { mode: 'create' | 'edit' | 'duplicate'; form: QuestionDraftForm;
 
 function Coverage({ blueprints, questions }: { blueprints: Blueprint[]; questions: Question[] }) {
   const active = questions.filter((q) => !q.archived);
-  const bySubject = ALL_SUBJECTS.map((s) => {
+  const bySubject = [...new Set([...ALL_SUBJECTS, ...active.map((q) => q.subject)])].map((s) => {
     const all = active.filter((q) => q.subject === s);
     return { s, total: all.length, ready: all.filter((q) => q.published && q.reviewStatus === 'APPROVED').length, pending: all.filter((q) => q.reviewStatus === 'PENDING').length };
   }).filter((r) => r.total > 0);
-  const extra = [...new Set(active.map((q) => q.subject))].filter((s) => !ALL_SUBJECTS.includes(s));
+  const max = Math.max(1, ...bySubject.map((x) => x.total));
   return (
     <div className="space-y-5">
-      <Alert tone="info" title="What coverage means">A question counts towards coverage only when it is approved, published and not archived. In this preview the live examination draws from the server seed bank, so questions you add here appear in coverage and the sample paper, and go live once the production database is connected.</Alert>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {blueprints.map((bp) => {
           const pool = eligible(questions, bp.audience);
@@ -43,50 +51,48 @@ function Coverage({ blueprints, questions }: { blueprints: Blueprint[]; question
           let ok = true; let message = '';
           try { generatePaper(questions, bp, 1); } catch (e) { ok = false; message = e instanceof Error ? e.message : 'Not enough questions.'; }
           return (
-            <Card key={bp.id} className="min-w-0">
-              <CardHeader title={`Blueprint: ${bp.name}`} description="Required by the blueprint versus available in the bank." action={ok ? <Badge tone="green" dot>Paper can be generated</Badge> : <Badge tone="red" dot>Coverage gap</Badge>} />
-              <CardBody className="pt-3">
-                {!ok && <Alert tone="error" className="mb-3">{message}</Alert>}
-                <div className="scroll-thin overflow-x-auto">
-                  <table className="w-full min-w-[480px] border-collapse text-sm" data-testid={`coverage-${bp.audience}`}>
-                    <thead><tr className="border-b border-line"><th className="th pl-0">Subject</th>{DIFFS.map((d) => <th key={d} className="th text-right">{DIFF_LABEL[d]}</th>)}<th className="th pr-0 text-right">Total</th></tr></thead>
-                    <tbody className="divide-y divide-line">
-                      {bp.subjects.map((s) => {
-                        const quota = allocate(s.count, weights);
-                        const inSubj = pool.filter((q) => q.subject === s.subject);
-                        return (
-                          <tr key={s.subject}>
-                            <td className="td pl-0 font-medium text-ink-900">{s.subject}</td>
-                            {DIFFS.map((d, i) => { const have = inSubj.filter((q) => q.difficulty === d).length; return <td key={d} className="td tabular whitespace-nowrap text-right"><span className={cn(have < quota[i] ? 'font-semibold text-warning' : 'text-ink-900')}>{have}</span><span className="text-ink-400"> / {quota[i]}</span></td>; })}
-                            <td className="td tabular whitespace-nowrap pr-0 text-right"><span className={cn('font-semibold', inSubj.length < s.count ? 'text-danger' : 'text-success')}>{inSubj.length}</span><span className="text-ink-400"> / {s.count}</span></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                <p className="mt-3 text-xs text-ink-400">Available / required. Amber means a difficulty band is short and is back-filled from the same subject. Red means the subject quota cannot be met.</p>
-              </CardBody>
-            </Card>
+            <Section key={bp.id} className="min-w-0 overflow-hidden" flush title={`Blueprint: ${bp.name}`} description="Available in the bank / required by the blueprint."
+              actions={<Dot cls={ok ? 'bg-success' : 'bg-danger'}><span className="text-[13px] text-ink-900">{ok ? 'Paper can be generated' : 'Coverage gap'}</span></Dot>}>
+              {!ok && <p role="alert" className="border-b border-line px-4 py-2 text-[12.5px] text-danger">{message}</p>}
+              <div className="scroll-thin overflow-x-auto">
+                <table className="w-full min-w-[480px] border-collapse" data-testid={`coverage-${bp.audience}`}>
+                  <thead><tr className="border-b border-line"><th className="th">Subject</th>{DIFFS.map((d) => <th key={d} className="th text-right">{DIFF_LABEL[d]}</th>)}<th className="th text-right">Total</th></tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {bp.subjects.map((s) => {
+                      const quota = allocate(s.count, weights);
+                      const inSubj = pool.filter((q) => q.subject === s.subject);
+                      return (
+                        <tr key={s.subject}>
+                          <td className="td text-ink-900">{s.subject}</td>
+                          {DIFFS.map((d, i) => { const have = inSubj.filter((q) => q.difficulty === d).length; return <td key={d} className="td tabular whitespace-nowrap text-right"><span className={cn(have < quota[i] ? 'font-medium text-warning' : 'text-ink-900')}>{have}</span><span className="text-ink-400"> / {quota[i]}</span></td>; })}
+                          <td className="td tabular whitespace-nowrap text-right"><span className={cn('font-medium', inSubj.length < s.count ? 'text-danger' : 'text-ink-900')}>{inSubj.length}</span><span className="text-ink-400"> / {s.count}</span></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
           );
         })}
       </div>
-      <Card>
-        <CardHeader title="Bank composition by subject" description="All active questions, including subjects that are not part of a blueprint yet." />
-        <CardBody className="space-y-3 pt-3">
-          {bySubject.map((r) => (
-            <div key={r.s} className="grid items-center gap-2 sm:grid-cols-[minmax(0,260px)_1fr_auto]">
-              <p className="truncate text-sm text-ink-900">{r.s}</p>
-              <div className="flex h-2.5 overflow-hidden rounded-full bg-line" role="img" aria-label={`${r.ready} published, ${r.pending} pending review, ${r.total} total`}>
-                <div className="bg-success" style={{ width: `${(r.ready / Math.max(...bySubject.map((x) => x.total))) * 100}%` }} /><div className="bg-warning" style={{ width: `${(r.pending / Math.max(...bySubject.map((x) => x.total))) * 100}%` }} /><div className="bg-ink-300" style={{ width: `${((r.total - r.ready - r.pending) / Math.max(...bySubject.map((x) => x.total))) * 100}%` }} />
-              </div>
-              <p className="tabular text-right text-[13px] text-ink-500"><span className="font-semibold text-ink-900">{r.ready}</span> published · {r.pending} pending · {r.total} total</p>
-            </div>
-          ))}
-          {extra.length > 0 && <p className="text-xs text-ink-400">Other subjects in the bank: {extra.join(', ')}</p>}
-          <div className="flex flex-wrap gap-4 border-t border-line pt-3 text-xs text-ink-500"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" />Approved and published</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-warning" />Pending review</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-ink-300" />Unpublished or rejected</span></div>
-        </CardBody>
-      </Card>
+      <Section title="Bank composition by subject" description="All active questions, including subjects that are not part of a blueprint." flush className="overflow-hidden">
+        <div className="scroll-thin overflow-x-auto">
+          <table className="w-full min-w-[640px] border-collapse">
+            <thead><tr className="border-b border-line"><th className="th">Subject</th><th className="th w-[34%]">Share</th><th className="th text-right">Published</th><th className="th text-right">Pending review</th><th className="th text-right">Other</th><th className="th text-right">Total</th></tr></thead>
+            <tbody className="divide-y divide-line">
+              {bySubject.map((r) => (
+                <tr key={r.s}>
+                  <td className="td text-ink-900">{r.s}</td>
+                  <td className="td"><div className="flex h-1.5 overflow-hidden rounded-sm bg-surface-2" role="img" aria-label={`${r.ready} published, ${r.pending} pending review, ${r.total} total`}><div className="bg-ink-900" style={{ width: `${(r.ready / max) * 100}%` }} /><div className="bg-warning" style={{ width: `${(r.pending / max) * 100}%` }} /><div className="bg-ink-300" style={{ width: `${((r.total - r.ready - r.pending) / max) * 100}%` }} /></div></td>
+                  <td className="td tabular text-right font-medium text-ink-900">{r.ready}</td><td className="td tabular text-right">{r.pending}</td><td className="td tabular text-right text-ink-500">{r.total - r.ready - r.pending}</td><td className="td tabular text-right">{r.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="border-t border-line px-4 py-2.5 text-[12.5px] leading-relaxed text-ink-500">A question counts towards coverage only when it is approved, published and not archived. Amber marks a short difficulty band, which is back-filled from the same subject. Red means the subject quota cannot be met. In this preview the live examination draws from the server seed bank; questions added here go live once the production database is connected.</p>
+      </Section>
     </div>
   );
 }
@@ -97,7 +103,7 @@ export default function QuestionBankPage() {
   const toast = useToast();
   const [tab, setTab] = useTab(TABS);
   const [viewId, setViewId] = React.useState<string | null>(null);
-  const [historyId, setHistoryId] = React.useState<string | null>(null);
+  const [pane, setPane] = React.useState<'preview' | 'history'>('preview');
   const [editing, setEditing] = React.useState<Editing | null>(null);
   const [importing, setImporting] = React.useState(false);
   const [confirmDelete, setConfirmDelete] = React.useState<{ ids: string[]; clear?: () => void } | null>(null);
@@ -110,7 +116,6 @@ export default function QuestionBankPage() {
 
   const active = questions.filter((q) => !q.archived);
   const viewing = viewId ? questions.find((q) => q.id === viewId) : undefined;
-  const historyOf = historyId ? questions.find((q) => q.id === historyId) : undefined;
   const byId = (ids: string[]) => questions.filter((q) => ids.includes(q.id));
 
   const bulk = (ids: string[], action: 'approve' | 'reject' | 'publish' | 'unpublish' | 'archive' | 'restore', clear?: () => void) => {
@@ -157,21 +162,23 @@ export default function QuestionBankPage() {
   const exportAll = () => downloadFile(`finsckool-question-bank-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows.map(questionToCsvRow)));
 
   const columns: Column<Question>[] = [
-    { key: 'id', header: 'ID', sort: (q) => q.id, cell: (q) => <div><span className="tabular whitespace-nowrap text-[12px] text-ink-700">{q.id}</span><span className="tabular block whitespace-nowrap text-[11px] text-ink-400">v{q.version} · {fmtDate(q.updatedAt)}</span></div> },
+    { key: 'id', header: 'ID', sort: (q) => q.id, locked: true, cell: (q) => <span className="tabular whitespace-nowrap font-mono text-[12px] text-ink-500">{q.id}</span> },
     { key: 'text', header: 'Question', sort: (q) => q.text, className: 'max-w-[340px] whitespace-normal', cell: (q) => (
-      <div className="min-w-[220px]"><p className="line-clamp-2 text-[13px] font-medium leading-snug text-ink-900">{q.text}</p><p className="mt-0.5 text-[11px] text-ink-400">{TYPE_LABEL[q.type]} · {q.topic}</p></div>
+      <div className="min-w-[240px]"><p className="line-clamp-2 leading-snug text-ink-900">{q.text}</p><p className="mt-0.5 text-[12px] text-ink-500">{TYPE_LABEL[q.type]} · {q.topic}</p></div>
     ) },
-    { key: 'subject', header: 'Subject', sort: (q) => q.subject, className: 'max-w-[170px] whitespace-normal', cell: (q) => <span className="text-[13px] leading-snug">{q.subject}</span> },
-    { key: 'difficulty', header: 'Difficulty', sort: (q) => DIFFS.indexOf(q.difficulty), csv: (q) => q.difficulty, cell: (q) => <Badge tone={DIFF_TONE[q.difficulty]}>{DIFF_LABEL[q.difficulty]}</Badge> },
-    { key: 'source', header: 'Source', sort: (q) => q.source, cell: (q) => <Badge tone={SOURCE_TONE[q.source]}>{SOURCE_LABEL[q.source]}</Badge> },
-    { key: 'status', header: 'Status', sort: (q) => `${q.reviewStatus}${q.published ? 1 : 0}`, csv: (q) => `${q.reviewStatus}${q.published ? ' / PUBLISHED' : ' / UNPUBLISHED'}`, cell: (q) => (
-      <div className="flex flex-col items-start gap-1"><StatusBadge status={q.reviewStatus} label={q.reviewStatus === 'PENDING' ? 'Pending review' : undefined} />{q.published ? <Badge tone="green" dot>Published</Badge> : <Badge tone="slate">Unpublished</Badge>}</div>
-    ) },
+    { key: 'subject', header: 'Subject', sort: (q) => q.subject, className: 'max-w-[170px] whitespace-normal', cell: (q) => <span className="leading-snug">{q.subject}</span> },
+    { key: 'type', header: 'Type', defaultHidden: true, sort: (q) => q.type, cell: (q) => TYPE_LABEL[q.type] },
+    { key: 'difficulty', header: 'Difficulty', sort: (q) => DIFFS.indexOf(q.difficulty), csv: (q) => q.difficulty, cell: (q) => DIFF_LABEL[q.difficulty] },
+    { key: 'marks', header: 'Marks', align: 'right', sort: (q) => q.marks, cell: (q) => <span className="tabular">{q.marks}</span> },
+    { key: 'source', header: 'Source', sort: (q) => q.source, cell: (q) => SOURCE_LABEL[q.source] },
+    { key: 'version', header: 'Version', align: 'right', sort: (q) => q.version, cell: (q) => <span className="tabular">v{q.version}</span> },
+    { key: 'updated', header: 'Updated', sort: (q) => q.updatedAt, csv: (q) => q.updatedAt, cell: (q) => <span className="whitespace-nowrap text-ink-500">{fmtDate(q.updatedAt)}</span> },
+    { key: 'status', header: 'Status', sort: (q) => `${q.reviewStatus}${q.published ? 1 : 0}`, csv: (q) => `${q.reviewStatus}${q.published ? ' / PUBLISHED' : ' / UNPUBLISHED'}`, cell: (q) => <QuestionState q={q} /> },
     { key: 'actions', header: '', cell: (q) => (
       <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
-        <button aria-label={`Edit ${q.id}`} title="Edit" onClick={() => setEditing({ mode: 'edit', form: formFromQuestion(q), q })} className="rounded-md p-1.5 text-ink-400 hover:bg-surface hover:text-ink"><Pencil className="h-3.5 w-3.5" /></button>
-        <button aria-label={`Duplicate ${q.id}`} title="Duplicate" onClick={() => setEditing({ mode: 'duplicate', form: { ...formFromQuestion(q), reviewStatus: 'PENDING', published: false }, q })} className="rounded-md p-1.5 text-ink-400 hover:bg-surface hover:text-ink"><Copy className="h-3.5 w-3.5" /></button>
-        <button aria-label={`Version history of ${q.id}`} title="Version history" onClick={() => setHistoryId(q.id)} className="rounded-md p-1.5 text-ink-400 hover:bg-surface hover:text-ink"><History className="h-3.5 w-3.5" /></button>
+        <button aria-label={`Edit ${q.id}`} title="Edit" onClick={() => setEditing({ mode: 'edit', form: formFromQuestion(q), q })} className="rounded p-1.5 text-ink-400 hover:bg-surface-2 hover:text-ink-900"><Pencil className="h-3.5 w-3.5" /></button>
+        <button aria-label={`Duplicate ${q.id}`} title="Duplicate" onClick={() => setEditing({ mode: 'duplicate', form: { ...formFromQuestion(q), reviewStatus: 'PENDING', published: false }, q })} className="rounded p-1.5 text-ink-400 hover:bg-surface-2 hover:text-ink-900"><Copy className="h-3.5 w-3.5" /></button>
+        <button aria-label={`Version history of ${q.id}`} title="Version history" onClick={() => { setPane('history'); setViewId(q.id); }} className="rounded p-1.5 text-ink-400 hover:bg-surface-2 hover:text-ink-900"><History className="h-3.5 w-3.5" /></button>
       </div>
     ) },
   ];
@@ -190,33 +197,35 @@ export default function QuestionBankPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Assessment Management" title="Question bank" description="Create, review, version and publish examination questions. Only approved and published questions can be drawn into a candidate paper."
+      <PageHeader title="Question bank" description="Only approved and published questions can be drawn into a candidate paper."
         actions={<>
-          <Button variant="outline" onClick={exportAll} disabled={!rows.length}><Download className="h-4 w-4" />Export all</Button>
           <Button variant="outline" onClick={() => setImporting(true)} disabled={!loaded} data-testid="open-import"><FileUp className="h-4 w-4" />Import</Button>
-          <Link href="/admin/ai-generator" className={buttonClass('outline')}><Bot className="h-4 w-4" />Generate with AI</Link>
+          <Button variant="outline" onClick={exportAll} disabled={!rows.length}><Download className="h-4 w-4" />Export all</Button>
+          <Link href="/admin/ai-generator" className={buttonClass('outline')}><Sparkles className="h-4 w-4" />Generate with AI</Link>
           <Button variant="primary" onClick={() => setEditing({ mode: 'create', form: emptyForm(db.settings.assessment.marksPerQuestion) })} disabled={!loaded} data-testid="new-question"><Plus className="h-4 w-4" />New question</Button>
         </>} />
 
-      {error && <Alert tone="error" className="mb-5" title="The question bank could not be loaded">{error} <button className="font-semibold underline" onClick={retry}>Try again</button></Alert>}
+      {error && <Alert tone="error" className="mb-5" title="The question bank could not be loaded">{error} <button className="font-medium underline" onClick={retry}>Try again</button></Alert>}
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatCard label="Active questions" value={loaded ? active.length : '…'} icon={BookOpen} />
-        <StatCard label="Approved and published" value={loaded ? active.filter((q) => q.published && q.reviewStatus === 'APPROVED').length : '…'} icon={CheckCircle2} tone="green" />
-        <StatCard label="Pending review" value={loaded ? active.filter((q) => q.reviewStatus === 'PENDING').length : '…'} icon={Eye} tone="brand" />
-        <StatCard label="AI generated" value={loaded ? active.filter((q) => q.source === 'AI').length : '…'} icon={Bot} tone="purple" hint={`${active.filter((q) => q.source === 'AI' && !q.published).length} unpublished`} />
-        <StatCard label="Archived" value={loaded ? questions.length - active.length : '…'} icon={Archive} />
-      </div>
+      <MetricStrip className="mb-5" items={[
+        { label: 'Active questions', value: loaded ? active.length : '…' },
+        { label: 'Approved and published', value: loaded ? active.filter((q) => q.published && q.reviewStatus === 'APPROVED').length : '…', hint: 'Available to papers' },
+        { label: 'Pending review', value: loaded ? active.filter((q) => q.reviewStatus === 'PENDING').length : '…' },
+        { label: 'AI generated', value: loaded ? active.filter((q) => q.source === 'AI').length : '…', hint: `${active.filter((q) => q.source === 'AI' && !q.published).length} unpublished` },
+        { label: 'Archived', value: loaded ? questions.length - active.length : '…' },
+      ]} />
 
-      <Tabs className="mb-5" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[
+      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[
         { value: 'questions', label: 'Questions', count: active.length }, { value: 'archived', label: 'Archived', count: questions.length - active.length }, { value: 'coverage', label: 'Blueprint coverage' },
       ]} />
 
       {loading && !loaded ? <PageSkeleton /> : tab === 'coverage' ? <Coverage blueprints={db.blueprints} questions={questions} /> : (
-        <Card className="overflow-hidden">
-          <DataTable<Question> key={tab} rows={rows} columns={columns} rowKey={(q) => q.id} filters={filters} selectable pageSize={10} exportName="question-bank-view"
+        <div className="panel overflow-hidden" data-testid="question-table">
+          <DataTable<Question> key={tab} rows={rows} columns={columns} rowKey={(q) => q.id} filters={filters} selectable pageSize={25} exportName="question-bank-view" storageKey={`fsk_qbank_${tab}`}
+            dateOf={(q) => q.updatedAt} dateLabel="Updated"
+            views={tab === 'questions' ? [{ id: 'all', label: 'All questions' }, { id: 'pending', label: 'Pending review', filters: { review: 'PENDING' } }, { id: 'ready', label: 'Approved, unpublished', filters: { review: 'APPROVED', published: 'no' } }, { id: 'ai', label: 'AI generated', filters: { source: 'AI' } }] : undefined}
             search={(q) => `${q.id} ${q.text} ${q.topic} ${q.subtopic ?? ''} ${q.subject} ${q.explanation}`} searchPlaceholder="Search text, topic or ID…"
-            onRowClick={(q) => { setCandidateView(false); setViewId(q.id); }}
+            onRowClick={(q) => { setCandidateView(false); setPane('preview'); setViewId(q.id); }}
             emptyTitle={tab === 'archived' ? 'No archived questions' : 'No questions yet'} emptyDescription="Try changing the search or filters."
             bulkActions={(ids, clear) => tab === 'archived' ? (<>
               <Button variant="outline" size="sm" onClick={() => bulk(ids, 'restore', clear)}><ArchiveRestore className="h-3.5 w-3.5" />Restore</Button>
@@ -226,57 +235,67 @@ export default function QuestionBankPage() {
               <Button variant="outline" size="sm" onClick={() => bulk(ids, 'reject', clear)}><X className="h-3.5 w-3.5" />Reject</Button>
               <Button variant="outline" size="sm" onClick={() => bulk(ids, 'publish', clear)} data-testid="bulk-publish"><Eye className="h-3.5 w-3.5" />Publish</Button>
               <Button variant="outline" size="sm" onClick={() => bulk(ids, 'unpublish', clear)}><EyeOff className="h-3.5 w-3.5" />Unpublish</Button>
-              <select aria-label="Assign subject to selected questions" value="" className="field h-8 w-auto py-0 pr-7 text-[13px]"
+              <select aria-label="Assign subject to selected questions" value="" className="field field-sm w-auto text-[13px]"
                 onChange={(e) => { if (!e.target.value) return; patchQuestions(ids, { subject: e.target.value }, actor, `Subject set to ${e.target.value}`); toast({ tone: 'success', title: `Subject updated on ${ids.length} question${ids.length === 1 ? '' : 's'}` }); clear(); }}>
                 <option value="">Assign subject…</option>{ALL_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
-              <select aria-label="Set difficulty on selected questions" value="" className="field h-8 w-auto py-0 pr-7 text-[13px]"
+              <select aria-label="Set difficulty on selected questions" value="" className="field field-sm w-auto text-[13px]"
                 onChange={(e) => { if (!e.target.value) return; patchQuestions(ids, { difficulty: e.target.value as Difficulty }, actor, `Difficulty set to ${DIFF_LABEL[e.target.value]}`); toast({ tone: 'success', title: `Difficulty updated on ${ids.length} question${ids.length === 1 ? '' : 's'}` }); clear(); }}>
                 <option value="">Set difficulty…</option>{DIFFS.map((d) => <option key={d} value={d}>{DIFF_LABEL[d]}</option>)}
               </select>
               <Button variant="outline" size="sm" onClick={() => bulk(ids, 'archive', clear)}><Archive className="h-3.5 w-3.5" />Archive</Button>
               <Button variant="danger" size="sm" onClick={() => setConfirmDelete({ ids, clear })}><Trash2 className="h-3.5 w-3.5" />Delete</Button>
             </>)} />
-        </Card>
+        </div>
       )}
 
-      {/* Preview */}
-      <Dialog open={!!viewing} onClose={() => setViewId(null)} size="lg" title={viewing ? `${viewing.id} · version ${viewing.version}` : ''} description={viewing ? `${SOURCE_LABEL[viewing.source]} · created ${fmtDate(viewing.createdAt)} · last modified ${fmtDateTime(viewing.updatedAt)}` : undefined}
+      <Drawer open={!!viewing} onClose={() => setViewId(null)} width="lg" title={viewing ? `${viewing.id} · version ${viewing.version}` : ''}
+        description={viewing ? `${SOURCE_LABEL[viewing.source]} · created ${fmtDate(viewing.createdAt)} · modified ${fmtDateTime(viewing.updatedAt)}` : undefined}
         footer={viewing && (<>
-          <Button variant="ghost" size="sm" className="mr-auto" onClick={() => setCandidateView((v) => !v)}>{candidateView ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{candidateView ? 'Show answer key' : 'Candidate view'}</Button>
-          {viewing.reviewStatus !== 'APPROVED' && <Button variant="outline" size="sm" onClick={() => bulk([viewing.id], 'approve')}><Check className="h-3.5 w-3.5" />Approve</Button>}
+          {viewing.archived
+            ? <Button variant="outline" size="sm" className="mr-auto" onClick={() => bulk([viewing.id], 'restore')}><ArchiveRestore className="h-3.5 w-3.5" />Restore</Button>
+            : <Button variant="ghost" size="sm" className="mr-auto" onClick={() => bulk([viewing.id], 'archive')} data-testid="archive-question"><Archive className="h-3.5 w-3.5" />Archive</Button>}
           {viewing.reviewStatus !== 'REJECTED' && <Button variant="outline" size="sm" onClick={() => bulk([viewing.id], 'reject')}><X className="h-3.5 w-3.5" />Reject</Button>}
-          {viewing.published ? <Button variant="outline" size="sm" onClick={() => bulk([viewing.id], 'unpublish')}>Unpublish</Button> : <Button variant="outline" size="sm" disabled={viewing.reviewStatus !== 'APPROVED' || !!viewing.archived} title={viewing.reviewStatus !== 'APPROVED' ? 'Approve the question before publishing' : undefined} onClick={() => bulk([viewing.id], 'publish')}>Publish</Button>}
-          <Button variant="dark" size="sm" onClick={() => { setEditing({ mode: 'edit', form: formFromQuestion(viewing), q: viewing }); setViewId(null); }}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+          {viewing.reviewStatus !== 'APPROVED' && <Button variant="outline" size="sm" onClick={() => bulk([viewing.id], 'approve')} data-testid="approve-question"><Check className="h-3.5 w-3.5" />Approve</Button>}
+          <Button variant="outline" size="sm" onClick={() => { setEditing({ mode: 'edit', form: formFromQuestion(viewing), q: viewing }); setViewId(null); }}><Pencil className="h-3.5 w-3.5" />Edit</Button>
+          {viewing.published ? <Button variant="outline" size="sm" onClick={() => bulk([viewing.id], 'unpublish')}>Unpublish</Button> : <Button variant="primary" size="sm" disabled={viewing.reviewStatus !== 'APPROVED' || !!viewing.archived} title={viewing.reviewStatus !== 'APPROVED' ? 'Approve the question before publishing' : undefined} onClick={() => bulk([viewing.id], 'publish')} data-testid="publish-question">Publish</Button>}
         </>)}>
         {viewing && (
           <div>
-            <div className="mb-3 flex flex-wrap items-center gap-1.5">
-              <StatusBadge status={viewing.reviewStatus} label={viewing.reviewStatus === 'PENDING' ? 'Pending review' : undefined} />
-              {viewing.published ? <Badge tone="green" dot>Published</Badge> : <Badge tone="slate">Unpublished</Badge>}
-              {viewing.archived && <Badge tone="slate">Archived</Badge>}
-              {viewing.aiStatus && <StatusBadge status={viewing.aiStatus} label={viewing.aiStatus === 'VALIDATED' ? 'Numeric answer validated' : viewing.aiStatus === 'GENERATED' ? 'AI generated' : undefined} />}
-              <Badge tone="neutral">{viewing.audience === 'ALL' ? 'All candidates' : viewing.audience === 'FRESHER' ? 'Freshers' : 'Professionals'}</Badge>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-900">
+                <Dot cls={REVIEW[viewing.reviewStatus].dot}>{REVIEW[viewing.reviewStatus].label}</Dot>
+                <Dot cls={viewing.archived ? 'bg-ink-300' : viewing.published ? 'bg-success' : 'bg-ink-300'}>{viewing.archived ? 'Archived' : viewing.published ? 'Published' : 'Unpublished'}</Dot>
+                <span className="text-ink-500">{viewing.audience === 'ALL' ? 'All candidates' : viewing.audience === 'FRESHER' ? 'Freshers' : 'Professionals'}</span>
+                {viewing.aiStatus && <span className="text-ink-500">{viewing.aiStatus === 'VALIDATED' ? 'Numeric answer validated' : 'AI generated'}</span>}
+              </div>
+              <Segmented size="sm" label="Panel" value={pane} onChange={setPane} options={[{ value: 'preview', label: 'Preview' }, { value: 'history', label: `History (${viewing.history?.length ?? 0})` }]} />
             </div>
-            <QuestionView q={viewing} showAnswers={!candidateView} />
-            {candidateView && <p className="mt-3 text-xs text-ink-400">This is what a candidate sees. Options are shuffled per candidate and the answer key is never sent to the browser during a test.</p>}
+            {pane === 'preview' ? (
+              <>
+                <QuestionView q={viewing} showAnswers={!candidateView} />
+                <div className="mt-4 flex items-start justify-between gap-4 border-t border-line pt-3">
+                  <p className="text-[12px] leading-snug text-ink-400">{candidateView ? 'This is what a candidate sees. Options are shuffled per candidate and the answer key is never sent to the browser during a test.' : 'Reviewer view with the answer key and explanation.'}</p>
+                  <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setCandidateView((v) => !v)}>{candidateView ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{candidateView ? 'Show answer key' : 'Candidate view'}</Button>
+                </div>
+              </>
+            ) : (viewing.history ?? []).length ? (
+              <>
+                <ol className="border-l border-line" data-testid="version-history">
+                  {[...(viewing.history ?? [])].reverse().map((h, i) => (
+                    <li key={i} className="relative pb-4 pl-4 last:pb-0">
+                      <span className={cn('absolute -left-[4px] top-1.5 h-[7px] w-[7px] rounded-full', i === 0 ? 'bg-ink-900' : 'bg-ink-300')} aria-hidden />
+                      <p className="text-[13.5px] text-ink-900"><span className="tabular font-medium">Version {h.version}</span> · {h.change}</p>
+                      <p className="text-[12px] text-ink-500">{h.by} · {fmtDateTime(h.at)}</p>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 border-t border-line pt-3 text-[12px] leading-snug text-ink-400">Every edit creates a new version. Attempts keep the version of each question they were issued, so past results are never rewritten.</p>
+              </>
+            ) : <p className="text-[13px] text-ink-500">No history recorded for this question. It is in its original seeded version.</p>}
           </div>
         )}
-      </Dialog>
-
-      {/* Version history */}
-      <Dialog open={!!historyOf} onClose={() => setHistoryId(null)} title={historyOf ? `Version history · ${historyOf.id}` : ''} description="Edits create a new version. Completed attempts keep referring to the version they were taken on." size="md">
-        {historyOf && ((historyOf.history ?? []).length ? (
-          <ol className="space-y-3">
-            {[...(historyOf.history ?? [])].reverse().map((h, i) => (
-              <li key={i} className="flex gap-3">
-                <span className="tabular mt-0.5 flex h-6 w-9 shrink-0 items-center justify-center rounded-md bg-surface text-[11px] font-semibold text-ink-700">v{h.version}</span>
-                <div className="min-w-0"><p className="text-sm font-medium text-ink-900">{h.change}</p><p className="text-xs text-ink-400">{h.by} · {fmtDateTime(h.at)}</p></div>
-              </li>
-            ))}
-          </ol>
-        ) : <EmptyState title="No history recorded" />)}
-      </Dialog>
+      </Drawer>
 
       {editing && (
         <QuestionFormDialog open onClose={() => setEditing(null)} initial={editing.form} onSave={onSave}

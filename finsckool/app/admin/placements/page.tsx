@@ -1,8 +1,8 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Briefcase, CalendarClock, CheckCircle2, Handshake, Lock, Pencil, Plus, Send, ShieldCheck, Users } from 'lucide-react';
-import { Alert, Badge, Button, Card, Dialog, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, StatCard, StatusBadge, Tabs, Textarea, useToast } from '@/components/ui';
+import { Lock, Pencil, Plus, Send } from 'lucide-react';
+import { Alert, Button, Card, Dialog, Field, Input, MetricStrip, PageHeader, PageSkeleton, SampleDataNote, Select, StatusBadge, Tabs, Textarea, buttonClass, useToast } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { useActor } from '@/hooks/use-session';
 import { useTab } from '@/hooks/use-tab';
@@ -13,7 +13,7 @@ import { APPLICATION_STAGES, STAGE_LABEL } from '@/features/placements/stages';
 import { fmtDate, lpa, titleCase } from '@/lib/utils';
 import type { Application, Job, Student } from '@/types';
 
-const TABS = ['openings', 'pipeline', 'candidates'] as const;
+const TABS = ['candidates', 'pipeline', 'openings'] as const;
 const STAGES = APPLICATION_STAGES;
 const POOL_TAGS = ['PLACEMENT_READY', 'SCREENING_ELIGIBLE', 'TECHNICAL_INTERVIEW_PENDING', 'INTERVIEW_SCHEDULED', 'OFFER_RECEIVED', 'PLACED'];
 type JobDraft = Omit<Job, 'id' | 'skills' | 'deadline'> & { id?: string; skills: string; deadline: string };
@@ -106,9 +106,9 @@ export default function PlacementsPage() {
     { key: 'domain', header: 'Career domain', csv: (s) => s.domains.join('; '), cell: (s) => <p className="max-w-[170px] truncate text-[13px]">{s.domains.slice(0, 2).join(', ') || '-'}</p> },
     { key: 'score', header: 'Score', align: 'right', sort: (s) => s.scorePct ?? -1, cell: (s) => (s.scorePct != null ? `${s.scorePct}%` : '-') },
     { key: 'practical', header: 'Practical', align: 'right', sort: (s) => practical(s.id) ?? -1, cell: (s) => (practical(s.id) != null ? `${practical(s.id)}%` : <span className="text-ink-400">Not reviewed</span>) },
-    { key: 'status', header: 'Placement status', sort: (s) => placementTag(s) ?? '', cell: (s) => { const t = placementTag(s); return t ? <Badge tone={t === 'PLACED' ? 'green' : t === 'OFFER_RECEIVED' ? 'purple' : 'blue'}>{titleCase(t)}</Badge> : '-'; } },
+    { key: 'status', header: 'Placement status', sort: (s) => placementTag(s) ?? '', cell: (s) => { const t = placementTag(s); return t ? <StatusBadge status={t === 'PLACED' ? 'COMPLETED' : t === 'OFFER_RECEIVED' ? 'OFFER' : 'IN_PROGRESS'} label={titleCase(t)} /> : <span className="text-ink-400">None</span>; } },
     { key: 'apps', header: 'Applications', align: 'right', sort: (s) => db.applications.filter((a) => a.studentId === s.id).length, cell: (s) => db.applications.filter((a) => a.studentId === s.id).length },
-    { key: 'consent', header: 'Sharing consent', sort: (s) => (s.consents.employerSharing ? 1 : 0), csv: (s) => (s.consents.employerSharing ? 'Given' : 'Not given'), cell: (s) => (s.consents.employerSharing ? <Badge tone="green" dot>Consent given</Badge> : <Badge tone="slate" dot>Not given</Badge>) },
+    { key: 'consent', header: 'Sharing consent', sort: (s) => (s.consents.employerSharing ? 1 : 0), csv: (s) => (s.consents.employerSharing ? 'Given' : 'Not given'), cell: (s) => <StatusBadge status={s.consents.employerSharing ? 'APPROVED' : 'NA'} label={s.consents.employerSharing ? 'Consent given' : 'Not given'} /> },
     { key: 'action', header: '', cell: (s) => (s.consents.employerSharing
       ? <Button variant="outline" size="sm" onClick={() => setShare({ student: s, jobId: db.jobs.find((j) => j.status === 'OPEN')?.id ?? '' })}><Send className="h-3.5 w-3.5" />Share</Button>
       : <Button variant="ghost" size="sm" onClick={() => { addNote(s.id, 'NOTE', 'Placement team asked the candidate for consent to share their profile with employers.', actor); toast({ tone: 'info', title: 'Consent request noted', description: 'The profile stays private until the candidate gives consent.' }); }}><Lock className="h-3.5 w-3.5" />Request consent</Button>) },
@@ -116,18 +116,18 @@ export default function PlacementsPage() {
 
   return (
     <div>
-      <PageHeader title="Placement Management" description="Job openings, interview pipelines and the pool of candidates being prepared for placement screening."
-        actions={<><Link href="/admin/companies" className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink shadow-sm hover:bg-surface">Companies</Link><Button variant="primary" onClick={() => { setErrors({}); setJobDraft(newJob()); }} disabled={!db.companies.length}><Plus className="h-4 w-4" />New opening</Button></>} />
-      <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <StatCard label="Open roles" value={db.jobs.filter((j) => j.status === 'OPEN').length} icon={Briefcase} tone="brand" />
-        <StatCard label="Candidates in pipeline" value={count('APPLIED', 'SHORTLISTED', 'TECHNICAL', 'HR', 'OFFER')} icon={Users} />
-        <StatCard label="Interviews in progress" value={count('TECHNICAL', 'HR')} icon={CalendarClock} tone="blue" />
-        <StatCard label="Offers" value={count('OFFER')} icon={Handshake} tone="purple" />
-        <StatCard label="Joined" value={count('JOINED')} icon={CheckCircle2} tone="green" hint="Sample outcomes" />
-      </div>
-      <Alert tone="info" className="mb-5" title="Placement assistance, not a guarantee">Finsckool supports preparation and introductions where openings exist. Nothing on this screen represents a guaranteed interview, offer or salary, and the salary ranges shown are those stated by the employer for the role.</Alert>
+      <PageHeader title="Placement candidates" description="Candidates being prepared for placement screening, interview pipelines and employer openings."
+        actions={<><Link href="/admin/companies" className={buttonClass('outline', 'sm')}>Companies</Link><Button variant="dark" size="sm" onClick={() => { setErrors({}); setJobDraft(newJob()); }} disabled={!db.companies.length}><Plus className="h-3.5 w-3.5" />New opening</Button></>} />
+      <MetricStrip className="mb-4" items={[
+        { label: 'Candidate pool', value: pool.length, hint: `${pool.filter((s) => s.consents.employerSharing).length} with sharing consent` },
+        { label: 'In pipeline', value: count('APPLIED', 'SHORTLISTED', 'TECHNICAL', 'HR', 'OFFER') },
+        { label: 'Interviews in progress', value: count('TECHNICAL', 'HR') },
+        { label: 'Offers', value: count('OFFER') },
+        { label: 'Joined', value: count('JOINED'), hint: 'Sample outcomes' },
+        { label: 'Open roles', value: db.jobs.filter((j) => j.status === 'OPEN').length },
+      ]} />
 
-      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'openings', label: 'Job openings', count: db.jobs.length }, { value: 'pipeline', label: 'Interview pipeline', count: db.applications.length }, { value: 'candidates', label: 'Candidate pool', count: pool.length }]} />
+      <Tabs className="mb-4" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'candidates', label: 'Candidate pool', count: pool.length }, { value: 'pipeline', label: 'Interview pipeline', count: db.applications.length }, { value: 'openings', label: 'Job openings', count: db.jobs.length }]} />
 
       {tab === 'openings' && (
         <Card><DataTable rows={db.jobs} columns={jobCols} rowKey={(j) => j.id} search={(j) => `${j.title} ${company(j.companyId)?.name ?? ''} ${j.location} ${j.skills.join(' ')}`} searchPlaceholder="Search openings"
@@ -137,27 +137,23 @@ export default function PlacementsPage() {
 
       {tab === 'pipeline' && (
         <>
-          <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-            {STAGES.map((st) => { const n = pipelineRows.filter((a) => a.stage === st).length; return (
-              <div key={st} className="rounded-lg border border-line bg-white px-3 py-2.5"><p className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{STAGE_LABEL[st]}</p><p className="tabular mt-0.5 font-display text-xl font-bold text-ink-900">{n}</p></div>); })}
-          </div>
+          <MetricStrip className="mb-4" items={STAGES.slice(0, 6).map((st) => ({ label: STAGE_LABEL[st], value: pipelineRows.filter((a) => a.stage === st).length }))} />
           <Card><DataTable rows={pipelineRows} columns={appCols} rowKey={(a) => a.id} search={(a) => `${student(a.studentId)?.name ?? ''} ${a.studentId} ${job(a.jobId)?.title ?? ''}`} searchPlaceholder="Search candidates or openings"
             filters={[{ key: 'stage', label: 'Stage', options: STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s] })), get: (a) => a.stage }]}
-            toolbar={<select aria-label="Filter by opening" value={jobFilter} onChange={(e) => setJobFilter(e.target.value)} className="field h-9 w-auto max-w-[220px] py-0 pr-7 text-[13px]"><option value="">All openings</option>{db.jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select>}
+            toolbar={<select aria-label="Filter by opening" value={jobFilter} onChange={(e) => setJobFilter(e.target.value)} className="field field-sm w-auto max-w-[220px] pr-7"><option value="">All openings</option>{db.jobs.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}</select>}
             exportName="finsckool-placement-pipeline" initialSort={{ key: 'updated', dir: 'desc' }} emptyTitle="No candidates in this pipeline" emptyDescription="Share a consented candidate from the candidate pool." /></Card>
         </>
       )}
 
       {tab === 'candidates' && (
         <>
-          <Alert tone="warning" className="mb-4" title="Consent comes first"><span className="inline-flex items-start gap-1.5"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />A profile can be shared with an employer only after the candidate has given explicit consent. Candidates without consent stay visible to the placement team only.</span></Alert>
           <Card><DataTable rows={pool} columns={poolCols} rowKey={(s) => s.id} search={(s) => `${s.name} ${s.id} ${s.domains.join(' ')}`} searchPlaceholder="Search candidates"
             filters={[{ key: 'consent', label: 'Consent', options: [{ value: 'yes', label: 'Given' }, { value: 'no', label: 'Not given' }], get: (s) => (s.consents.employerSharing ? 'yes' : 'no') }, { key: 'status', label: 'Status', options: POOL_TAGS.map((t) => ({ value: t, label: titleCase(t) })), get: (s) => s.tags }]}
             exportName="finsckool-placement-pool" initialSort={{ key: 'score', dir: 'desc' }} emptyTitle="No candidates in the placement pool yet" /></Card>
-          <p className="mt-3 text-xs text-ink-400">Resume and portfolio files are not stored in this preview. They require the private object storage integration.</p>
+          <p className="mt-3 text-[12px] text-ink-400">A profile can be shared with an employer only after the candidate has given explicit consent. Resume and portfolio files are not stored in this demo.</p>
         </>
       )}
-      <SampleDataNote className="mt-3" />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><SampleDataNote /><p className="text-[12px] text-ink-400">Placement assistance, not a guarantee. Salary ranges are those stated by the employer.</p></div>
 
       <Dialog open={!!jobDraft} onClose={() => setJobDraft(null)} title={jobDraft?.id ? 'Edit opening' : 'New opening'} size="lg"
         footer={<><Button variant="outline" onClick={() => setJobDraft(null)}>Cancel</Button><Button variant="dark" onClick={submitJob}>Save opening</Button></>}>

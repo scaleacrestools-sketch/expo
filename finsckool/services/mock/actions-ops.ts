@@ -39,6 +39,15 @@ export function requestManualReview(attemptId: string, actor: Actor): { ok: bool
   return out;
 }
 
+/** Asks for a second reviewer. The review stays pending and the report stays on hold. */
+export function requestAdditionalReview(reviewId: string, note: string, actor: Actor) {
+  mutate((d) => {
+    const r = d.reviews.find((x) => x.id === reviewId); if (!r || r.status !== 'PENDING') return;
+    r.escalation = { at: nowIso(), by: actor.name, note };
+    audit(d, actor, 'ADDITIONAL_REVIEW_REQUESTED', 'security_reviews', r.id, note);
+  });
+}
+
 export function setEventSeverity(type: string, severity: Severity, actor: Actor) {
   mutate((d) => { d.settings.proctoring.severity[type] = severity; audit(d, actor, 'PROCTORING_SEVERITY_CHANGED', 'proctoring_settings', type, severity); });
 }

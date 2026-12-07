@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { LegalPage } from '@/components/layout/legal';
+import { LegalPage } from '@/components/funnel/legal-page';
 import { SUPPORT_EMAIL } from '@/config/app';
 export const metadata: Metadata = { title: 'Refund Policy' };
 export default function Refund() {

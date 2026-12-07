@@ -19,9 +19,10 @@ export const personalSchema = z.object({
 });
 
 export const educationSchema = z.object({
-  candidateType: z.enum(['STUDENT', 'FRESHER', 'WORKING_PROFESSIONAL'], { message: 'Select your current status' }),
+  candidateType: z.enum(['STUDENT', 'FRESHER', 'WORKING_PROFESSIONAL', 'CAREER_SWITCHER'], { message: 'Select the option that describes you' }),
   qualification: z.string().min(2, 'Select your highest qualification'),
   college: z.string().trim().max(120).optional(),
+  course: z.string().trim().max(120).optional(),
   graduationYear: z.union([z.literal(''), z.coerce.number().int().min(1990).max(2035)]).optional(),
   company: z.string().trim().max(120).optional(),
   designation: z.string().trim().max(120).optional(),
@@ -29,7 +30,7 @@ export const educationSchema = z.object({
   currentCtc: optNum(500),
   expectedCtc: optNum(500),
 }).superRefine((v, ctx) => {
-  if (v.candidateType === 'WORKING_PROFESSIONAL') {
+  if (v.candidateType === 'WORKING_PROFESSIONAL' || v.candidateType === 'CAREER_SWITCHER') {
     if (!v.company) ctx.addIssue({ code: 'custom', path: ['company'], message: 'Enter your current company' });
     if (!v.designation) ctx.addIssue({ code: 'custom', path: ['designation'], message: 'Enter your designation' });
     if (v.experienceYears === '' || v.experienceYears == null) ctx.addIssue({ code: 'custom', path: ['experienceYears'], message: 'Enter your total experience' });

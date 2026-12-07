@@ -4,7 +4,7 @@
 import { useEffect } from 'react';
 import type { Attribution } from '@/types';
 
-const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'gbraid', 'wbraid'] as const;
+const KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'gbraid', 'wbraid', 'msclkid', 'ttclid', 'li_fat_id'] as const;
 const FIRST = 'fsk_attr_first', LAST = 'fsk_attr_last';
 
 export function captureAttribution(href: string, referrer: string): Attribution | null {
