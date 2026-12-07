@@ -212,7 +212,7 @@ export function PortalShell({ nav, children, home, portal }: { nav: NavSection[]
   const sidebar = (isCollapsed: boolean, onNavigate?: () => void) => (
     <div className={cn('flex h-full flex-col border-r', dark ? 'border-ink-800 bg-ink-800' : 'border-line bg-white')}>
       <div className={cn('flex h-14 shrink-0 items-center', isCollapsed ? 'justify-center' : 'justify-between px-4')}>
-        <span className="flex items-center gap-2.5"><Logo href={home} invert={dark} compact={isCollapsed} />{!isCollapsed && <span className={cn('whitespace-nowrap rounded border px-1.5 py-px text-[11px] font-medium', dark ? 'border-white/15 text-white/60' : 'border-line text-ink-500')}>{PORTAL_NAME[portal]}</span>}</span>
+        <span className="flex items-center gap-2.5"><Logo href={home} invert={dark} compact={isCollapsed} />{!isCollapsed && <span className={cn('whitespace-nowrap rounded border px-1.5 py-px text-[11px] font-medium', dark ? 'border-white/15 text-white/60' : 'border-line text-ink-500')}>{portal === 'super' ? 'Business' : PORTAL_NAME[portal]}</span>}</span>
         {onNavigate && <button aria-label="Close menu" onClick={onNavigate} className={cn('rounded p-1', dark ? 'text-white/60 hover:bg-white/10' : 'text-ink-500 hover:bg-surface-2')}><X className="h-4 w-4" /></button>}
       </div>
       <React.Suspense fallback={<div className="flex-1" />}><NavLinks nav={nav} dark={dark} collapsed={isCollapsed} onNavigate={onNavigate} /></React.Suspense>

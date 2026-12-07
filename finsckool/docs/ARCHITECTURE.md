@@ -139,15 +139,16 @@ and the application consent are present, and only through the projection in
 ```
 finsckool/
   app/
-    (public)/            landing, assessment info, register, checkout, payment result, login, legal
+    (public)/            root redirect, 4-step register, checkout, payment result, login, legal (no marketing pages)
     student/             student portal (dashboard, assessment flow, report, counselling, ...)
-    admin/               admin portal (dashboard, students, question bank, AI generator, CRM, ...)
+    admin/               Admin Operations portal (candidates, assessments, question bank, AI generator, security, CRM, ...)
+    super-admin/         Super Admin Business portal (BI, organisation, products, finance, automation, integrations, governance)
     employer/            employer portal (consented candidates, openings, help)
     api/                 route handlers (see docs/API.md)
   components/
     ui/                  design system: buttons, cards, dialogs, tabs, data table, toasts
-    layout/              logo, public header and footer, portal shell
-    landing/ assessment/ charts/ dashboard/ forms/ ops/
+    layout/              wordmark, portal shell (light for Admin, charcoal for Super Admin)
+    funnel/ student/ assessment/ admin/ super/ dashboard/ ops/
   config/                app constants, permissions, navigation, default settings
   features/
     assessments/         paper generation, scoring, access window rules

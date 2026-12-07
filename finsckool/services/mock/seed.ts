@@ -14,7 +14,7 @@ import { fire, processQueue } from '@/features/automation/engine';
 import { hashStr, rng } from '@/lib/utils';
 import { refreshStudent } from './lifecycle';
 
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 const H = 3600_000, D = 24 * H;
 
 const TOPICS: Record<string, string[]> = {

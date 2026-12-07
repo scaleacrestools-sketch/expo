@@ -1,6 +1,7 @@
 # Feature Status Report
 
-Honest classification of every area of the Finsckool Career Accelerator preview.
+Honest classification of every area of the Finsckool Assessment and Career Management Tool (V2) preview.
+Demo data is stored in the browser (localStorage); it is not a database.
 Nothing listed below "Fully Implemented" should be described as production-ready.
 
 Categories
@@ -17,8 +18,9 @@ Categories
 
 ## Fully Implemented
 
-- Brand system, responsive layout, routing for all public, student, admin and employer routes.
-- Landing page, three-step registration with validation, consent capture and UTM attribution.
+- V2 design system and three separate portals (Student, Admin Operations, Super Admin Business) with distinct navigation and data.
+- No marketing pages: the root route redirects to a four-step registration with validation, saved draft, consent capture and UTM and click-id attribution.
+- `/super-admin/*` refused with HTTP 403 for every other role; privileged actions checked server-side by `/api/admin/authorize` from the signed session.
 - Role-based access control: signed HTTP-only session cookie, middleware route protection, per-role navigation, permission checks on admin APIs.
 - Same-origin check and per-IP rate limits on every state-changing API route.
 - Payment order, signature verification and webhook signature verification logic (HMAC, same algorithm as Razorpay).
@@ -45,15 +47,20 @@ Categories
 - Demo login for Super Admin, Admin, Counsellor, Placement Manager, Employer and sample students. Disabled when `NEXT_PUBLIC_DEMO_MODE=false`.
 - Simulated Razorpay checkout with success, failure and pending outcomes. No real money moves.
 - Student dashboard and all student pages, driven by a demo data store in the browser.
-- Admin dashboard, analytics, students, student profile, attempts, results, payments and refunds.
+- Admin Operations: dashboard, activity, candidate table (saved views, column visibility, bulk tag and assign), 11-tab candidate profile, attempts, results, assessment list and builder (draft, published, archived).
+- Super Admin Business: executive overview, funnel, revenue, attribution, outcomes, candidate analytics, products and pricing, payments, reconciliation and refund decisions, all computed from demo data.
+- Super Admin organisation: admin users, teams, roles, permission matrix, security settings. Custom role matrices and the security configuration are stored and audited in the browser demo store; the server decides from the built-in role in the signed session, and MFA, lockout and IP rules are not enforced by demo sign-in.
+- Assessment status (draft, published, archived) is stored and audited but does not yet block new attempts.
+- Automation rule conditions, recipient and retry policy are stored and shown; the demo engine does not evaluate them.
 - Question bank: create, edit, version history, CSV import, publish and unpublish.
 - AI question generator. In this preview a deterministic template engine produces the drafts. No external language model is called.
 - Proctoring overview, active assessments, violation report, device verification and security review queue with human decisions.
 - CRM Kanban board, lead profile, tags, counsellor management, bookings and follow-ups.
 - Automation rules, WhatsApp and email templates, notification log. Messages are rendered and logged, not sent.
-- Training enrollments for the 90-Day Finance Career Accelerator, learning and projects pages. The training fee is not set and shows as "Not configured".
+- Training candidates for the 90-Day Finance Career Accelerator, shown to a candidate only inside the personalised Career Pathway. The training fee is not set and shows as "Not configured".
 - Placement management, companies and employers, and the employer portal with consent-based candidate visibility.
-- Website CMS, settings, user and role screens.
+- Integrations screen showing only whether each provider's environment variables are set (never the values), settings, templates, audit logs.
+- Device check: camera, microphone, browser, connection are real browser checks. Safe Exam Browser is a user-agent check reported as "not detected, not required for this preview".
 - All people, companies, payments and results shown are sample data and are labelled as such.
 
 ## Integration Ready

@@ -56,7 +56,7 @@ export default function AdminDashboard() {
         { label: 'Open follow-ups', value: tasks.length, hint: overdue ? `${overdue} overdue` : 'None overdue' },
       ]} />
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid items-start gap-5 xl:grid-cols-2">
         <Section flush title="Recent registrations" actions={more('/admin/candidates?view=registrations')}>
           <MiniTable head={['Candidate', 'Type', 'Payment', 'Registered']} empty="No candidates have registered yet.">
             {recent.map((s) => (

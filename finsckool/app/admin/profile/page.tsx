@@ -43,8 +43,8 @@ export default function AdminProfilePage() {
           </Section>
           <Section flush title="Your recent actions" description="From the audit log. Entries cannot be edited or removed.">
             {mine.length === 0 ? <p className="px-4 py-6 text-center text-[13px] text-ink-500">You have not made any recorded changes in this workspace.</p> : (
-              <table className="w-full text-left"><thead><tr><th className="th">Time</th><th className="th">Action</th><th className="th">Detail</th></tr></thead>
-                <tbody className="divide-y divide-line">{mine.map((a) => <tr key={a.id}><td className="td whitespace-nowrap text-ink-500">{fmtDateTime(a.at)}</td><td className="td whitespace-nowrap text-ink-900">{a.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</td><td className="td"><span className="block max-w-[260px] truncate text-ink-500" title={a.detail}>{a.detail ?? a.entityId ?? '—'}</span></td></tr>)}</tbody></table>
+              <div className="scroll-thin overflow-x-auto"><table className="w-full text-left"><thead><tr><th className="th">Time</th><th className="th">Action</th><th className="th">Detail</th></tr></thead>
+                <tbody className="divide-y divide-line">{mine.map((a) => <tr key={a.id}><td className="td whitespace-nowrap text-ink-500">{fmtDateTime(a.at)}</td><td className="td whitespace-nowrap text-ink-900">{a.action.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</td><td className="td"><span className="block max-w-[260px] truncate text-ink-500" title={a.detail}>{a.detail ?? a.entityId ?? '—'}</span></td></tr>)}</tbody></table></div>
             )}
           </Section>
           <Alert tone="info" title="Demo sign-in" className="lg:col-span-2">This preview signs staff in with a labelled role selector. Production uses individual staff accounts with passwords and multi-factor authentication, and the role selector is disabled.</Alert>
