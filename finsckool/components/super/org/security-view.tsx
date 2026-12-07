@@ -43,7 +43,7 @@ export function SecurityView({ env }: { env: EnvStatus }) {
   if (!db) return <PageSkeleton />;
 
   const s = db.settings; const week = Date.now() - 7 * 864e5;
-  const active = db.staff.filter((u) => u.active);
+  const active = db.staff.filter((u) => u.active && u.role !== 'EMPLOYER' && u.role !== 'STUDENT');
   const recent = db.accessLogs.filter((a) => new Date(a.at).getTime() >= week);
   const r = ret ?? { evidence: String(s.privacy.evidenceRetentionDays), report: String(s.privacy.reportRetentionDays), proctoring: String(s.proctoring.retentionDays) };
   const c = sec ?? { mfa: s.security.mfaRequiredForStaff, hours: String(s.security.sessionHours), fails: String(s.security.maxFailedLogins), ips: s.security.ipAllowlist };

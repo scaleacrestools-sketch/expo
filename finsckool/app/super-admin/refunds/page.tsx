@@ -8,7 +8,7 @@ import { authorize, useActor } from '@/hooks/use-session';
 import { useDemo } from '@/services/mock/store';
 import { decideRefund } from '@/services/mock/actions-finance';
 import { money, pctOf, sum } from '@/components/super/bi/shared';
-import { fmtDateTime } from '@/lib/utils';
+import { fmtDate, fmtDateTime } from '@/lib/utils';
 
 type State = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'PROCESSED';
 const STATE_LABEL: Record<State, string> = { REQUESTED: 'Awaiting decision', APPROVED: 'Approved and refunded', REJECTED: 'Rejected', PROCESSED: 'Refunded directly' };
@@ -41,11 +41,11 @@ export default function RefundsPage() {
   const captured = db.payments.filter((p) => p.status === 'CAPTURED' || p.status === 'REFUNDED');
 
   const cols: Column<Payment>[] = [
-    { key: 'at', header: 'Requested', sort: (p) => Date.parse(p.refundRequest?.at ?? p.refundedAt ?? p.createdAt), csv: (p) => p.refundRequest?.at ?? p.refundedAt ?? '', cell: (p) => <span className="whitespace-nowrap text-ink-500">{fmtDateTime(p.refundRequest?.at ?? p.refundedAt)}</span> },
+    { key: 'at', header: 'Requested', sort: (p) => Date.parse(p.refundRequest?.at ?? p.refundedAt ?? p.createdAt), csv: (p) => p.refundRequest?.at ?? p.refundedAt ?? '', cell: (p) => <span className="whitespace-nowrap text-ink-500">{fmtDate(p.refundRequest?.at ?? p.refundedAt)}</span> },
     { key: 'candidate', header: 'Candidate', locked: true, sort: name, csv: (p) => `${name(p)} (${p.studentId})`, cell: (p) => <span className="block min-w-[150px]"><Link href={`/admin/candidates/${p.studentId}`} className="block font-medium text-ink-900 hover:underline">{name(p)}</Link><span className="tabular block text-[12px] text-ink-400">{p.studentId}</span></span> },
     { key: 'ref', header: 'Payment reference', defaultHidden: true, csv: (p) => p.gatewayPaymentId ?? p.orderId, cell: (p) => <span className="tabular whitespace-nowrap text-[12.5px] text-ink-500">{p.gatewayPaymentId ?? p.orderId}</span> },
     { key: 'amount', header: 'Amount', align: 'right', sort: (p) => p.amountPaise, csv: (p) => p.amountPaise / 100, cell: (p) => <span className="font-medium text-ink-900">{money(p.amountPaise)}</span> },
-    { key: 'reason', header: 'Reason', csv: (p) => p.refundRequest?.reason ?? p.refundReason ?? '', cell: (p) => <span className="block min-w-[200px] max-w-[300px] whitespace-normal"><span className="block text-ink-900">{p.refundRequest?.reason ?? p.refundReason ?? '—'}</span>{p.refundRequest && <span className="block text-[12px] text-ink-400">Raised by {p.refundRequest.by}</span>}</span> },
+    { key: 'reason', header: 'Reason', csv: (p) => p.refundRequest?.reason ?? p.refundReason ?? '', cell: (p) => <span className="block min-w-[180px] max-w-[260px] whitespace-normal"><span className="block text-ink-900">{p.refundRequest?.reason ?? p.refundReason ?? '—'}</span>{p.refundRequest && <span className="block text-[12px] text-ink-400">Raised by {p.refundRequest.by}</span>}</span> },
     { key: 'policy', header: 'Refund policy', csv: (p) => (policy(p).ok ? 'Within policy' : 'Outside policy'), cell: (p) => { const r = policy(p); return <span className="block whitespace-nowrap"><Badge tone={r.ok ? 'green' : 'amber'}>{r.ok ? 'Within policy' : 'Outside policy'}</Badge><span className="mt-0.5 block text-[12px] text-ink-400">{r.why}</span></span>; } },
     { key: 'state', header: 'Status', sort: (p) => stateOf(p), csv: (p) => STATE_LABEL[stateOf(p)], cell: (p) => <span className="block"><StatusBadge status={STATE_STATUS[stateOf(p)]} label={STATE_LABEL[stateOf(p)]} />{p.refundRequest?.decidedBy && <span className="mt-0.5 block whitespace-nowrap text-[12px] text-ink-400">{p.refundRequest.decidedBy} · {fmtDateTime(p.refundRequest.decidedAt)}</span>}</span> },
     { key: 'note', header: 'Decision note', defaultHidden: true, csv: (p) => p.refundRequest?.note ?? '', cell: (p) => <span className="block min-w-[200px] max-w-[320px] whitespace-normal">{p.refundRequest?.note ?? '—'}</span> },

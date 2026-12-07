@@ -56,7 +56,7 @@ function Transactions({ db, pending }: { db: DemoDB; pending: number }) {
   const cols: Column<Payment>[] = [
     { key: 'created', header: 'Created', sort: (p) => Date.parse(p.createdAt), csv: (p) => p.createdAt, cell: (p) => <span className="whitespace-nowrap text-ink-500">{fmtDateTime(p.createdAt)}</span> },
     { key: 'candidate', header: 'Candidate', locked: true, sort: name, csv: (p) => `${name(p)} (${p.studentId})`, cell: (p) => <span className="block min-w-[150px]"><span className="block font-medium text-ink-900">{name(p)}</span><span className="tabular block text-[12px] text-ink-400">{p.studentId}</span></span> },
-    { key: 'order', header: 'Order ID', csv: (p) => p.orderId, cell: (p) => <span className="tabular whitespace-nowrap text-[12.5px] text-ink-500">{p.orderId}</span> },
+    { key: 'order', header: 'Order ID', defaultHidden: true, csv: (p) => p.orderId, cell: (p) => <span className="tabular whitespace-nowrap text-[12.5px] text-ink-500">{p.orderId}</span> },
     { key: 'ref', header: 'Payment reference', csv: (p) => p.gatewayPaymentId ?? '', cell: (p) => <span className="tabular whitespace-nowrap text-[12.5px] text-ink-500">{p.gatewayPaymentId ?? '—'}</span> },
     { key: 'purpose', header: 'Purpose', defaultHidden: true, sort: (p) => p.purpose, csv: (p) => p.purpose, cell: (p) => `${titleCase(p.purpose)} fee` },
     { key: 'method', header: 'Method', sort: (p) => p.method ?? '', csv: (p) => p.method ?? '', cell: (p) => p.method ?? '—' },
