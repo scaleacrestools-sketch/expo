@@ -72,11 +72,12 @@ export default function AutomationsPage() {
     { key: 'channel', header: 'Channel', cell: (l) => CH[l.channel], csv: (l) => l.channel },
     { key: 'template', header: 'Template', cell: (l) => logTemplate(l.template), csv: (l) => l.template },
     { key: 'to', header: 'Sent to', cell: (l) => l.to, csv: (l) => l.to, defaultHidden: true },
-    { key: 'category', header: 'Category', cell: (l) => titleCase(l.category), csv: (l) => l.category },
-    { key: 'status', header: 'Status', cell: (l) => <Dot tone={STATUS_TONE[l.status]}>{titleCase(l.status)}</Dot>, sort: (l) => l.status, csv: (l) => l.status },
+    { key: 'category', header: 'Category', cell: (l) => titleCase(l.category), csv: (l) => l.category, defaultHidden: true },
+    { key: 'status', header: 'Status', sort: (l) => l.status, csv: (l) => l.status, cell: (l) => <span className="block max-w-[300px]"><Dot tone={STATUS_TONE[l.status]}>{titleCase(l.status)}</Dot>
+      <span className={l.error ? 'block text-[12px] text-danger' : 'block text-[12px] text-ink-500'}>{l.error ?? (l.sentAt ? `Sent ${fmtDateTime(l.sentAt)}` : l.status === 'QUEUED' && l.scheduledFor ? `Due ${fmtDateTime(l.scheduledFor)}` : '')}</span></span> },
     { key: 'attempts', header: 'Attempts', align: 'right', cell: (l) => l.attempts, sort: (l) => l.attempts, csv: (l) => l.attempts },
-    { key: 'sent', header: 'Sent', cell: (l) => (l.sentAt ? <span className="whitespace-nowrap">{fmtDateTime(l.sentAt)}</span> : l.scheduledFor && l.status === 'QUEUED' ? <span className="whitespace-nowrap text-ink-500">Due {fmtDateTime(l.scheduledFor)}</span> : '—'), csv: (l) => l.sentAt ?? '' },
-    { key: 'error', header: 'Error', cell: (l) => (l.error ? <span className="text-danger">{l.error}</span> : ''), csv: (l) => l.error ?? '' },
+    { key: 'sent', header: 'Sent at', cell: (l) => (l.sentAt ? <span className="whitespace-nowrap">{fmtDateTime(l.sentAt)}</span> : '—'), csv: (l) => l.sentAt ?? '', defaultHidden: true },
+    { key: 'error', header: 'Error', cell: (l) => l.error ?? '', csv: (l) => l.error ?? '', defaultHidden: true },
   ];
 
   const perf = db.rules.map((r) => {
