@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   assessment: {
     name: 'Finance Career Assessment', totalQuestions: 50, totalMarks: 100, durationMinutes: 45, marksPerQuestion: 2,
     negativeMarking: 0, maxAttempts: 1, accessHours: 24, calculatorAllowed: true, discloseAnswers: false,
+    description: 'Screening assessment covering accounting, financial modeling, equity research, investment banking, valuation and practical finance.', status: 'PUBLISHED', randomise: true, resultPublishing: 'AFTER_REVIEW', eligibility: 'All registered candidates with a verified payment',
     categories: [
       { key: 'ADVANCED', label: 'Eligible for Further Technical and Placement Screening', min: 80, description: 'Strong technical base. Proceed to practical assignment and technical interview.' },
       { key: 'INTERMEDIATE', label: 'Targeted Upskilling Recommended', min: 60, description: 'Sound fundamentals with specific gaps that focused training can close.' },
@@ -42,23 +43,17 @@ export const DEFAULT_SETTINGS: Settings = {
     linkedin: { label: 'LinkedIn Insight Tag', status: 'NOT_CONFIGURED', note: 'Needs partner ID.' },
     storage: { label: 'Private Object Storage (S3 compatible)', status: 'NOT_CONFIGURED', note: 'Uploads are processed in memory in the preview and not retained.' },
   },
-  cms: {
-    heroEyebrow: 'FINANCE CAREER ASSESSMENT',
-    heroTitle: 'Your Finance Skills Could Be Worth More.',
-    heroBody: 'Already familiar with Financial Modeling, Equity Research or Investment Banking? Discover your industry readiness, identify your technical skill gaps and explore your next finance career opportunity.',
-    ctaPrimary: 'Take Career Assessment @ ₹59', ctaSecondary: 'Explore Assessment Process', logoUrl: '',
-    faqs: [
-      { q: 'What is the Finsckool Finance Career Assessment?', a: 'A 45-minute, 50-question online assessment covering accounting, financial modeling, equity research, investment banking, valuation and practical finance. It produces a personalised skill-gap and career readiness report.' },
-      { q: 'When can I take the assessment after paying?', a: 'Immediately. Your access opens the moment your payment is verified and stays open for 24 hours. You can start at any time in that window, day or night, and you always get the full 45 minutes once you begin.' },
-      { q: 'What do I need to take it?', a: 'A laptop or desktop with a working webcam, microphone and stable internet connection. The secure assessment cannot be taken on a mobile phone.' },
-      { q: 'Is the assessment proctored?', a: 'Yes. With your consent, the session records security events such as tab switching and leaving full screen, and uses your webcam and microphone during the test. Flags are reviewed by a person before any decision is made.' },
-      { q: 'Will I be asked to buy a course?', a: 'Based on your actual results, you may be recommended an optional paid upskilling programme. You are under no obligation to enrol, and scores are never altered to sell training.' },
-      { q: 'Does a high score guarantee a job?', a: 'No. A strong score makes you eligible for further technical and placement screening. Finsckool provides placement assistance; it does not guarantee employment or a specific salary.' },
-      { q: 'Can I retake the assessment?', a: 'The fee covers a single attempt. If a verified technical failure interrupts your test, contact support and the team can grant a reassessment.' },
-      { q: 'What is the refund policy?', a: 'The assessment fee is refundable if you have not started the assessment and request a refund within the stated window, or if a technical failure on our side prevents you from completing it.' },
-    ],
-    mentors: [], outcomes: [],
+  branding: { logoUrl: '', supportPhone: '' },
+  org: { name: 'Finsckool', legalName: 'Finsckool (legal entity name to be confirmed)', timezone: 'Asia/Kolkata', supportEmail: SUPPORT_EMAIL },
+  featureFlags: {
+    otp: { label: 'Email OTP at registration', on: true, note: 'Demo shows the code on screen. Production needs an SMS or email provider.' },
+    calculator: { label: 'On-screen calculator in the examination', on: true, note: 'Follows the assessment setting.' },
+    counsellingBooking: { label: 'Candidate self-service counselling booking', on: true, note: '' },
+    employerPortal: { label: 'Employer portal', on: true, note: 'Shows only candidates who gave consent.' },
+    aiProctoring: { label: 'AI-assisted proctoring signals', on: false, note: 'Architecture only. No webcam or audio analysis runs in this build.' },
+    seb: { label: 'Require Safe Exam Browser', on: false, note: 'Needs the native client and Config Key verification.' },
   },
+  security: { mfaRequiredForStaff: false, sessionHours: 12, maxFailedLogins: 5, ipAllowlist: '' },
 };
 
 const T = (key: string, label: string, group: string, color: string, exclusiveGroup = false): Tag => ({ key, label, group, color, system: true, exclusiveGroup });

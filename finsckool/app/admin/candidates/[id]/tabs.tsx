@@ -279,7 +279,7 @@ export function CounsellingTab({ db, s }: P) {
         )}
       </Card>
       <Card>
-        <CardHeader title="Follow-ups" action={<Link href="/admin/counsellors?tab=followups" className={buttonClass('outline', 'sm')}>All follow-ups</Link>} />
+        <CardHeader title="Follow-ups" action={<Link href="/admin/counselling?tab=followups" className={buttonClass('outline', 'sm')}>All follow-ups</Link>} />
         <CardBody>{followUps.length === 0 ? <p className="text-[13px] text-ink-500">No follow-ups are scheduled for this candidate.</p> : (
           <ul className="space-y-2">{followUps.map((f) => <li key={f.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line px-3.5 py-2.5 text-[13px]"><Badge tone={f.done ? 'green' : Date.parse(f.dueAt) < Date.now() ? 'red' : 'amber'}>{f.done ? 'Done' : Date.parse(f.dueAt) < Date.now() ? 'Overdue' : 'Due'}</Badge><span className="min-w-0 flex-1 text-ink-700">{f.note}</span><span className="text-ink-400">{fmtDateTime(f.dueAt)} · {counsellorName(db, f.counsellorId) ?? '—'}</span></li>)}</ul>
         )}</CardBody>

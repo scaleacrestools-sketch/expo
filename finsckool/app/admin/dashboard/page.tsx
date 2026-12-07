@@ -87,10 +87,10 @@ export default function AdminDashboard() {
   const attention = [
     { n: pendingReviews.length, icon: ShieldAlert, tone: 'text-review bg-review-soft', title: 'Security reviews awaiting a decision', sub: 'Flags are signals for a human reviewer, not proof of misconduct.', href: '/admin/security-reviews' },
     { n: appeals.length, icon: AlertTriangle, tone: 'text-amber-700 bg-warning-soft', title: 'Open candidate appeals', sub: 'Candidates who reported a technical failure or disputed a flag.', href: '/admin/security-reviews' },
-    { n: expSoon.length, icon: TimerOff, tone: 'text-danger bg-danger-soft', title: 'Assessment access expiring within 6 hours', sub: expSoon.slice(0, 3).map((s) => `${s.name.split(' ')[0]} (${relTime(s.access!.expiry, now)})`).join(', ') || 'No access windows are close to expiry.', href: '/admin/students' },
+    { n: expSoon.length, icon: TimerOff, tone: 'text-danger bg-danger-soft', title: 'Assessment access expiring within 6 hours', sub: expSoon.slice(0, 3).map((s) => `${s.name.split(' ')[0]} (${relTime(s.access!.expiry, now)})`).join(', ') || 'No access windows are close to expiry.', href: '/admin/candidates' },
     { n: failedNotes.length, icon: BellOff, tone: 'text-danger bg-danger-soft', title: 'Failed notifications to retry', sub: 'WhatsApp or email messages that could not be delivered.', href: '/admin/notifications' },
-    { n: failedPays.length, icon: CreditCard, tone: 'text-amber-700 bg-warning-soft', title: 'Candidates with a failed payment', sub: 'No access was granted. A follow-up may help them retry.', href: '/admin/payments' },
-    { n: dueFollowUps.length, icon: CalendarClock, tone: 'text-info bg-info-soft', title: 'Counsellor follow-ups due', sub: 'Follow-ups scheduled for today or earlier.', href: '/admin/counsellors?tab=followups' },
+    { n: failedPays.length, icon: CreditCard, tone: 'text-amber-700 bg-warning-soft', title: 'Candidates with a failed payment', sub: 'No access was granted. A follow-up may help them retry.', href: '/super-admin/payments' },
+    { n: dueFollowUps.length, icon: CalendarClock, tone: 'text-info bg-info-soft', title: 'Counsellor follow-ups due', sub: 'Follow-ups scheduled for today or earlier.', href: '/admin/counselling?tab=followups' },
   ];
   const conv = m.cohort.length ? (m.paid.length / m.cohort.length) * 100 : 0;
   const feeSet = db.settings.payment.trainingFeePaise != null;
@@ -253,7 +253,7 @@ export default function AdminDashboard() {
         </Card>
 
         <Card className="min-w-0">
-          <CardHeader title="Recent activity" description="Latest audited actions across the platform" action={<Link href="/admin/students" className={buttonClass('outline', 'sm')}>All candidates</Link>} />
+          <CardHeader title="Recent activity" description="Latest audited actions across the platform" action={<Link href="/admin/candidates" className={buttonClass('outline', 'sm')}>All candidates</Link>} />
           <ul className="mt-3 divide-y divide-line border-t border-line">
             {[...db.audit].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 8).map((a) => {
               const s = a.entityId ? db.students.find((x) => x.id === a.entityId) : undefined;
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
                 <li key={a.id} className="flex items-start gap-3 px-5 py-2.5">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] text-ink-900"><span className="font-medium">{titleCase(a.action)}</span>{s && <> · <Link href={`/admin/students/${s.id}`} className="hover:underline">{s.name}</Link></>}</span>
+                    <span className="block text-[13px] text-ink-900"><span className="font-medium">{titleCase(a.action)}</span>{s && <> · <Link href={`/admin/candidates/${s.id}`} className="hover:underline">{s.name}</Link></>}</span>
                     <span className="block truncate text-[12px] text-ink-500">{a.actor} ({a.role}){a.detail ? ` · ${a.detail}` : ''}</span>
                   </span>
                   <span className="shrink-0 text-[11.5px] text-ink-400">{relTime(a.at, now)}</span>

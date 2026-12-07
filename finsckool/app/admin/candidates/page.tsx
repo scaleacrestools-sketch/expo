@@ -48,7 +48,7 @@ export default function StudentsPage() {
     { key: 'source', header: 'Lead source', sort: (s) => s.leadSource, csv: (s) => SOURCE_LABEL[s.leadSource], cell: (s) => <span className="whitespace-nowrap text-ink-700">{SOURCE_LABEL[s.leadSource]}</span> },
     { key: 'registered', header: 'Registered', sort: (s) => Date.parse(s.createdAt), csv: (s) => s.createdAt, cell: (s) => <span className="whitespace-nowrap text-ink-500">{fmtDate(s.createdAt)}</span> },
     { key: 'activity', header: 'Last activity', sort: (s) => Date.parse(s.lastActivityAt), csv: (s) => s.lastActivityAt, cell: (s) => <span className="whitespace-nowrap text-ink-500">{relTime(s.lastActivityAt)}</span> },
-    { key: 'actions', header: 'Actions', cell: (s) => <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/admin/students/${s.id}`); }}>View</Button> },
+    { key: 'actions', header: 'Actions', cell: (s) => <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); router.push(`/admin/candidates/${s.id}`); }}>View</Button> },
   ];
 
   const filters: Filter<Student>[] = [
@@ -81,7 +81,7 @@ export default function StudentsPage() {
       <PageHeader title="Students" description="Every registered candidate with payment, assessment, security and CRM status. Select rows for bulk actions, or open a candidate to see the full journey." />
       <Card className="overflow-hidden">
         <DataTable rows={db.students} columns={columns} rowKey={(s) => s.id} search={(s) => `${s.name} ${s.id} ${s.email} ${s.phone} ${s.city} ${s.company ?? ''} ${s.college ?? ''}`} searchPlaceholder="Search name, ID, email, phone…"
-          filters={filters} pageSize={10} selectable exportName="finsckool-students" onRowClick={(s) => router.push(`/admin/students/${s.id}`)} initialSort={{ key: 'activity', dir: 'desc' }}
+          filters={filters} pageSize={10} selectable exportName="finsckool-students" onRowClick={(s) => router.push(`/admin/candidates/${s.id}`)} initialSort={{ key: 'activity', dir: 'desc' }}
           emptyTitle="No candidates match" emptyDescription="Clear the search or filters to see all candidates."
           bulkActions={(ids, clear) => (<>
             <Button variant="outline" size="sm" onClick={() => openBulk('tag-add', ids, clear)}><TagIcon className="h-3.5 w-3.5" />Add tag</Button>

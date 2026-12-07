@@ -65,7 +65,7 @@ export function deriveTags(s: Student, ctx: TagContext): string[] {
     if (stages.has('JOINED')) t.push('PLACED');
     else if (stages.has('OFFER')) t.push('OFFER_RECEIVED');
     else if (stages.has('TECHNICAL') || stages.has('HR')) t.push('INTERVIEW_SCHEDULED');
-    else if (apps.length || s.crmStage === 'Placement Ready') t.push('PLACEMENT_READY');
+    else if (apps.length || s.crmStage === 'Placement Screening') t.push('PLACEMENT_READY');
     else if (skill === 'ADVANCED' || e?.status === 'COMPLETED') t.push('SCREENING_ELIGIBLE', 'TECHNICAL_INTERVIEW_PENDING');
   }
   return [...new Set(t)];
@@ -82,11 +82,13 @@ export function syncTags(s: Student, ctx: TagContext) {
 
 /** CRM stages that mirror verified backend facts. A manual drag cannot move a lead past what is verified. */
 export function stageGuard(s: Student, target: string): { ok: true } | { ok: false; reason: string } {
-  const paidStages = ['Payment Successful', 'Assessment Pending', 'Assessment Completed', 'Result Available', 'Counselling Pending', 'Counselling Booked', 'Counselling Completed', 'Training Recommended', 'Placement Screening', 'Follow-Up', 'Training Enrolled', 'Placement Ready', 'Interview Scheduled', 'Offer Received', 'Placed'];
-  const completedStages = paidStages.slice(2);
-  if (paidStages.includes(target) && s.paymentStatus !== 'SUCCESS') return { ok: false, reason: 'Payment has not been verified for this candidate.' };
-  if (completedStages.includes(target) && s.assessmentStatus !== 'COMPLETED') return { ok: false, reason: 'The assessment has not been completed.' };
-  if (['Result Available', ...completedStages.slice(2)].includes(target) && s.securityStatus === 'UNDER_REVIEW') return { ok: false, reason: 'The result is held until the security review is resolved.' };
-  if (['New Lead', 'Registration Completed', 'Payment Pending'].includes(target) && s.paymentStatus === 'SUCCESS') return { ok: false, reason: 'Payment is already verified; the lead cannot move back to a pre-payment stage.' };
+  const PRE = ['New Candidate', 'Registration Completed', 'Payment Pending'];
+  const NEEDS_COMPLETION = ['Assessment Completed', 'Security Review', 'Result Available', 'Counselling Pending', 'Counselling Booked', 'Counselling Completed', 'Training Recommended', 'Training Enrolled', 'Placement Screening', 'Interview Scheduled', 'Offer Received', 'Placed'];
+  const NEEDS_RESULT = NEEDS_COMPLETION.slice(2);
+  if (!PRE.includes(target) && s.paymentStatus !== 'SUCCESS') return { ok: false, reason: 'Payment has not been verified for this candidate.' };
+  if (NEEDS_COMPLETION.includes(target) && s.assessmentStatus !== 'COMPLETED') return { ok: false, reason: 'The assessment has not been completed.' };
+  if (NEEDS_RESULT.includes(target) && s.securityStatus === 'UNDER_REVIEW') return { ok: false, reason: 'The result is held until the security review is resolved.' };
+  if (PRE.includes(target) && s.paymentStatus === 'SUCCESS') return { ok: false, reason: 'Payment is already verified; the candidate cannot move back to a pre-payment stage.' };
+  if (['Assessment Available', 'Assessment Started'].includes(target) && s.assessmentStatus === 'COMPLETED') return { ok: false, reason: 'The assessment is already submitted.' };
   return { ok: true };
 }

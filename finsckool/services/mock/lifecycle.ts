@@ -18,13 +18,14 @@ export function tagContext(db: DemoDB, s: Student) {
 export function derivedStage(db: DemoDB, s: Student): string {
   const ctx = tagContext(db, s);
   if (s.paymentStatus !== 'SUCCESS') return 'Payment Pending';
-  if (s.assessmentStatus !== 'COMPLETED') return 'Assessment Pending';
-  if (s.securityStatus === 'UNDER_REVIEW' || s.securityStatus === 'INVALIDATED') return 'Assessment Completed';
+  if (s.assessmentStatus === 'IN_PROGRESS') return 'Assessment Started';
+  if (s.assessmentStatus !== 'COMPLETED') return 'Assessment Available';
+  if (s.securityStatus === 'UNDER_REVIEW' || s.securityStatus === 'INVALIDATED') return 'Security Review';
   const stages = new Set((ctx.applications ?? []).map((a) => a.stage));
   if (stages.has('JOINED')) return 'Placed';
   if (stages.has('OFFER')) return 'Offer Received';
   if (stages.has('TECHNICAL') || stages.has('HR')) return 'Interview Scheduled';
-  if (ctx.applications?.length) return 'Placement Ready';
+  if (ctx.applications?.length) return 'Placement Screening';
   if (ctx.enrollment) return 'Training Enrolled';
   if (ctx.booking?.status === 'COMPLETED') return 'Counselling Completed';
   if (ctx.booking?.status === 'BOOKED') return 'Counselling Booked';

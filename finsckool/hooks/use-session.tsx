@@ -35,3 +35,9 @@ export async function api<T = any>(url: string, body?: unknown, init?: RequestIn
     return { ok: false, status: 0, code: 'NETWORK', message: 'Network error. Check your connection and try again.' };
   }
 }
+
+/** Asks the server whether the signed-in role may perform an action. Call before any privileged change. */
+export async function authorize(module: import('@/types').PermModule, action: import('@/types').PermAction): Promise<{ ok: true } | { ok: false; message: string }> {
+  const r = await api('/api/admin/authorize', { module, action });
+  return r.ok ? { ok: true } : { ok: false, message: r.message };
+}

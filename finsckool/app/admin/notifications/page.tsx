@@ -45,7 +45,7 @@ export default function NotificationsPage() {
   return (
     <div>
       <PageHeader eyebrow="Automation" title="Notification logs" description="Every WhatsApp and email message the automation rules queued, with delivery status and retries."
-        actions={<><DemoBadge label="Demo mode · simulated outbox" /><Link href="/admin/automation" className={buttonClass('outline', 'sm')}><Workflow className="h-4 w-4" />Automation rules</Link></>} />
+        actions={<><DemoBadge label="Demo mode · simulated outbox" /><Link href="/super-admin/automations" className={buttonClass('outline', 'sm')}><Workflow className="h-4 w-4" />Automation rules</Link></>} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label="Delivered" value={sent} icon={CheckCircle2} tone="green" hint="Simulated delivery" />

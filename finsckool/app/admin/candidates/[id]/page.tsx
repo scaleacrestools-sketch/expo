@@ -33,7 +33,7 @@ export default function StudentProfilePage() {
   const candidateId = decodeURIComponent(id ?? '');
   const s = db.students.find((x) => x.id === candidateId);
   if (!s) {
-    return <Card><EmptyState title="Candidate not found" description={`No candidate with the ID ${candidateId} exists in this workspace.`} action={<Link href="/admin/students" className={buttonClass('outline', 'sm')}>Back to students</Link>} /></Card>;
+    return <Card><EmptyState title="Candidate not found" description={`No candidate with the ID ${candidateId} exists in this workspace.`} action={<Link href="/admin/candidates" className={buttonClass('outline', 'sm')}>Back to students</Link>} /></Card>;
   }
 
   const attempts = db.attempts.filter((a) => a.studentId === s.id);
@@ -58,7 +58,7 @@ export default function StudentProfilePage() {
 
   return (
     <div>
-      <Link href="/admin/students" className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" />All students</Link>
+      <Link href="/admin/candidates" className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-ink"><ArrowLeft className="h-3.5 w-3.5" />All students</Link>
       <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-4">

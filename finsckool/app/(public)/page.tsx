@@ -1,7 +1,10 @@
-import { Landing } from '@/components/landing/landing';
-import { DEFAULT_SETTINGS } from '@/config/defaults';
+import { redirect } from 'next/navigation';
 
-export default function HomePage() {
-  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: DEFAULT_SETTINGS.cms.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
-  return (<><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /><Landing /></>);
+// There is no marketing homepage in this application. The root starts the registration funnel and
+// forwards any attribution parameters (utm_*, gclid, fbclid and similar) sent by an external landing page.
+export default async function Root({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) if (typeof v === 'string') qs.set(k, v);
+  redirect(`/register${qs.size ? `?${qs}` : ''}`);
 }

@@ -112,7 +112,7 @@ export default function SecurityReviewsPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={review.status} label={DECISION_LABEL[review.status]} />
-                    <Link href={`/admin/students/${review.studentId}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-900 underline-offset-2 hover:underline">Candidate profile<ExternalLink className="h-3.5 w-3.5" /></Link>
+                    <Link href={`/admin/candidates/${review.studentId}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-ink-900 underline-offset-2 hover:underline">Candidate profile<ExternalLink className="h-3.5 w-3.5" /></Link>
                   </div>
                 </div>
                 <div className="mt-5">

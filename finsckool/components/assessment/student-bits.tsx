@@ -39,10 +39,10 @@ export function ReportLocked({ state }: { state: string }) {
     AVAILABLE: ['Take the assessment to unlock this', 'Your report is created from your actual answers as soon as you submit.', '/student/assessment', 'Go to my assessment'],
     IN_PROGRESS: ['Your assessment is in progress', 'Finish and submit the assessment to see this.', '/student/assessment', 'Resume assessment'],
     COMPLETED: ['You have already completed the assessment', 'Each candidate gets one attempt. Your results are in your dashboard.', '/student/results', 'View results'],
-    UNDER_REVIEW: ['Your attempt is under security review', 'A reviewer is checking the security events recorded during your attempt. A flag is not a finding of malpractice. Your report is released once the review is complete.', '/student/help', 'Contact support or appeal'],
-    EXPIRED: ['Your assessment access expired', 'You did not start the assessment within the access window. Contact support to discuss your options.', '/student/help', 'Contact support'],
-    INVALIDATED: ['This attempt was invalidated after review', 'You can appeal the decision or report a technical problem from the help page.', '/student/help', 'Appeal the decision'],
-    REFUNDED: ['Your payment was refunded', 'Register again whenever you are ready to take the assessment.', '/student/help', 'Contact support'],
+    UNDER_REVIEW: ['Your attempt is under security review', 'A reviewer is checking the security events recorded during your attempt. A flag is not a finding of malpractice. Your report is released once the review is complete.', '/student/support', 'Contact support or appeal'],
+    EXPIRED: ['Your assessment access expired', 'You did not start the assessment within the access window. Contact support to discuss your options.', '/student/support', 'Contact support'],
+    INVALIDATED: ['This attempt was invalidated after review', 'You can appeal the decision or report a technical problem from the help page.', '/student/support', 'Appeal the decision'],
+    REFUNDED: ['Your payment was refunded', 'Register again whenever you are ready to take the assessment.', '/student/support', 'Contact support'],
   };
   const [title, description, href, cta] = copy[state] ?? copy.AVAILABLE;
   return <Card><EmptyState icon={Lock} title={title} description={description} action={<Link href={href} className={buttonClass('dark', 'sm')}>{cta}</Link>} /></Card>;

@@ -4,16 +4,17 @@
 // windows, countdowns and reminders are live when the preview is opened.
 import type {
   Application, AssessmentResult, Attempt, Booking, Company, DemoDB, Difficulty, Enrollment, Job, Payment,
-  ProctoringEvent, QuestionOutcome, SecurityReview, Student,
+  ProctoringEvent, QuestionOutcome, Role, SecurityReview, Student,
 } from '@/types';
 import { BLUEPRINT_SUBJECTS } from '@/config/app';
+import { BUILTIN_PERMISSIONS, ROLE_DESCRIPTION, ROLE_LABEL } from '@/config/permissions';
 import { DEFAULT_BLUEPRINTS, DEFAULT_CRM_STAGES, DEFAULT_RULES, DEFAULT_SETTINGS, DEFAULT_TAGS, DEFAULT_TEMPLATES } from '@/config/defaults';
 import { allocate, categoryFor } from '@/features/assessments/engine';
 import { fire, processQueue } from '@/features/automation/engine';
 import { hashStr, rng } from '@/lib/utils';
 import { refreshStudent } from './lifecycle';
 
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 const H = 3600_000, D = 24 * H;
 
 const TOPICS: Record<string, string[]> = {
@@ -139,8 +140,8 @@ export function seedDB(now = Date.now()): DemoDB {
       { id: 'cmp_3', name: 'Working Professionals – IB', source: 'LINKEDIN_ADS', spendPaise: 19_800_00, budgetPaise: 25_000_00, leads: 96, targetCplPaise: 220_00 },
     ],
     staff: [
-      { id: 'staff_super', name: 'Demo Super Admin', email: 'superadmin@demo.finsckool.test', role: 'SUPER_ADMIN', active: true, mfa: true, lastLogin: iso(now - 2 * H) },
-      { id: 'staff_admin', name: 'Demo Admin', email: 'admin@demo.finsckool.test', role: 'ADMIN', active: true, mfa: true, lastLogin: iso(now - 5 * H) },
+      { id: 'staff_super', name: 'Demo Super Admin', email: 'superadmin@demo.finsckool.test', role: 'SUPER_ADMIN', active: true, mfa: true, lastLogin: iso(now - 2 * H), sessions: [{ id: 'ses_s1', device: 'Chrome on macOS', location: 'Mumbai, IN', at: iso(now - 2 * H) }] },
+      { id: 'staff_admin', name: 'Demo Admin', email: 'admin@demo.finsckool.test', role: 'ADMIN', active: true, mfa: true, lastLogin: iso(now - 5 * H), teamId: 'team_ops', sessions: [{ id: 'ses_a1', device: 'Chrome on Windows', location: 'Mumbai, IN', at: iso(now - 5 * H) }] },
       { id: 'staff_content', name: 'Demo Content Manager', email: 'content@demo.finsckool.test', role: 'CONTENT_MANAGER', active: true, mfa: false },
       { id: 'staff_assess', name: 'Demo Assessment Manager', email: 'assessments@demo.finsckool.test', role: 'ASSESSMENT_MANAGER', active: true, mfa: false },
       { id: 'staff_security', name: 'Demo Security Reviewer', email: 'security@demo.finsckool.test', role: 'SECURITY_REVIEWER', active: true, mfa: true },
@@ -150,6 +151,27 @@ export function seedDB(now = Date.now()): DemoDB {
       { id: 'co_1', name: 'Demo Employer', email: 'hr@demo-employer.test', role: 'EMPLOYER', active: true, mfa: false },
     ],
     blueprints: structuredClone(DEFAULT_BLUEPRINTS), crmStages: [...DEFAULT_CRM_STAGES], settings: structuredClone(DEFAULT_SETTINGS), trackingEvents: [],
+    roles: (Object.keys(BUILTIN_PERMISSIONS) as Role[]).filter((r) => r !== 'STUDENT' && r !== 'EMPLOYER').map((r) => ({ id: `role_${r.toLowerCase()}`, name: ROLE_LABEL[r], description: ROLE_DESCRIPTION[r], builtIn: true, base: r, permissions: structuredClone(BUILTIN_PERMISSIONS[r]) })),
+    teams: [
+      { id: 'team_ops', name: 'Assessment Operations', purpose: 'Assessments, question bank and results', leadId: 'staff_admin', memberIds: ['staff_admin', 'staff_assess', 'staff_content'] },
+      { id: 'team_security', name: 'Examination Security', purpose: 'Proctoring review and reassessment decisions', leadId: 'staff_security', memberIds: ['staff_security'] },
+      { id: 'team_careers', name: 'Career Services', purpose: 'Counselling, training and placement', leadId: 'c_1', memberIds: ['c_1', 'staff_trainer', 'staff_placement'] },
+    ],
+    products: [
+      { id: 'prod_fca', kind: 'ASSESSMENT', name: 'Finance Career Assessment', description: '50 questions, 45 minutes, one attempt, 24-hour access after verified payment.', pricePaise: DEFAULT_SETTINGS.payment.assessmentFeePaise, status: 'ACTIVE', meta: 'Default assessment' },
+      { id: 'prod_accel', kind: 'TRAINING', name: '90-Day Finance Career Accelerator', description: 'Optional upskilling programme recommended from assessment results.', pricePaise: null, status: 'DRAFT', meta: 'Fee not approved yet' },
+      { id: 'path_foundation', kind: 'PATHWAY', name: 'Foundation development', description: 'Below 60%. Core concepts first, then role-specific preparation.', pricePaise: null, status: 'ACTIVE', meta: 'Score below 60%' },
+      { id: 'path_upskill', kind: 'PATHWAY', name: 'Targeted technical upskilling', description: '60% to 79%. Close specific gaps, then technical screening.', pricePaise: null, status: 'ACTIVE', meta: 'Score 60% to 79%' },
+      { id: 'path_screening', kind: 'PATHWAY', name: 'Technical and placement screening', description: '80% and above. Practical assignment, technical interview, employer screening.', pricePaise: null, status: 'ACTIVE', meta: 'Score 80% and above' },
+    ],
+    accessLogs: [
+      { id: 'al_1', at: iso(now - 2 * H), actor: 'Demo Super Admin', role: 'Super Admin', event: 'LOGIN', detail: 'Signed in with MFA' },
+      { id: 'al_2', at: iso(now - 5 * H), actor: 'Demo Admin', role: 'Admin', event: 'LOGIN', detail: 'Signed in with MFA' },
+      { id: 'al_3', at: iso(now - 9 * H), actor: 'Demo Content Manager', role: 'Content Manager', event: 'PERMISSION_DENIED', detail: 'Tried to open Proctoring Reviews' },
+      { id: 'al_4', at: iso(now - 26 * H), actor: 'Demo Counsellor', role: 'Counsellor', event: 'LOGIN', detail: 'Signed in' },
+      { id: 'al_5', at: iso(now - 30 * H), actor: 'trainer@demo.finsckool.test', role: 'Trainer', event: 'FAILED_LOGIN', detail: 'Wrong one-time code' },
+      { id: 'al_6', at: iso(now - 49 * H), actor: 'Demo Security Reviewer', role: 'Security Reviewer', event: 'LOGOUT', detail: 'Session ended' },
+    ],
   };
 
   const companies: Company[] = [

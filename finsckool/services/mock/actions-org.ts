@@ -37,8 +37,8 @@ export function setJobStatus(jobId: string, status: Job['status'], actor: Actor)
   });
 }
 
-export function saveCms(cms: Settings['cms'], actor: Actor, detail = 'Website content updated') {
-  mutate((d) => { d.settings.cms = cms; audit(d, actor, 'CMS_UPDATED', 'system_settings', 'cms', detail); });
+export function saveBranding(branding: Settings['branding'], actor: Actor) {
+  mutate((d) => { d.settings.branding = branding; audit(d, actor, 'BRANDING_UPDATED', 'system_settings', 'branding', 'Branding updated'); });
 }
 
 export function savePaymentSettings(patch: Partial<Settings['payment']>, actor: Actor) {

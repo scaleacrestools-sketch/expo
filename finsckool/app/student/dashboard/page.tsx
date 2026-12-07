@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Bell, CalendarClock, CheckCircle2, Circle, ClipboardList, CreditCard, FileText, Mail, MessageCircle, ShieldAlert, UserCircle } from 'lucide-react';
 import { Alert, Badge, Card, CardBody, CardHeader, DemoBadge, EmptyState, PageHeader, Progress, StatusBadge, buttonClass } from '@/components/ui';
 import { AccessCountdown, StudentGate } from '@/components/assessment/student-bits';
-import { ScoreRing } from '@/components/landing/report-preview';
+import { ScoreRing } from '@/components/assessment/score-ring';
 import { JOURNEY_LABEL, journeyState, type JourneyState } from '@/hooks/use-student';
 import { cn, fmtDateTime, inr, relTime } from '@/lib/utils';
 import type { Student } from '@/types';
@@ -75,7 +75,7 @@ export default function StudentDashboard() {
                     <p className="eyebrow text-amber-700">Under security review</p>
                     <h2 className="mt-1.5 text-xl font-bold">Your attempt is being reviewed</h2>
                     <p className="mt-2 max-w-xl text-sm text-ink-500">Some security events were recorded during your attempt, so a reviewer will look at it before your report is released. This is a routine check and not a finding of malpractice. Reviews are usually completed within 2 working days.</p>
-                    <Link href="/student/help" className={buttonClass('outline', 'md', 'mt-5')}><ShieldAlert className="h-4 w-4" />Report a technical issue or appeal</Link>
+                    <Link href="/student/support" className={buttonClass('outline', 'md', 'mt-5')}><ShieldAlert className="h-4 w-4" />Report a technical issue or appeal</Link>
                   </>)}
                   {state === 'REPORT_AVAILABLE' && (<>
                     <p className="eyebrow text-success">Report available</p>
@@ -90,13 +90,13 @@ export default function StudentDashboard() {
                     <p className="eyebrow text-danger">Assessment expired</p>
                     <h2 className="mt-1.5 text-xl font-bold">Your assessment access has expired</h2>
                     <p className="mt-2 max-w-xl text-sm text-ink-500">The access window closed on {fmtDateTime(student.access?.expiry)} before the assessment was started. Contact support and we will review your case.</p>
-                    <Link href="/student/help" className={buttonClass('dark', 'md', 'mt-5')}>Contact support</Link>
+                    <Link href="/student/support" className={buttonClass('dark', 'md', 'mt-5')}>Contact support</Link>
                   </>)}
                   {state === 'INVALIDATED' && (<>
                     <p className="eyebrow text-danger">Attempt invalidated</p>
                     <h2 className="mt-1.5 text-xl font-bold">This attempt was invalidated after a manual review</h2>
                     <p className="mt-2 max-w-xl text-sm text-ink-500">A reviewer made this decision after examining the recorded evidence. If you believe this is wrong or you had a technical problem, you can appeal.</p>
-                    <Link href="/student/help" className={buttonClass('dark', 'md', 'mt-5')}>Appeal the decision</Link>
+                    <Link href="/student/support" className={buttonClass('dark', 'md', 'mt-5')}>Appeal the decision</Link>
                   </>)}
                   {state === 'REFUNDED' && (<>
                     <p className="eyebrow">Refunded</p>

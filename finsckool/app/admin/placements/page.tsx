@@ -88,7 +88,7 @@ export default function PlacementsPage() {
 
   const pipelineRows = db.applications.filter((a) => !jobFilter || a.jobId === jobFilter);
   const appCols: Column<Application>[] = [
-    { key: 'candidate', header: 'Candidate', sort: (a) => student(a.studentId)?.name ?? '', cell: (a) => { const s = student(a.studentId); return <div><Link href={`/admin/students/${a.studentId}`} className="font-medium text-ink-900 hover:underline">{s?.name ?? a.studentId}</Link><p className="tabular text-xs text-ink-400">{a.studentId}</p></div>; } },
+    { key: 'candidate', header: 'Candidate', sort: (a) => student(a.studentId)?.name ?? '', cell: (a) => { const s = student(a.studentId); return <div><Link href={`/admin/candidates/${a.studentId}`} className="font-medium text-ink-900 hover:underline">{s?.name ?? a.studentId}</Link><p className="tabular text-xs text-ink-400">{a.studentId}</p></div>; } },
     { key: 'job', header: 'Opening', sort: (a) => job(a.jobId)?.title ?? '', cell: (a) => <div><p className="text-ink-900">{job(a.jobId)?.title ?? '-'}</p><p className="text-xs text-ink-400">{company(job(a.jobId)?.companyId)?.name}</p></div> },
     { key: 'score', header: 'Assessment', align: 'right', sort: (a) => student(a.studentId)?.scorePct ?? -1, cell: (a) => (student(a.studentId)?.scorePct != null ? `${student(a.studentId)!.scorePct}%` : '-') },
     { key: 'stage', header: 'Interview stage', sort: (a) => STAGES.indexOf(a.stage), csv: (a) => STAGE_LABEL[a.stage], cell: (a) => <StatusBadge status={a.stage} label={STAGE_LABEL[a.stage]} /> },
@@ -102,7 +102,7 @@ export default function PlacementsPage() {
   const practical = (id: string) => { const p = db.projects.filter((x) => x.studentId === id && x.status === 'REVIEWED' && x.score != null); return p.length ? Math.round(p.reduce((n, x) => n + (x.score ?? 0), 0) / p.length) : undefined; };
   const placementTag = (s: Student) => ['PLACED', 'OFFER_RECEIVED', 'INTERVIEW_SCHEDULED', 'PLACEMENT_READY', 'TECHNICAL_INTERVIEW_PENDING', 'SCREENING_ELIGIBLE'].find((t) => s.tags.includes(t));
   const poolCols: Column<Student>[] = [
-    { key: 'candidate', header: 'Candidate', sort: (s) => s.name, cell: (s) => <div><Link href={`/admin/students/${s.id}`} className="font-medium text-ink-900 hover:underline">{s.name}</Link><p className="text-xs text-ink-400">{titleCase(s.candidateType)}{s.experienceYears ? ` · ${s.experienceYears} yr` : ''}</p></div> },
+    { key: 'candidate', header: 'Candidate', sort: (s) => s.name, cell: (s) => <div><Link href={`/admin/candidates/${s.id}`} className="font-medium text-ink-900 hover:underline">{s.name}</Link><p className="text-xs text-ink-400">{titleCase(s.candidateType)}{s.experienceYears ? ` · ${s.experienceYears} yr` : ''}</p></div> },
     { key: 'domain', header: 'Career domain', csv: (s) => s.domains.join('; '), cell: (s) => <p className="max-w-[170px] truncate text-[13px]">{s.domains.slice(0, 2).join(', ') || '-'}</p> },
     { key: 'score', header: 'Score', align: 'right', sort: (s) => s.scorePct ?? -1, cell: (s) => (s.scorePct != null ? `${s.scorePct}%` : '-') },
     { key: 'practical', header: 'Practical', align: 'right', sort: (s) => practical(s.id) ?? -1, cell: (s) => (practical(s.id) != null ? `${practical(s.id)}%` : <span className="text-ink-400">Not reviewed</span>) },

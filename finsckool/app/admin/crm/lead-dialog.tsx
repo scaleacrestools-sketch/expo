@@ -37,7 +37,7 @@ export function LeadDialog({ db, student, onClose }: { db: DemoDB; student: Stud
 
   return (
     <Dialog open onClose={onClose} size="lg" title={s.name} description={`${s.id} · ${s.email} · +91 ${s.phone}`}
-      footer={<><Link href={`/admin/students/${s.id}`} className="mr-auto inline-flex items-center gap-1 text-[13px] font-medium text-ink-900 underline-offset-2 hover:underline">Open full profile<ExternalLink className="h-3.5 w-3.5" /></Link><Button variant="outline" onClick={onClose}>Close</Button></>}>
+      footer={<><Link href={`/admin/candidates/${s.id}`} className="mr-auto inline-flex items-center gap-1 text-[13px] font-medium text-ink-900 underline-offset-2 hover:underline">Open full profile<ExternalLink className="h-3.5 w-3.5" /></Link><Button variant="outline" onClick={onClose}>Close</Button></>}>
       <KeyValue cols={3} items={[
         ['Payment', <StatusBadge key="p" status={s.paymentStatus} />], ['Assessment', <StatusBadge key="a" status={s.assessmentStatus} />], ['Security', <StatusBadge key="s" status={s.securityStatus} />],
         ['Score', s.scorePct != null && s.securityStatus !== 'UNDER_REVIEW' ? `${s.scorePct}%` : s.securityStatus === 'UNDER_REVIEW' ? 'Held for review' : 'Not available'],

@@ -29,7 +29,7 @@ export const worstSeverity = (list: { severity: Severity }[]): Severity | undefi
 export function CandidateCell({ student, id }: { student?: Student; id: string }) {
   return (
     <div className="min-w-0">
-      <Link href={`/admin/students/${id}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm font-medium text-ink-900 hover:underline">{student?.name ?? 'Unknown candidate'}</Link>
+      <Link href={`/admin/candidates/${id}`} onClick={(e) => e.stopPropagation()} className="block truncate text-sm font-medium text-ink-900 hover:underline">{student?.name ?? 'Unknown candidate'}</Link>
       <span className="tabular block text-[11.5px] text-ink-400">{id}</span>
     </div>
   );

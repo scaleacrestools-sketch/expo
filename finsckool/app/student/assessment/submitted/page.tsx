@@ -24,7 +24,7 @@ export default function Submitted() {
               </div>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 {reportReleased ? (<><Link href="/student/career-report" className={buttonClass('primary', 'lg')} data-testid="view-report">View my Career Readiness Report</Link><Link href="/student/results" className={buttonClass('outline', 'lg')}>View results</Link></>)
-                  : (<><Link href="/student/dashboard" className={buttonClass('dark', 'lg')}>Go to dashboard</Link><Link href="/student/help" className={buttonClass('outline', 'lg')}>Report a technical issue</Link></>)}
+                  : (<><Link href="/student/dashboard" className={buttonClass('dark', 'lg')}>Go to dashboard</Link><Link href="/student/support" className={buttonClass('outline', 'lg')}>Report a technical issue</Link></>)}
               </div>
               {review && <p className="mt-5 flex items-center justify-center gap-1.5 text-[12.5px] text-ink-500"><Clock className="h-3.5 w-3.5" />Reviews are usually completed within 2 working days. You will be notified on WhatsApp and email.</p>}
             </Card>

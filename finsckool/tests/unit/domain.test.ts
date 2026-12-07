@@ -60,7 +60,7 @@ describe('tags and CRM stage guard', () => {
     expect(stageGuard(mk({ paymentStatus: 'SUCCESS', assessmentStatus: 'AVAILABLE' }), 'Counselling Booked').ok).toBe(false);
     expect(stageGuard(mk({ paymentStatus: 'SUCCESS', assessmentStatus: 'COMPLETED', securityStatus: 'UNDER_REVIEW' }), 'Result Available').ok).toBe(false);
     expect(stageGuard(mk({ paymentStatus: 'SUCCESS', assessmentStatus: 'COMPLETED', securityStatus: 'CLEAR' }), 'Counselling Booked').ok).toBe(true);
-    expect(stageGuard(mk({ paymentStatus: 'SUCCESS' }), 'New Lead').ok).toBe(false);
+    expect(stageGuard(mk({ paymentStatus: 'SUCCESS' }), 'New Candidate').ok).toBe(false);
   });
 });
 

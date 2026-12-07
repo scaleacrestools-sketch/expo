@@ -1,5 +1,4 @@
-import { SiteHeader } from '@/components/layout/site-header';
-import { SiteFooter } from '@/components/layout/site-footer';
+// The public funnel has no marketing chrome. Each screen (registration, checkout, sign-in) owns its layout.
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return (<div className="flex min-h-screen flex-col"><SiteHeader /><main id="main" className="flex-1">{children}</main><SiteFooter /></div>);
+  return <div id="main" className="min-h-screen">{children}</div>;
 }

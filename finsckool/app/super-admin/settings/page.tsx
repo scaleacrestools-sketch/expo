@@ -175,7 +175,7 @@ export default function SettingsPage() {
       {tab === 'assessment' && (
         <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
           <Card>
-            <CardHeader title="Assessment defaults" description={a.name} action={<Link href="/admin/assessments" className={buttonClass('dark', 'sm')}>Edit in Assessments</Link>} />
+            <CardHeader title="Assessment defaults" description={a.name} action={<Link href="/admin/assessment-builder" className={buttonClass('dark', 'sm')}>Edit in Assessments</Link>} />
             <CardBody>
               <KeyValue cols={3} items={[
                 ['Questions', a.totalQuestions], ['Total marks', a.totalMarks], ['Duration', `${a.durationMinutes} minutes`],

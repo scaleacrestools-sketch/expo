@@ -1,7 +1,8 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import type { Role, Session } from '@/types';
+import type { PermAction, PermModule, Role, Session } from '@/types';
+import { hasPermission } from '@/config/permissions';
 import { DEMO_MODE } from '@/config/app';
 import { readSessionToken, SESSION_COOKIE } from '@/lib/session';
 
@@ -21,6 +22,14 @@ export async function requireRole(roles: Role[]): Promise<{ session: Session } |
   const session = await getSession();
   if (!session) return { error: fail(401, 'UNAUTHENTICATED', 'Sign in to continue.') };
   if (!roles.includes(session.role)) return { error: fail(403, 'FORBIDDEN', 'Your role does not have access to this resource.') };
+  return { session };
+}
+
+/** Permission check against the built-in role matrix. Use for anything beyond simple role membership. */
+export async function requirePermission(module: PermModule, action: PermAction): Promise<{ session: Session } | { error: NextResponse }> {
+  const session = await getSession();
+  if (!session) return { error: fail(401, 'UNAUTHENTICATED', 'Sign in to continue.') };
+  if (!hasPermission(session.role, module, action)) return { error: fail(403, 'FORBIDDEN', `Your role cannot ${action} ${module.replace('_', ' ')}.`) };
   return { session };
 }
 

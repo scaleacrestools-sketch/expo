@@ -3,7 +3,7 @@ import { apiStaff, apiStudent, payAndVerify, uniq } from './helpers';
 
 test.describe('route protection', () => {
   test('unauthenticated visitors are redirected to login', async ({ page }) => {
-    for (const path of ['/student/dashboard', '/admin/dashboard', '/admin/settings', '/employer']) {
+    for (const path of ['/student/dashboard', '/admin/dashboard', '/super-admin/settings', '/employer']) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login\?next=/);
     }
@@ -17,7 +17,7 @@ test.describe('route protection', () => {
   });
   test('role-based access: counsellor is refused settings and the question bank', async ({ request }) => {
     await apiStaff(request, 'COUNSELLOR');
-    expect((await request.get('/admin/settings', { maxRedirects: 0 })).status()).toBe(403);
+    expect((await request.get('/super-admin/settings', { maxRedirects: 0 })).status()).toBe(403);
     expect((await request.get('/admin/crm', { maxRedirects: 0 })).status()).toBe(200);
     expect((await request.get('/api/questions')).status()).toBe(403);
   });

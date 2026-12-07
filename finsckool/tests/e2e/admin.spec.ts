@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 import { demoLogin, consoleErrors } from './helpers';
 
 const ADMIN_ROUTES = [
-  '/admin/dashboard', '/admin/analytics', '/admin/analytics?tab=revenue', '/admin/students', '/admin/students/FSK-DEMO-0001',
-  '/admin/crm', '/admin/assessments', '/admin/question-bank', '/admin/ai-generator', '/admin/documents', '/admin/attempts', '/admin/results',
+  '/admin/dashboard', '/super-admin/analytics', '/super-admin/analytics?tab=revenue', '/admin/candidates', '/admin/candidates/FSK-DEMO-0001',
+  '/admin/crm', '/admin/assessment-builder', '/admin/question-bank', '/admin/ai-generator', '/admin/documents', '/admin/attempts', '/admin/results',
   '/admin/proctoring', '/admin/proctoring?tab=active', '/admin/proctoring?tab=violations', '/admin/proctoring?tab=devices', '/admin/security-reviews',
-  '/admin/counsellors', '/admin/counsellors?tab=bookings', '/admin/counsellors?tab=followups', '/admin/enrollments', '/admin/placements', '/admin/companies',
-  '/admin/payments', '/admin/payments?tab=refunds', '/admin/automation', '/admin/automation?tab=whatsapp', '/admin/automation?tab=email', '/admin/notifications',
-  '/admin/tags', '/admin/cms', '/admin/settings', '/admin/settings?tab=users', '/admin/settings?tab=roles', '/admin/settings?tab=assessment',
-  '/admin/settings?tab=payment', '/admin/settings?tab=integrations', '/admin/audit-logs',
+  '/admin/counselling', '/admin/counselling?tab=bookings', '/admin/counselling?tab=followups', '/admin/training', '/admin/placements', '/admin/companies',
+  '/super-admin/payments', '/super-admin/payments?tab=refunds', '/super-admin/automations', '/super-admin/automations?tab=whatsapp', '/super-admin/automations?tab=email', '/admin/notifications',
+  '/admin/tags', '/admin/cms', '/super-admin/settings', '/super-admin/settings?tab=users', '/super-admin/settings?tab=roles', '/super-admin/settings?tab=assessment',
+  '/super-admin/settings?tab=payment', '/super-admin/settings?tab=integrations', '/super-admin/audit-logs',
 ];
 
 test('every admin screen renders for the Super Admin without errors', async ({ page }) => {

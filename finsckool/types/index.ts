@@ -204,7 +204,21 @@ export interface UploadedDocument {
 
 export interface AuditLog { id: string; at: string; actor: string; role: string; action: string; entity: string; entityId?: string; detail?: string }
 
-export interface StaffUser { id: string; name: string; email: string; role: Role; active: boolean; mfa: boolean; lastLogin?: string }
+export interface StaffUser {
+  id: string; name: string; email: string; role: Role; active: boolean; mfa: boolean; lastLogin?: string;
+  roleId?: string;            // custom role (RoleDef.id); built-in role applies when absent
+  teamId?: string; invited?: boolean; restrictToAssigned?: boolean;
+  sessions?: { id: string; device: string; location: string; at: string }[];
+}
+export const PERM_MODULES = ['candidates', 'assessments', 'questions', 'payments', 'refunds', 'security_evidence', 'crm', 'reports', 'settings', 'integrations', 'employees'] as const;
+export type PermModule = (typeof PERM_MODULES)[number];
+export const PERM_ACTIONS = ['view', 'create', 'edit', 'approve', 'delete', 'export', 'assign', 'configure'] as const;
+export type PermAction = (typeof PERM_ACTIONS)[number];
+export type PermMatrix = Partial<Record<PermModule, PermAction[]>>;
+export interface RoleDef { id: string; name: string; description: string; builtIn: boolean; base: Role; permissions: PermMatrix }
+export interface Team { id: string; name: string; purpose: string; leadId?: string; memberIds: string[] }
+export interface Product { id: string; kind: 'ASSESSMENT' | 'TRAINING' | 'PATHWAY'; name: string; description: string; pricePaise: number | null; status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED'; meta?: string }
+export interface AccessLog { id: string; at: string; actor: string; role: string; event: 'LOGIN' | 'LOGOUT' | 'FAILED_LOGIN' | 'SESSION_REVOKED' | 'PERMISSION_DENIED'; detail: string }
 
 export interface Campaign { id: string; name: string; source: LeadSource; spendPaise: number; budgetPaise: number; leads: number; targetCplPaise: number }
 
@@ -219,6 +233,7 @@ export interface Settings {
     name: string; totalQuestions: number; totalMarks: number; durationMinutes: number; marksPerQuestion: number;
     negativeMarking: number; maxAttempts: number; accessHours: number; calculatorAllowed: boolean;
     discloseAnswers: boolean;
+    description: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'; randomise: boolean; resultPublishing: 'IMMEDIATE' | 'AFTER_REVIEW'; eligibility: string; publishedAt?: string;
     categories: { key: string; label: string; min: number; description: string }[];
   };
   payment: { assessmentFeePaise: number; trainingFeePaise: number | null; currency: 'INR'; refundWindowHours: number };
@@ -229,11 +244,10 @@ export interface Settings {
   };
   privacy: { evidenceRetentionDays: number; reportRetentionDays: number; supportEmail: string };
   integrations: Record<string, { label: string; status: 'MOCK' | 'NOT_CONFIGURED' | 'CONNECTED'; note: string }>;
-  cms: {
-    heroEyebrow: string; heroTitle: string; heroBody: string; ctaPrimary: string; ctaSecondary: string;
-    logoUrl: string; faqs: { q: string; a: string }[]; mentors: { name: string; title: string; verified: boolean }[];
-    outcomes: { name: string; summary: string; verified: boolean }[];
-  };
+  branding: { logoUrl: string; supportPhone: string };
+  org: { name: string; legalName: string; timezone: string; supportEmail: string };
+  featureFlags: Record<string, { label: string; on: boolean; note: string }>;
+  security: { mfaRequiredForStaff: boolean; sessionHours: number; maxFailedLogins: number; ipAllowlist: string };
 }
 
 export interface DemoDB {
@@ -249,6 +263,7 @@ export interface DemoDB {
   companies: Company[]; jobs: Job[]; applications: Application[];
   audit: AuditLog[]; staff: StaffUser[]; campaigns: Campaign[]; blueprints: Blueprint[];
   crmStages: string[];
+  roles: RoleDef[]; teams: Team[]; products: Product[]; accessLogs: AccessLog[];
   settings: Settings;
   trackingEvents: { id: string; name: string; at: string; studentId?: string; source: 'BROWSER' | 'SERVER'; dedupeKey: string }[];
 }

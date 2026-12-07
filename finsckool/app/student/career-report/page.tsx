@@ -6,7 +6,7 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { Badge, Button, Card, CardBody, CardHeader, DemoBadge, PageHeader, StatusBadge, buttonClass } from '@/components/ui';
 import { ReportLocked, StudentGate } from '@/components/assessment/student-bits';
 import { ScoreBars } from '@/components/assessment/report-bits';
-import { ScoreRing } from '@/components/landing/report-preview';
+import { ScoreRing } from '@/components/assessment/score-ring';
 import { journeyState } from '@/hooks/use-student';
 import { DEMO_MODE } from '@/config/app';
 import { buildRecommendation } from '@/features/reports/recommendation';
@@ -92,7 +92,7 @@ export default function CareerReport() {
               <Card>
                 <CardHeader title="Recommended next steps" />
                 <CardBody><ol className="space-y-3">{rec.nextSteps.map((x, i) => <li key={x} className="flex gap-3 text-sm leading-relaxed text-ink-700"><span className="tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-ink-900">{i + 1}</span>{x}</li>)}</ol>
-                  <div className="mt-5 flex flex-wrap gap-3 print:hidden"><Link href="/student/counselling" className={buttonClass('dark', 'md')} data-testid="book-counselling-cta">Book career counselling<ArrowRight className="h-4 w-4" /></Link><Link href="/student/career-roadmap" className={buttonClass('outline', 'md')}>View my roadmap</Link></div>
+                  <div className="mt-5 flex flex-wrap gap-3 print:hidden"><Link href="/student/counselling" className={buttonClass('dark', 'md')} data-testid="book-counselling-cta">Book career counselling<ArrowRight className="h-4 w-4" /></Link><Link href="/student/career-pathway" className={buttonClass('outline', 'md')}>View my roadmap</Link></div>
                 </CardBody>
               </Card>
               <Card>

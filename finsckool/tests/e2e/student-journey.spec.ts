@@ -137,7 +137,7 @@ test('complete candidate journey', async ({ page }) => {
 
   // 19-20. The candidate is in the admin CRM with derived tags
   await demoLogin(page, 'ADMIN');
-  await page.goto(`/admin/students/${cid}`);
+  await page.goto(`/admin/candidates/${cid}`);
   await expect(page.getByRole('heading', { name: 'Journey Tester' }).first()).toBeVisible();
   const db3 = await page.evaluate(() => JSON.parse(localStorage.getItem('fsk_demo_db')!));
   const me3 = db3.students.find((s: any) => s.id === cid);

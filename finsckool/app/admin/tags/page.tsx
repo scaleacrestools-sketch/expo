@@ -153,7 +153,7 @@ export default function TagsPage() {
               </div>
             </Card>
           ))}
-          <p className="text-xs text-ink-400">Message rules and delays are configured in <Link href="/admin/automation" className="font-medium text-ink-700 underline">Automation Rules</Link>.</p>
+          <p className="text-xs text-ink-400">Message rules and delays are configured in <Link href="/super-admin/automations" className="font-medium text-ink-700 underline">Automation Rules</Link>.</p>
         </div>
       )}
 

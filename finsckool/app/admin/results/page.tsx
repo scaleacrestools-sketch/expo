@@ -81,7 +81,7 @@ export default function ResultsPage() {
       <SampleDataNote className="mt-1.5" />
 
       <Dialog open={!!current} onClose={() => setView(null)} size="xl" title={current ? `${current.student.name} · career readiness report` : 'Report'} description={current ? `${current.student.id} · attempt ${current.attempt.id}` : undefined}
-        footer={<>{current && <Link href={`/admin/students/${current.student.id}?tab=report`} className={buttonClass('outline', 'md')}>Open candidate</Link>}<Button variant="dark" onClick={() => setView(null)}>Close</Button></>}>
+        footer={<>{current && <Link href={`/admin/candidates/${current.student.id}?tab=report`} className={buttonClass('outline', 'md')}>Open candidate</Link>}<Button variant="dark" onClick={() => setView(null)}>Close</Button></>}>
         {current && <ReportSummary db={db} student={current.student} attempt={current.attempt} />}
       </Dialog>
     </div>

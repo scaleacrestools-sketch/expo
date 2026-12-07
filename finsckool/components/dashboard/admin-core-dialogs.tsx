@@ -104,7 +104,7 @@ export function AttemptDialog({ db, attempt, onClose, initialTab = 'summary' }: 
   const answered = attempt ? Object.values(attempt.answers).filter((a) => a.length).length : 0;
   return (
     <Dialog open={!!attempt} onClose={onClose} size="xl" title={s ? `${s.name} · attempt ${attempt?.id}` : 'Attempt'} description={attempt ? `Started ${fmtDateTime(attempt.startedAt)}` : undefined}
-      footer={<>{s && <Link href={`/admin/students/${s.id}?tab=assessment`} className={buttonClass('outline', 'md')}>Open candidate</Link>}<Button variant="dark" onClick={onClose}>Close</Button></>}>
+      footer={<>{s && <Link href={`/admin/candidates/${s.id}?tab=assessment`} className={buttonClass('outline', 'md')}>Open candidate</Link>}<Button variant="dark" onClick={onClose}>Close</Button></>}>
       {attempt && s && (
         <div>
           <Tabs value={tab} onChange={setTab} tabs={[{ value: 'summary', label: 'Result summary' }, { value: 'questions', label: 'Question outcomes', count: attempt.result?.outcomes.length }, { value: 'security', label: 'Security and device', count: events.filter((e) => e.severity !== 'INFO').length }]} />

@@ -4,7 +4,7 @@ import { CheckCircle2, CircleSlash, Clock, Lock, Target, XCircle } from 'lucide-
 import { Alert, Card, CardBody, CardHeader, PageHeader, StatCard, StatusBadge, buttonClass } from '@/components/ui';
 import { ReportLocked, StudentGate } from '@/components/assessment/student-bits';
 import { ScoreBars } from '@/components/assessment/report-bits';
-import { ScoreRing } from '@/components/landing/report-preview';
+import { ScoreRing } from '@/components/assessment/score-ring';
 import { journeyState } from '@/hooks/use-student';
 import { cn, fmtDateTime, fmtDuration, titleCase } from '@/lib/utils';
 

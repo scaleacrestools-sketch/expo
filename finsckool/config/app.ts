@@ -1,5 +1,6 @@
 export const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
-export const APP_NAME = 'Finsckool Career Accelerator';
+export const APP_NAME = 'Finsckool Assessment Platform';
+export const PRODUCT_LABEL = 'Assessment & Career Management';
 export const BRAND = { name: 'FINSCKOOL', tagline: 'The School of Finance', site: 'https://finsckool.com/' };
 export const TIMEZONE = 'Asia/Kolkata';
 export const SUPPORT_EMAIL = 'support@finsckool.com';
@@ -32,8 +33,8 @@ export const INDIAN_STATES = [
 ];
 
 export const CRM_STAGES = [
-  'New Lead', 'Registration Completed', 'Payment Pending', 'Payment Successful', 'Assessment Pending',
-  'Assessment Completed', 'Result Available', 'Counselling Pending', 'Counselling Booked', 'Counselling Completed',
-  'Training Recommended', 'Placement Screening', 'Follow-Up', 'Training Enrolled', 'Placement Ready',
+  'New Candidate', 'Registration Completed', 'Payment Pending', 'Payment Successful', 'Assessment Available',
+  'Assessment Started', 'Assessment Completed', 'Security Review', 'Result Available', 'Counselling Pending',
+  'Counselling Booked', 'Counselling Completed', 'Training Recommended', 'Training Enrolled', 'Placement Screening',
   'Interview Scheduled', 'Offer Received', 'Placed',
 ];

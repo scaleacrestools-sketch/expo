@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/inter';
-import '@fontsource-variable/manrope';
 import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
-  title: { default: 'Finsckool Career Accelerator | Finance Career Assessment', template: '%s | Finsckool' },
-  description: 'Take the Finsckool Finance Career Assessment. A 45-minute test of financial modeling, equity research, investment banking and valuation skills with a personalised career readiness report.',
-  openGraph: { title: 'Your Finance Skills Could Be Worth More', description: 'Discover your industry readiness and skill gaps with the Finsckool Finance Career Assessment.', type: 'website', siteName: 'Finsckool' },
-  robots: { index: true, follow: true },
+  title: { default: 'Finsckool Assessment Platform', template: '%s | Finsckool' },
+  description: 'Finsckool assessment and career management tool: candidate registration, proctored finance career assessment, career readiness report and counselling.',
+  // This is an application, not a marketing site. The public landing page is built separately.
+  robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: '#2D2D2E', width: 'device-width', initialScale: 1 };
 

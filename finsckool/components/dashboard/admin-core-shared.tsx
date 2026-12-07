@@ -93,7 +93,7 @@ export function StudentLink({ student, sub }: { student?: Student; sub?: React.R
   if (!student) return <span className="text-ink-400">Unknown candidate</span>;
   return (
     <span className="block min-w-0">
-      <Link href={`/admin/students/${student.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-ink-900 hover:underline">{student.name}</Link>
+      <Link href={`/admin/candidates/${student.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-ink-900 hover:underline">{student.name}</Link>
       <span className="tabular block truncate text-[11.5px] text-ink-400">{sub ?? student.id}</span>
     </span>
   );
