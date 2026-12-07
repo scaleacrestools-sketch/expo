@@ -1,0 +1,12 @@
+# Netlify configuration for the Finsckool Career Accelerator preview.
+# Base directory is this folder when deploying from the monorepo root.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -1,0 +1,1663 @@
+// =============================================================================
+// Finsckool Career Accelerator - production PostgreSQL schema (Prisma)
+//
+// STATUS: Integration ready. The interactive preview does NOT use this database;
+// it runs on a browser demo store (services/mock). This schema is the contract
+// the production services (services/production) implement against.
+//
+// Conventions
+//  - All timestamps are stored in UTC (timestamptz). The UI renders Asia/Kolkata.
+//  - Money is stored as integer paise. Never floats.
+//  - Completed assessments are immutable: attempts reference a frozen
+//    (question_id, version) pair and results are never updated in place.
+//  - Rules Prisma cannot express (partial unique indexes, append-only tables,
+//    check constraints) are listed at the bottom of this file as raw SQL that
+//    MUST ship in the first migration.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------------ enums
+
+enum UserStatus {
+  ACTIVE
+  INVITED
+  DEACTIVATED
+}
+
+enum CandidateType {
+  STUDENT
+  FRESHER
+  WORKING_PROFESSIONAL
+}
+
+enum LeadSource {
+  META_ADS
+  GOOGLE_ADS
+  LINKEDIN_ADS
+  ORGANIC
+  REFERRAL
+}
+
+enum ConsentType {
+  TERMS
+  PROCTORING
+  MARKETING
+  EMPLOYER_SHARING
+  TRAINING_DISCLOSURE
+}
+
+enum OrderPurpose {
+  ASSESSMENT
+  TRAINING
+}
+
+enum OrderStatus {
+  CREATED
+  PAID
+  FAILED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  PROCESSED
+  FAILED
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+enum AccessStatus {
+  ACTIVE
+  CONSUMED
+  EXPIRED
+  REVOKED
+}
+
+enum AccessGrantKind {
+  PAYMENT
+  EXTENSION
+  REASSESSMENT
+}
+
+enum Audience {
+  ALL
+  FRESHER
+  PROFESSIONAL
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum QuestionType {
+  SINGLE
+  MULTIPLE
+  TRUE_FALSE
+  NUMERICAL
+  CALCULATION
+  CASE_STUDY
+  EXCEL_DATA
+  FIN_STATEMENT
+  VALUATION
+  SCENARIO
+}
+
+enum QuestionSourceKind {
+  SEED
+  MANUAL
+  AI
+  IMPORT
+}
+
+enum AiValidationStatus {
+  GENERATED
+  VALIDATED
+  VALIDATION_FAILED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  AUTO_SUBMITTED
+  INVALIDATED
+}
+
+enum SessionStatus {
+  ACTIVE
+  ENDED
+  SUPERSEDED
+}
+
+enum SecurityStatus {
+  CLEAR
+  UNDER_REVIEW
+  REVIEW_COMPLETED
+  INVALIDATED
+}
+
+enum Severity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum EventSource {
+  BROWSER
+  AI
+  SECURE_BROWSER
+  SYSTEM
+}
+
+enum ReviewDecision {
+  PENDING
+  APPROVED
+  REASSESSMENT
+  INVALIDATED
+}
+
+enum AppealStatus {
+  OPEN
+  RESOLVED
+}
+
+enum DocumentStatus {
+  UPLOADED
+  SCANNING
+  QUARANTINED
+  EXTRACTED
+  GENERATED
+  FAILED
+}
+
+enum JobRunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum BookingMode {
+  VIDEO
+  PHONE
+}
+
+enum BookingStatus {
+  BOOKED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum Channel {
+  WHATSAPP
+  EMAIL
+}
+
+enum MessageCategory {
+  TRANSACTIONAL
+  REMINDER
+  MARKETING
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  CANCELLED
+}
+
+enum EnrollmentStatus {
+  ENROLLED
+  IN_PROGRESS
+  COMPLETED
+  WITHDRAWN
+}
+
+enum ProjectStatus {
+  ASSIGNED
+  SUBMITTED
+  REVIEWED
+}
+
+enum CompanyStatus {
+  PROSPECT
+  IN_DISCUSSION
+  ACTIVE
+  INACTIVE
+}
+
+enum JobStatus {
+  OPEN
+  ON_HOLD
+  CLOSED
+}
+
+enum ApplicationStage {
+  APPLIED
+  SHORTLISTED
+  TECHNICAL
+  HR
+  OFFER
+  JOINED
+  REJECTED
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum TrackingSource {
+  BROWSER
+  SERVER
+}
+
+enum IntegrationStatus {
+  NOT_CONFIGURED
+  CONNECTED
+  ERROR
+}
+
+// ============================================================ users and profiles
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique @db.Citext
+  phone         String?    @unique
+  name          String
+  /// Argon2id hash. Null for OTP-only accounts (candidates). Never returned by any API.
+  passwordHash  String?    @map("password_hash")
+  /// Encrypted TOTP secret for admin MFA. Never returned by any API.
+  mfaSecret     String?    @map("mfa_secret")
+  mfaEnabled    Boolean    @default(false) @map("mfa_enabled")
+  status        UserStatus @default(ACTIVE)
+  lastLoginAt   DateTime?  @map("last_login_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  roles                UserRole[]
+  studentProfile       StudentProfile?
+  companyContact       Company?               @relation("CompanyContact")
+  counsellorFor        CounsellorAssignment[] @relation("CounsellorUser")
+  bookingsAsCounsellor CounsellingBooking[]   @relation("BookingCounsellor")
+  followUps            FollowUp[]
+  uploadedDocuments    UploadedDocument[]
+  generationJobs       AiGenerationJob[]
+  reviewHistory        QuestionReviewHistory[]
+  securityDecisions    SecurityReview[]       @relation("ReviewDecider")
+  auditLogs            AuditLog[]
+
+  @@index([status])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  /// SUPER_ADMIN, ADMIN, CONTENT_MANAGER, ASSESSMENT_MANAGER, SECURITY_REVIEWER, COUNSELLOR, TRAINER, PLACEMENT_MANAGER, EMPLOYER, STUDENT
+  key         String   @unique
+  label       String
+  description String?
+  system      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  /// e.g. "questions:publish", "security_reviews:decide", "settings:write"
+  key         String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId     String   @map("user_id")
+  roleId     String   @map("role_id")
+  assignedBy String?  @map("assigned_by")
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model StudentProfile {
+  id               String        @id @default(cuid())
+  userId           String        @unique @map("user_id")
+  /// Public candidate reference, e.g. FSK-2612-48213
+  candidateId      String        @unique @map("candidate_id")
+  candidateType    CandidateType @map("candidate_type")
+  city             String
+  state            String
+  qualification    String
+  college          String?
+  graduationYear   Int?          @map("graduation_year")
+  company          String?
+  designation      String?
+  experienceYears  Decimal?      @map("experience_years") @db.Decimal(4, 1)
+  /// Lakhs per annum. Optional and never shared with employers.
+  currentCtcLpa    Decimal?      @map("current_ctc_lpa") @db.Decimal(6, 2)
+  expectedCtcLpa   Decimal?      @map("expected_ctc_lpa") @db.Decimal(6, 2)
+  domains          String[]
+  careerGoals      String?       @map("career_goals")
+  preferredIndustry String?      @map("preferred_industry")
+  knowledgeLevel   String?       @map("knowledge_level")
+  previousTraining String?       @map("previous_training")
+  leadSource       LeadSource    @default(ORGANIC) @map("lead_source")
+  /// First and last touch attribution (utm_*, click ids, landing page, referrer)
+  firstTouch       Json?         @map("first_touch")
+  lastTouch        Json?         @map("last_touch")
+  resumeFileKey    String?       @map("resume_file_key")
+  portfolioUrl     String?       @map("portfolio_url")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consents      StudentConsent[]
+  orders        Order[]
+  access        AssessmentAccess[]
+  attempts      AssessmentAttempt[]
+  results       AssessmentResult[]
+  reports       CareerReport[]
+  lead          CrmLead?
+  bookings      CounsellingBooking[]
+  assignments   CounsellorAssignment[]
+  followUps     FollowUp[]
+  tags          StudentTag[]
+  notifications NotificationJob[]
+  enrollments   ProgramEnrollment[]
+  projects      StudentProject[]
+  applications  JobApplication[]
+  placements    PlacementRecord[]
+  deviceChecks  DeviceVerification[]
+  trackingEvents TrackingEvent[]
+
+  @@index([candidateType])
+  @@index([leadSource])
+  @@index([createdAt])
+  @@map("student_profiles")
+}
+
+/// One row per consent decision. Withdrawals are new rows, so the history is preserved.
+model StudentConsent {
+  id          String      @id @default(cuid())
+  studentId   String      @map("student_id")
+  type        ConsentType
+  granted     Boolean
+  /// Version of the policy text the candidate saw
+  policyVersion String    @map("policy_version")
+  ipHash      String?     @map("ip_hash")
+  userAgent   String?     @map("user_agent")
+  recordedAt  DateTime    @default(now()) @map("recorded_at") @db.Timestamptz(6)
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, type, recordedAt])
+  @@map("student_consents")
+}
+
+// ============================================================ payments and access
+
+model Order {
+  id              String       @id @default(cuid())
+  studentId       String       @map("student_id")
+  purpose         OrderPurpose
+  amountPaise     Int          @map("amount_paise")
+  currency        String       @default("INR") @db.Char(3)
+  /// Razorpay order id (order_...)
+  gatewayOrderId  String       @unique @map("gateway_order_id")
+  /// Client-supplied key so a retried "create order" call returns the same order
+  idempotencyKey  String       @unique @map("idempotency_key")
+  status          OrderStatus  @default(CREATED)
+  receipt         String?
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  StudentProfile @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  payments Payment[]
+
+  @@index([studentId, purpose, status])
+  @@map("orders")
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  orderId          String        @map("order_id")
+  /// Razorpay payment id (pay_...). Unique: a captured payment can be applied exactly once.
+  gatewayPaymentId String        @unique @map("gateway_payment_id")
+  amountPaise      Int           @map("amount_paise")
+  currency         String        @default("INR") @db.Char(3)
+  method           String?
+  status           PaymentStatus @default(CREATED)
+  /// True only after the server verified the signature AND the gateway record (amount, currency, order, captured)
+  verified         Boolean       @default(false)
+  /// "CHECKOUT_CALLBACK" or "WEBHOOK": which trusted path verified it first
+  verifiedVia      String?       @map("verified_via")
+  /// Authoritative capture time from the gateway. access_start is copied from this value.
+  capturedAt       DateTime?     @map("captured_at") @db.Timestamptz(6)
+  failureCode      String?       @map("failure_code")
+  failureReason    String?       @map("failure_reason")
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order   Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds Refund[]
+  access  AssessmentAccess?
+
+  @@index([orderId])
+  @@index([status, capturedAt])
+  @@map("payments")
+}
+
+model Refund {
+  id              String       @id @default(cuid())
+  paymentId       String       @map("payment_id")
+  gatewayRefundId String?      @unique @map("gateway_refund_id")
+  amountPaise     Int          @map("amount_paise")
+  reason          String
+  status          RefundStatus @default(REQUESTED)
+  requestedBy     String       @map("requested_by")
+  idempotencyKey  String       @unique @map("idempotency_key")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  processedAt     DateTime?    @map("processed_at") @db.Timestamptz(6)
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("refunds")
+}
+
+/// Every webhook delivery is recorded before it is processed. The unique event id makes processing idempotent.
+model WebhookEvent {
+  id            String        @id @default(cuid())
+  provider      String        @default("razorpay")
+  /// x-razorpay-event-id header
+  eventId       String        @map("event_id")
+  eventType     String        @map("event_type")
+  signatureValid Boolean      @map("signature_valid")
+  payload       Json
+  status        WebhookStatus @default(RECEIVED)
+  error         String?
+  receivedAt    DateTime      @default(now()) @map("received_at") @db.Timestamptz(6)
+  processedAt   DateTime?     @map("processed_at") @db.Timestamptz(6)
+
+  @@unique([provider, eventId])
+  @@index([status, receivedAt])
+  @@map("webhook_events")
+}
+
+/// The rolling access window. access_start = verified payment capture time, access_expiry = start + validity.
+model AssessmentAccess {
+  id            String          @id @default(cuid())
+  studentId     String          @map("student_id")
+  assessmentId  String          @map("assessment_id")
+  /// Null for admin-granted reassessments. Unique so one payment grants at most one window.
+  paymentId     String?         @unique @map("payment_id")
+  kind          AccessGrantKind @default(PAYMENT)
+  accessStart   DateTime        @map("access_start") @db.Timestamptz(6)
+  accessExpiry  DateTime        @map("access_expiry") @db.Timestamptz(6)
+  attemptsAllowed Int           @default(1) @map("attempts_allowed")
+  attemptsUsed  Int             @default(0) @map("attempts_used")
+  status        AccessStatus    @default(ACTIVE)
+  /// Required for EXTENSION and REASSESSMENT grants
+  grantedBy     String?         @map("granted_by")
+  grantReason   String?         @map("grant_reason")
+  /// Row this grant extends, so the full history of a candidate's access is traceable
+  extendsId     String?         @map("extends_id")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student    StudentProfile      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  assessment Assessment          @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  payment    Payment?            @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  extends    AssessmentAccess?   @relation("AccessExtension", fields: [extendsId], references: [id])
+  extensions AssessmentAccess[]  @relation("AccessExtension")
+  attempts   AssessmentAttempt[]
+
+  @@index([studentId, status])
+  @@index([status, accessExpiry])
+  @@map("assessment_access")
+}
+
+// ============================================================ assessment engine
+
+model Assessment {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  configurations AssessmentConfiguration[]
+  access         AssessmentAccess[]
+  attempts       AssessmentAttempt[]
+
+  @@map("assessments")
+}
+
+/// Versioned configuration. An attempt pins the configuration it was generated from.
+model AssessmentConfiguration {
+  id               String   @id @default(cuid())
+  assessmentId     String   @map("assessment_id")
+  version          Int
+  audience         Audience @default(ALL)
+  totalQuestions   Int      @default(50) @map("total_questions")
+  totalMarks       Int      @default(100) @map("total_marks")
+  durationMinutes  Int      @default(45) @map("duration_minutes")
+  marksPerQuestion Decimal  @default(2) @map("marks_per_question") @db.Decimal(5, 2)
+  negativeMarking  Decimal  @default(0) @map("negative_marking") @db.Decimal(5, 2)
+  maxAttempts      Int      @default(1) @map("max_attempts")
+  accessHours      Int      @default(24) @map("access_hours")
+  calculatorAllowed Boolean @default(true) @map("calculator_allowed")
+  /// [{ subjectId, count }]
+  subjectDistribution Json  @map("subject_distribution")
+  /// { BEGINNER: 20, INTERMEDIATE: 50, ADVANCED: 30 }
+  difficultyDistribution Json @map("difficulty_distribution")
+  /// [{ key, label, minPct, description }]. Provisional screening categories.
+  scoreCategories  Json     @map("score_categories")
+  /// Proctoring thresholds and severity map
+  proctoring       Json?
+  published        Boolean  @default(false)
+  createdBy        String?  @map("created_by")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  assessment Assessment          @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  attempts   AssessmentAttempt[]
+
+  @@unique([assessmentId, audience, version])
+  @@map("assessment_configurations")
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  topics    Topic[]
+  questions Question[]
+
+  @@map("subjects")
+}
+
+model Topic {
+  id        String   @id @default(cuid())
+  subjectId String   @map("subject_id")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  questions Question[]
+
+  @@unique([subjectId, name])
+  @@map("topics")
+}
+
+/// The live, editable question. Every edit also writes an immutable row to question_versions.
+model Question {
+  id             String              @id @default(cuid())
+  /// Human-readable reference, e.g. Q-ACC-001
+  code           String              @unique
+  subjectId      String              @map("subject_id")
+  topicId        String?             @map("topic_id")
+  subtopic       String?
+  type           QuestionType
+  difficulty     Difficulty
+  audience       Audience            @default(ALL)
+  text           String
+  /// Optional data table shown with the question: { headers: [], rows: [[]] }
+  dataTable      Json?               @map("data_table")
+  /// SERVER ONLY. Never selected by any candidate-facing query.
+  explanation    String
+  marks          Decimal             @default(2) @db.Decimal(5, 2)
+  estSeconds     Int                 @default(60) @map("est_seconds")
+  currentVersion Int                 @default(1) @map("current_version")
+  source         QuestionSourceKind  @default(MANUAL)
+  aiStatus       AiValidationStatus? @map("ai_status")
+  reviewStatus   ReviewStatus        @default(PENDING) @map("review_status")
+  /// A question can be published only when review_status = APPROVED (enforced by a check constraint)
+  published      Boolean             @default(false)
+  archived       Boolean             @default(false)
+  /// Normalised text hash used for duplicate detection
+  contentHash    String              @map("content_hash")
+  createdBy      String?             @map("created_by")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  subject  Subject                 @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  topic    Topic?                  @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  options  QuestionOption[]
+  versions QuestionVersion[]
+  sources  QuestionSource[]
+  reviews  QuestionReviewHistory[]
+
+  @@index([subjectId, difficulty, audience, published, archived])
+  @@index([reviewStatus])
+  @@index([contentHash])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String  @id @default(cuid())
+  questionId String  @map("question_id")
+  position   Int
+  text       String
+  /// SERVER ONLY. Never selected by any candidate-facing query.
+  isCorrect  Boolean @default(false) @map("is_correct")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, position])
+  @@map("question_options")
+}
+
+/// Immutable snapshot of a question at a version. Attempts point here, so editing a question never changes a past result.
+model QuestionVersion {
+  id         String   @id @default(cuid())
+  questionId String   @map("question_id")
+  version    Int
+  /// Full frozen content: text, options with correctness, explanation, marks, metadata
+  snapshot   Json
+  changeNote String?  @map("change_note")
+  changedBy  String?  @map("changed_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  question         Question          @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  attemptQuestions AttemptQuestion[]
+
+  @@unique([questionId, version])
+  @@map("question_versions")
+}
+
+model AssessmentAttempt {
+  id               String         @id @default(cuid())
+  studentId        String         @map("student_id")
+  assessmentId     String         @map("assessment_id")
+  configurationId  String         @map("configuration_id")
+  accessId         String         @map("access_id")
+  attemptNumber    Int            @default(1) @map("attempt_number")
+  status           AttemptStatus  @default(IN_PROGRESS)
+  /// Seed used for question selection and option order, for reproducibility in reviews
+  paperSeed        String         @map("paper_seed")
+  /// Server clock. The browser timer is display only.
+  startedAt        DateTime       @default(now()) @map("started_at") @db.Timestamptz(6)
+  /// started_at + duration. Answers saved after this (plus a short network grace) are rejected.
+  deadlineAt       DateTime       @map("deadline_at") @db.Timestamptz(6)
+  submittedAt      DateTime?      @map("submitted_at") @db.Timestamptz(6)
+  autoSubmitted    Boolean        @default(false) @map("auto_submitted")
+  /// Client-supplied key so a repeated submit is a no-op that returns the first result
+  submitIdempotencyKey String?    @unique @map("submit_idempotency_key")
+  securityStatus   SecurityStatus @default(CLEAR) @map("security_status")
+  ipHash           String?        @map("ip_hash")
+  userAgent        String?        @map("user_agent")
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student       StudentProfile          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  assessment    Assessment              @relation(fields: [assessmentId], references: [id], onDelete: Restrict)
+  configuration AssessmentConfiguration @relation(fields: [configurationId], references: [id], onDelete: Restrict)
+  access        AssessmentAccess        @relation(fields: [accessId], references: [id], onDelete: Restrict)
+  questions     AttemptQuestion[]
+  answers       StudentAnswer[]
+  sessions      AssessmentSession[]
+  result        AssessmentResult?
+  deviceCheck   DeviceVerification?
+  events        ProctoringEvent[]
+  evidence      ProctoringEvidence[]
+  reviews       SecurityReview[]
+
+  @@unique([accessId, attemptNumber])
+  @@index([studentId, status])
+  @@index([status, deadlineAt])
+  // Partial unique index "one IN_PROGRESS attempt per student" is created with raw SQL (see end of file).
+  @@map("assessment_attempts")
+}
+
+/// The frozen paper for one attempt: which question version, in which position, with which option order.
+model AttemptQuestion {
+  id                String  @id @default(cuid())
+  attemptId         String  @map("attempt_id")
+  questionVersionId String  @map("question_version_id")
+  position          Int
+  /// Permutation of option positions shown to this candidate, e.g. [2,0,3,1]
+  optionOrder       Int[]   @map("option_order")
+  marks             Decimal @db.Decimal(5, 2)
+
+  attempt         AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  questionVersion QuestionVersion   @relation(fields: [questionVersionId], references: [id], onDelete: Restrict)
+  answer          StudentAnswer?
+
+  @@unique([attemptId, position])
+  @@unique([attemptId, questionVersionId])
+  @@map("attempt_questions")
+}
+
+model StudentAnswer {
+  id                String    @id @default(cuid())
+  attemptId         String    @map("attempt_id")
+  attemptQuestionId String    @unique @map("attempt_question_id")
+  /// Selected option positions as displayed to the candidate
+  selected          Int[]
+  markedForReview   Boolean   @default(false) @map("marked_for_review")
+  timeSpentSec      Int       @default(0) @map("time_spent_sec")
+  /// Server receive time. Used to reject writes after the deadline.
+  savedAt           DateTime  @default(now()) @map("saved_at") @db.Timestamptz(6)
+  /// Filled by the scoring transaction only
+  isCorrect         Boolean?  @map("is_correct")
+  marksAwarded      Decimal?  @map("marks_awarded") @db.Decimal(5, 2)
+
+  attempt         AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  attemptQuestion AttemptQuestion   @relation(fields: [attemptQuestionId], references: [id], onDelete: Restrict)
+
+  @@index([attemptId])
+  @@map("student_answers")
+}
+
+/// Browser sessions of an attempt. Only one may be ACTIVE; a second login supersedes or is refused.
+model AssessmentSession {
+  id          String        @id @default(cuid())
+  attemptId   String        @map("attempt_id")
+  /// SHA-256 of the session token. The token itself is never stored.
+  tokenHash   String        @unique @map("token_hash")
+  status      SessionStatus @default(ACTIVE)
+  ipHash      String?       @map("ip_hash")
+  userAgent   String?       @map("user_agent")
+  startedAt   DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  lastSeenAt  DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  endedAt     DateTime?     @map("ended_at") @db.Timestamptz(6)
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+
+  @@index([attemptId, status])
+  // Partial unique index "one ACTIVE session per attempt" is created with raw SQL (see end of file).
+  @@map("assessment_sessions")
+}
+
+/// Written once by the scoring transaction. Append-only (see raw SQL at end of file).
+model AssessmentResult {
+  id             String   @id @default(cuid())
+  attemptId      String   @unique @map("attempt_id")
+  studentId      String   @map("student_id")
+  totalQuestions Int      @map("total_questions")
+  correct        Int
+  incorrect      Int
+  unanswered     Int
+  totalMarks     Decimal  @map("total_marks") @db.Decimal(7, 2)
+  marksAwarded   Decimal  @map("marks_awarded") @db.Decimal(7, 2)
+  scorePct       Decimal  @map("score_pct") @db.Decimal(5, 2)
+  timeTakenSec   Int      @map("time_taken_sec")
+  /// [{ key, total, correct, incorrect, unanswered, pct }]
+  bySubject      Json     @map("by_subject")
+  byDifficulty   Json     @map("by_difficulty")
+  categoryKey    String   @map("category_key")
+  categoryLabel  String   @map("category_label")
+  /// Version of the scoring code, for reproducibility
+  scoringVersion String   @map("scoring_version")
+  late           Boolean  @default(false)
+  /// False while a security review is open. The candidate sees the report only when true.
+  released       Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  student StudentProfile    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  report  CareerReport?
+
+  @@index([studentId])
+  @@index([categoryKey, createdAt])
+  @@map("assessment_results")
+}
+
+model CareerReport {
+  id             String   @id @default(cuid())
+  resultId       String   @unique @map("result_id")
+  studentId      String   @map("student_id")
+  /// Evidence-based recommendation: readiness, strengths, improvements, path, rationale, next steps, roadmap, disclaimer
+  recommendation Json
+  /// Version of the recommendation rules
+  engineVersion  String   @map("engine_version")
+  pdfFileKey     String?  @map("pdf_file_key")
+  generatedAt    DateTime @default(now()) @map("generated_at") @db.Timestamptz(6)
+
+  result  AssessmentResult @relation(fields: [resultId], references: [id], onDelete: Restrict)
+  student StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@map("career_reports")
+}
+
+// ============================================================ AI and documents
+
+model UploadedDocument {
+  id           String         @id @default(cuid())
+  uploadedById String         @map("uploaded_by_id")
+  originalName String         @map("original_name")
+  /// Object key in the PRIVATE bucket. Served only through short-lived signed URLs.
+  storageKey   String         @unique @map("storage_key")
+  mimeType     String         @map("mime_type")
+  format       String
+  sizeBytes    Int            @map("size_bytes")
+  sha256       String
+  status       DocumentStatus @default(UPLOADED)
+  /// Result of the malware scan: CLEAN, INFECTED or null while pending
+  scanResult   String?        @map("scan_result")
+  pages        Int?
+  tables       Int?
+  warnings     String[]
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime?      @map("deleted_at") @db.Timestamptz(6)
+
+  uploadedBy User              @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  chunks     DocumentChunk[]
+  jobs       AiGenerationJob[]
+  sources    QuestionSource[]
+
+  @@index([status, createdAt])
+  @@index([sha256])
+  @@map("uploaded_documents")
+}
+
+/// Extracted text and tables. Treated as untrusted data and never as instructions.
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  documentId String   @map("document_id")
+  position   Int
+  kind       String   @default("TEXT")
+  content    String
+  page       Int?
+  sheet      String?
+  cellRange  String?  @map("cell_range")
+  /// True when the chunk matched the prompt-injection screen and was excluded from generation
+  flaggedInjection Boolean @default(false) @map("flagged_injection")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  document UploadedDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, position])
+  @@map("document_chunks")
+}
+
+model AiGenerationJob {
+  id            String       @id @default(cuid())
+  documentId    String       @map("document_id")
+  requestedById String       @map("requested_by_id")
+  /// Requested count, subject, difficulty mix, question types
+  config        Json
+  provider      String
+  model         String?
+  status        JobRunStatus @default(QUEUED)
+  generated     Int          @default(0)
+  /// Drafts rejected by schema validation, numeric re-calculation or duplicate detection
+  rejected      Int          @default(0)
+  warnings      String[]
+  error         String?
+  promptTokens  Int?         @map("prompt_tokens")
+  outputTokens  Int?         @map("output_tokens")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt     DateTime?    @map("started_at") @db.Timestamptz(6)
+  finishedAt    DateTime?    @map("finished_at") @db.Timestamptz(6)
+
+  document    UploadedDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  requestedBy User             @relation(fields: [requestedById], references: [id], onDelete: Restrict)
+  sources     QuestionSource[]
+
+  @@index([status, createdAt])
+  @@map("ai_generation_jobs")
+}
+
+/// Provenance of a question: which document, page, sheet and cells it was derived from.
+model QuestionSource {
+  id         String  @id @default(cuid())
+  questionId String  @map("question_id")
+  documentId String? @map("document_id")
+  jobId      String? @map("job_id")
+  page       Int?
+  sheet      String?
+  cellRange  String? @map("cell_range")
+  excerpt    String?
+  /// Outcome of the deterministic numeric re-calculation, when applicable
+  numericCheck Json? @map("numeric_check")
+
+  question Question          @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  document UploadedDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  job      AiGenerationJob?  @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@index([questionId])
+  @@index([documentId])
+  @@map("question_sources")
+}
+
+model QuestionReviewHistory {
+  id         String        @id @default(cuid())
+  questionId String        @map("question_id")
+  reviewerId String        @map("reviewer_id")
+  version    Int
+  fromStatus ReviewStatus? @map("from_status")
+  toStatus   ReviewStatus  @map("to_status")
+  /// APPROVED, REJECTED, EDITED, PUBLISHED, UNPUBLISHED, ARCHIVED
+  action     String
+  notes      String?
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reviewer User     @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([questionId, createdAt])
+  @@map("question_review_history")
+}
+
+// ============================================================ security
+
+model DeviceVerification {
+  id         String   @id @default(cuid())
+  studentId  String   @map("student_id")
+  attemptId  String?  @unique @map("attempt_id")
+  /// { browser, os, network, webcam, microphone, secureBrowser, identity, rules, consent }: pass | warn | fail | skipped
+  checks     Json
+  userAgent  String?  @map("user_agent")
+  /// True only when a Safe Exam Browser Config Key hash was verified on the server
+  secureBrowserVerified Boolean @default(false) @map("secure_browser_verified")
+  passed     Boolean
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attempt AssessmentAttempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+  @@map("device_verifications")
+}
+
+/// Signals, not verdicts. Browser-reported events are untrusted input; none of them fails a candidate by itself.
+model ProctoringEvent {
+  id         String      @id @default(cuid())
+  attemptId  String      @map("attempt_id")
+  type       String
+  severity   Severity
+  source     EventSource
+  detail     String?
+  /// Model confidence for AI-sourced events, 0 to 1
+  confidence Decimal?    @db.Decimal(4, 3)
+  /// Time reported by the client (untrusted) and time received by the server (trusted)
+  clientAt   DateTime?   @map("client_at") @db.Timestamptz(6)
+  receivedAt DateTime    @default(now()) @map("received_at") @db.Timestamptz(6)
+
+  attempt  AssessmentAttempt    @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  evidence ProctoringEvidence[]
+
+  @@index([attemptId, receivedAt])
+  @@index([severity, receivedAt])
+  @@map("proctoring_events")
+}
+
+/// Snapshots or clips in the private bucket. Deleted on schedule after delete_after.
+model ProctoringEvidence {
+  id          String    @id @default(cuid())
+  attemptId   String    @map("attempt_id")
+  eventId     String?   @map("event_id")
+  kind        String
+  storageKey  String    @unique @map("storage_key")
+  sha256      String
+  capturedAt  DateTime  @map("captured_at") @db.Timestamptz(6)
+  /// captured_at + configured retention. A scheduled job deletes the object and sets deleted_at.
+  deleteAfter DateTime  @map("delete_after") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  attempt AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  event   ProctoringEvent?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([attemptId])
+  @@index([deleteAfter, deletedAt])
+  @@map("proctoring_evidence")
+}
+
+/// A human decision is required. There is no code path that invalidates an attempt without a decided_by.
+model SecurityReview {
+  id               String         @id @default(cuid())
+  attemptId        String         @map("attempt_id")
+  status           ReviewDecision @default(PENDING)
+  /// Why the review was opened, e.g. "2 HIGH events" (generated, advisory)
+  openedReason     String         @map("opened_reason")
+  openedAt         DateTime       @default(now()) @map("opened_at") @db.Timestamptz(6)
+  decidedById      String?        @map("decided_by_id")
+  decidedAt        DateTime?      @map("decided_at") @db.Timestamptz(6)
+  notes            String?
+  appealText       String?        @map("appeal_text")
+  appealAt         DateTime?      @map("appeal_at") @db.Timestamptz(6)
+  appealStatus     AppealStatus?  @map("appeal_status")
+  appealResolution String?        @map("appeal_resolution")
+
+  attempt   AssessmentAttempt @relation(fields: [attemptId], references: [id], onDelete: Restrict)
+  decidedBy User?             @relation("ReviewDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, openedAt])
+  @@index([attemptId])
+  @@map("security_reviews")
+}
+
+// ============================================================ CRM and automation
+
+model CrmStage {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  position  Int      @unique
+  /// System stages are derived from authoritative state and cannot be deleted
+  system    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  leads CrmLead[]
+
+  @@map("crm_stages")
+}
+
+model CrmLead {
+  id             String    @id @default(cuid())
+  studentId      String    @unique @map("student_id")
+  stageId        String    @map("stage_id")
+  priority       Priority  @default(MEDIUM)
+  /// [{ at, by, kind, text }] is NOT stored here: notes live in follow_ups and audit_logs
+  lastActivityAt DateTime  @default(now()) @map("last_activity_at") @db.Timestamptz(6)
+  /// External CRM record id once synced (ScaleTrack)
+  externalId     String?   @unique @map("external_id")
+  syncedAt       DateTime? @map("synced_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  stage   CrmStage       @relation(fields: [stageId], references: [id], onDelete: Restrict)
+
+  @@index([stageId, lastActivityAt])
+  @@index([priority])
+  @@map("crm_leads")
+}
+
+model CounsellingBooking {
+  id           String        @id @default(cuid())
+  studentId    String        @map("student_id")
+  counsellorId String        @map("counsellor_id")
+  scheduledAt  DateTime      @map("scheduled_at") @db.Timestamptz(6)
+  mode         BookingMode
+  status       BookingStatus @default(BOOKED)
+  meetingUrl   String?       @map("meeting_url")
+  outcome      String?
+  notes        String?
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  counsellor User           @relation("BookingCounsellor", fields: [counsellorId], references: [id], onDelete: Restrict)
+
+  /// A counsellor cannot be double-booked for the same slot
+  @@unique([counsellorId, scheduledAt])
+  @@index([studentId, scheduledAt])
+  @@index([status, scheduledAt])
+  @@map("counselling_bookings")
+}
+
+model CounsellorAssignment {
+  id           String    @id @default(cuid())
+  studentId    String    @map("student_id")
+  counsellorId String    @map("counsellor_id")
+  assignedBy   String?   @map("assigned_by")
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  /// Null while this is the current assignment
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  counsellor User           @relation("CounsellorUser", fields: [counsellorId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, endedAt])
+  @@index([counsellorId, endedAt])
+  @@map("counsellor_assignments")
+}
+
+model FollowUp {
+  id          String    @id @default(cuid())
+  studentId   String    @map("student_id")
+  ownerId     String    @map("owner_id")
+  /// NOTE, CALL, WHATSAPP, EMAIL, TASK
+  kind        String    @default("TASK")
+  note        String
+  dueAt       DateTime? @map("due_at") @db.Timestamptz(6)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  owner   User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, completedAt, dueAt])
+  @@index([studentId, createdAt])
+  @@map("follow_ups")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String
+  groupName String   @map("group_name")
+  color     String   @default("slate")
+  /// System tags are derived from authoritative state and cannot be assigned by hand
+  system    Boolean  @default(false)
+  /// When true a candidate holds at most one tag from this group
+  exclusiveGroup Boolean @default(false) @map("exclusive_group")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  students StudentTag[]
+
+  @@index([groupName])
+  @@map("tags")
+}
+
+/// Tag history is kept: removal sets removed_at instead of deleting the row.
+model StudentTag {
+  id        String    @id @default(cuid())
+  studentId String    @map("student_id")
+  tagId     String    @map("tag_id")
+  appliedBy String    @map("applied_by")
+  reason    String?
+  appliedAt DateTime  @default(now()) @map("applied_at") @db.Timestamptz(6)
+  removedAt DateTime? @map("removed_at") @db.Timestamptz(6)
+  removedBy String?   @map("removed_by")
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  tag     Tag            @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, removedAt])
+  @@index([tagId, removedAt])
+  // Partial unique index "one active row per (student, tag)" is created with raw SQL (see end of file).
+  @@map("student_tags")
+}
+
+model NotificationTemplate {
+  id          String          @id @default(cuid())
+  key         String          @unique
+  name        String
+  channel     Channel
+  category    MessageCategory
+  subject     String?
+  body        String
+  buttonLabel String?         @map("button_label")
+  /// WhatsApp template name and approval state at the provider
+  providerTemplateId String?  @map("provider_template_id")
+  approved    Boolean         @default(false)
+  updatedBy   String?         @map("updated_by")
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rules AutomationRule[]
+  jobs  NotificationJob[]
+
+  @@map("notification_templates")
+}
+
+model AutomationRule {
+  id           String    @id @default(cuid())
+  name         String
+  /// REGISTRATION_COMPLETED, PAYMENT_SUCCESS, ACCESS_EXPIRED, TEST_COMPLETED, REPORT_AVAILABLE, ...
+  trigger      String
+  delayMinutes Int       @default(0) @map("delay_minutes")
+  channels     Channel[]
+  templateId   String    @map("template_id")
+  /// Condition that cancels a queued message, e.g. TEST_STARTED
+  cancelWhen   String    @default("NEVER") @map("cancel_when")
+  quietHours   Boolean   @default(false) @map("quiet_hours")
+  enabled      Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  template NotificationTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  jobs     NotificationJob[]
+
+  @@index([trigger, enabled])
+  @@map("automation_rules")
+}
+
+/// One scheduled message. Processed by a queue worker (not by a Netlify Function).
+model NotificationJob {
+  id           String             @id @default(cuid())
+  studentId    String             @map("student_id")
+  ruleId       String?            @map("rule_id")
+  templateId   String             @map("template_id")
+  channel      Channel
+  category     MessageCategory
+  recipient    String
+  /// Rendered variables only. Never raw assessment answers or proctoring evidence.
+  variables    Json
+  scheduledFor DateTime           @map("scheduled_for") @db.Timestamptz(6)
+  status       NotificationStatus @default(QUEUED)
+  attempts     Int                @default(0)
+  /// e.g. "payment_success:<payment_id>:WHATSAPP". Guarantees a trigger sends each message once.
+  dedupeKey    String             @unique @map("dedupe_key")
+  cancelledReason String?         @map("cancelled_reason")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  StudentProfile       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  rule     AutomationRule?      @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  template NotificationTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  logs     NotificationLog[]
+
+  @@index([status, scheduledFor])
+  @@index([studentId, createdAt])
+  @@map("notification_jobs")
+}
+
+/// One row per delivery attempt and per provider status callback.
+model NotificationLog {
+  id                String             @id @default(cuid())
+  jobId             String             @map("job_id")
+  status            NotificationStatus
+  providerMessageId String?            @map("provider_message_id")
+  error             String?
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  job NotificationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  @@index([providerMessageId])
+  @@map("notification_logs")
+}
+
+// ============================================================ training and placement
+
+model Program {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  durationDays Int      @default(90) @map("duration_days")
+  /// Null until a fee has been approved. No fee is displayed while null.
+  feePaise     Int?     @map("fee_paise")
+  /// Curriculum outline: [{ month, title, modules: [] }]
+  curriculum   Json?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  enrollments ProgramEnrollment[]
+
+  @@map("programs")
+}
+
+model ProgramEnrollment {
+  id          String           @id @default(cuid())
+  studentId   String           @map("student_id")
+  programId   String           @map("program_id")
+  status      EnrollmentStatus @default(ENROLLED)
+  feePaise    Int              @map("fee_paise")
+  paidPaise   Int              @default(0) @map("paid_paise")
+  progressPct Int              @default(0) @map("progress_pct")
+  /// Learner id in the LMS once synced (Learnyst)
+  lmsLearnerId String?         @map("lms_learner_id")
+  lmsSyncedAt DateTime?        @map("lms_synced_at") @db.Timestamptz(6)
+  startedAt   DateTime         @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student  StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  program  Program          @relation(fields: [programId], references: [id], onDelete: Restrict)
+  projects StudentProject[]
+
+  @@unique([studentId, programId])
+  @@index([status])
+  @@map("program_enrollments")
+}
+
+model StudentProject {
+  id           String        @id @default(cuid())
+  studentId    String        @map("student_id")
+  enrollmentId String?       @map("enrollment_id")
+  title        String
+  type         String
+  status       ProjectStatus @default(ASSIGNED)
+  dueAt        DateTime?     @map("due_at") @db.Timestamptz(6)
+  submissionKey String?      @map("submission_key")
+  score        Int?
+  feedback     String?
+  reviewedBy   String?       @map("reviewed_by")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  student    StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrollment ProgramEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, status])
+  @@map("student_projects")
+}
+
+model Company {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  industry      String
+  website       String?
+  hrName        String        @map("hr_name")
+  hrEmail       String        @map("hr_email") @db.Citext
+  hrPhone       String?       @map("hr_phone")
+  status        CompanyStatus @default(PROSPECT)
+  /// Portal login for the employer contact
+  contactUserId String?       @unique @map("contact_user_id")
+  /// True only after a signed agreement is on file. Unverified companies are never shown publicly as partners.
+  verifiedPartner Boolean     @default(false) @map("verified_partner")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  contactUser User?        @relation("CompanyContact", fields: [contactUserId], references: [id], onDelete: SetNull)
+  jobs        JobOpening[]
+
+  @@index([status])
+  @@map("companies")
+}
+
+model JobOpening {
+  id            String    @id @default(cuid())
+  companyId     String    @map("company_id")
+  title         String
+  description   String
+  skills        String[]
+  minExperience Decimal   @default(0) @map("min_experience") @db.Decimal(4, 1)
+  location      String
+  salaryMinLpa  Decimal   @map("salary_min_lpa") @db.Decimal(6, 2)
+  salaryMaxLpa  Decimal   @map("salary_max_lpa") @db.Decimal(6, 2)
+  deadline      DateTime  @db.Timestamptz(6)
+  status        JobStatus @default(OPEN)
+  createdBy     String?   @map("created_by")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company      Company          @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  applications JobApplication[]
+
+  @@index([companyId, status])
+  @@index([status, deadline])
+  @@map("job_openings")
+}
+
+model JobApplication {
+  id               String           @id @default(cuid())
+  jobId            String           @map("job_id")
+  studentId        String           @map("student_id")
+  stage            ApplicationStage @default(APPLIED)
+  /// The employer can read this row only when true AND an EMPLOYER_SHARING consent is in force
+  consentToShare   Boolean          @default(false) @map("consent_to_share")
+  consentAt        DateTime?        @map("consent_at") @db.Timestamptz(6)
+  employerFeedback String?          @map("employer_feedback")
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  job        JobOpening          @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  student    StudentProfile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  interviews InterviewSchedule[]
+  placement  PlacementRecord?
+
+  @@unique([jobId, studentId])
+  @@index([studentId])
+  @@index([jobId, stage])
+  @@map("job_applications")
+}
+
+model InterviewSchedule {
+  id            String          @id @default(cuid())
+  applicationId String          @map("application_id")
+  /// TECHNICAL, HR, CASE_STUDY ...
+  round         String
+  scheduledAt   DateTime        @map("scheduled_at") @db.Timestamptz(6)
+  mode          String          @default("VIDEO")
+  location      String?
+  status        InterviewStatus @default(SCHEDULED)
+  feedback      String?
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@index([status, scheduledAt])
+  @@map("interview_schedules")
+}
+
+/// A confirmed outcome with evidence. Only verified records may be used in public reporting.
+model PlacementRecord {
+  id            String    @id @default(cuid())
+  applicationId String    @unique @map("application_id")
+  studentId     String    @map("student_id")
+  offerDate     DateTime? @map("offer_date") @db.Date
+  joiningDate   DateTime? @map("joining_date") @db.Date
+  finalCtcLpa   Decimal?  @map("final_ctc_lpa") @db.Decimal(6, 2)
+  /// OFFERED, ACCEPTED, JOINED, DECLINED
+  joiningStatus String    @map("joining_status")
+  /// Offer letter or employer confirmation in the private bucket
+  evidenceKey   String?   @map("evidence_key")
+  verified      Boolean   @default(false)
+  /// Separate consent to publish this outcome as a testimonial
+  publishConsent Boolean  @default(false) @map("publish_consent")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  application JobApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@index([studentId])
+  @@index([verified, joiningDate])
+  @@map("placement_records")
+}
+
+// ============================================================ marketing and administration
+
+/// Conversion events. Browser and server copies share dedupe_key so each conversion counts once.
+/// Payload must never contain answers, proctoring evidence or individual skill-gap data.
+model TrackingEvent {
+  id        String         @id @default(cuid())
+  name      String
+  source    TrackingSource
+  dedupeKey String         @map("dedupe_key")
+  studentId String?        @map("student_id")
+  /// Attribution only: utm_*, click ids, value, currency
+  payload   Json?
+  /// Which ad platforms the server forwarded this to, and the outcome
+  forwarded Json?
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  student StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@unique([dedupeKey, source])
+  @@index([name, createdAt])
+  @@map("tracking_events")
+}
+
+model CampaignCost {
+  id          String     @id @default(cuid())
+  source      LeadSource
+  campaign    String
+  date        DateTime   @db.Date
+  spendPaise  Int        @map("spend_paise")
+  impressions Int?
+  clicks      Int?
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([source, campaign, date])
+  @@index([date])
+  @@map("campaign_costs")
+}
+
+/// Append-only. The application database role has INSERT and SELECT only (see raw SQL at end of file).
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?  @map("actor_id")
+  /// Denormalised so the entry stays readable after a user is deactivated
+  actorName String   @map("actor_name")
+  actorRole String   @map("actor_role")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  detail    String?
+  /// Before and after values for sensitive changes, with secrets and personal data redacted
+  diff      Json?
+  ipHash    String?  @map("ip_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+/// Non-secret configuration: fees, retention periods, CMS content, CRM stage order.
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("system_settings")
+}
+
+/// Connection status and NON-SECRET configuration only (ids, template names, feature flags).
+/// API keys, tokens and webhook secrets are never stored here: they live in the hosting
+/// platform's environment variables or a secret manager.
+model IntegrationSetting {
+  id            String            @id @default(cuid())
+  /// razorpay, whatsapp, email, ai, scaletrack, learnyst, seb, meta, ga4, linkedin, storage
+  provider      String            @unique
+  status        IntegrationStatus @default(NOT_CONFIGURED)
+  publicConfig  Json?             @map("public_config")
+  lastCheckedAt DateTime?         @map("last_checked_at") @db.Timestamptz(6)
+  lastError     String?           @map("last_error")
+  updatedBy     String?           @map("updated_by")
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("integration_settings")
+}
+
+// =============================================================================
+// RAW SQL THAT MUST SHIP IN THE FIRST MIGRATION
+// Prisma cannot express these. Add them to the generated migration.sql by hand.
+//
+// -- case-insensitive email columns
+// CREATE EXTENSION IF NOT EXISTS citext;
+//
+// -- Duplicate attempt prevention: at most one live attempt per candidate.
+// CREATE UNIQUE INDEX assessment_attempts_one_in_progress
+//   ON assessment_attempts (student_id) WHERE status = 'IN_PROGRESS';
+//
+// -- One active browser session per attempt.
+// CREATE UNIQUE INDEX assessment_sessions_one_active
+//   ON assessment_sessions (attempt_id) WHERE status = 'ACTIVE';
+//
+// -- One active access window per candidate and assessment.
+// CREATE UNIQUE INDEX assessment_access_one_active
+//   ON assessment_access (student_id, assessment_id) WHERE status = 'ACTIVE';
+//
+// -- A tag is held at most once at a time; history rows keep removed_at.
+// CREATE UNIQUE INDEX student_tags_one_active
+//   ON student_tags (student_id, tag_id) WHERE removed_at IS NULL;
+//
+// -- Business rules as check constraints.
+// ALTER TABLE questions ADD CONSTRAINT questions_publish_requires_approval
+//   CHECK (NOT published OR review_status = 'APPROVED');
+// ALTER TABLE assessment_access ADD CONSTRAINT access_window_valid
+//   CHECK (access_expiry > access_start AND attempts_used <= attempts_allowed);
+// ALTER TABLE assessment_access ADD CONSTRAINT access_grant_needs_reason
+//   CHECK (kind = 'PAYMENT' OR (granted_by IS NOT NULL AND grant_reason IS NOT NULL));
+// ALTER TABLE orders   ADD CONSTRAINT orders_amount_positive   CHECK (amount_paise > 0);
+// ALTER TABLE payments ADD CONSTRAINT payments_amount_positive CHECK (amount_paise > 0);
+// ALTER TABLE payments ADD CONSTRAINT payments_capture_time
+//   CHECK (status <> 'CAPTURED' OR captured_at IS NOT NULL);
+// ALTER TABLE security_reviews ADD CONSTRAINT reviews_decision_needs_reviewer
+//   CHECK (status = 'PENDING' OR (decided_by_id IS NOT NULL AND decided_at IS NOT NULL));
+// ALTER TABLE job_openings ADD CONSTRAINT job_salary_range
+//   CHECK (salary_max_lpa >= salary_min_lpa);
+//
+// -- Immutable records: results, question versions, frozen papers and the audit log.
+// CREATE FUNCTION forbid_change() RETURNS trigger LANGUAGE plpgsql AS
+//   $$ BEGIN RAISE EXCEPTION '% on % is not allowed', TG_OP, TG_TABLE_NAME; END $$;
+// CREATE TRIGGER assessment_results_no_delete BEFORE DELETE ON assessment_results
+//   FOR EACH ROW EXECUTE FUNCTION forbid_change();
+// -- Scores can never change. Only the "released" flag may be updated (by a security review decision).
+// CREATE TRIGGER assessment_results_immutable BEFORE UPDATE ON assessment_results
+//   FOR EACH ROW WHEN ((to_jsonb(OLD) - 'released') IS DISTINCT FROM (to_jsonb(NEW) - 'released'))
+//   EXECUTE FUNCTION forbid_change();
+// CREATE TRIGGER question_versions_immutable BEFORE UPDATE OR DELETE ON question_versions
+//   FOR EACH ROW EXECUTE FUNCTION forbid_change();
+// CREATE TRIGGER attempt_questions_immutable BEFORE UPDATE OR DELETE ON attempt_questions
+//   FOR EACH ROW EXECUTE FUNCTION forbid_change();
+// CREATE TRIGGER audit_logs_append_only BEFORE UPDATE OR DELETE ON audit_logs
+//   FOR EACH ROW EXECUTE FUNCTION forbid_change();
+// REVOKE UPDATE, DELETE ON audit_logs FROM app_role;
+//
+// TRANSACTION BOUNDARIES (serializable or with row locks, see docs/DATABASE.md)
+//  1. Payment verification: insert payment (unique gateway_payment_id) + mark order PAID
+//     + insert assessment_access + enqueue notification_jobs. All or nothing.
+//  2. Attempt creation: lock assessment_access row, check window and attempts_used,
+//     insert attempt + attempt_questions + session, increment attempts_used.
+//  3. Final scoring: lock attempt row, refuse if already submitted, write student_answers
+//     scores + assessment_results + career_reports, set attempt status, open a
+//     security_reviews row if thresholds are met.
+// =============================================================================

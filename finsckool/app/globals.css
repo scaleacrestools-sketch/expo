@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-white text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight text-ink-900; }
+  :focus-visible { outline: 2px solid #2D2D2E; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #FDE68A; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-500; }
+  .field { @apply block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-300 shadow-sm transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-brand/40 disabled:bg-surface disabled:text-ink-400; }
+  .field-error { @apply border-danger focus:border-danger focus:ring-danger/20; }
+  .th { @apply whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-ink-500; }
+  .td { @apply px-3 py-2.5 text-sm text-ink-700 align-middle; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #D1D5DB transparent; }
+}
+
+.no-select { user-select: none; -webkit-user-select: none; }
+@media print { .no-print { display: none !important; } body { background: #fff; } }
