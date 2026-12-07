@@ -105,7 +105,7 @@ export default function PlacementsPage() {
     { key: 'candidate', header: 'Candidate', sort: (s) => s.name, cell: (s) => <div><Link href={`/admin/candidates/${s.id}`} className="font-medium text-ink-900 hover:underline">{s.name}</Link><p className="text-xs text-ink-400">{titleCase(s.candidateType)}{s.experienceYears ? ` · ${s.experienceYears} yr` : ''}</p></div> },
     { key: 'domain', header: 'Career domain', csv: (s) => s.domains.join('; '), cell: (s) => <p className="max-w-[170px] truncate text-[13px]">{s.domains.slice(0, 2).join(', ') || '-'}</p> },
     { key: 'score', header: 'Score', align: 'right', sort: (s) => s.scorePct ?? -1, cell: (s) => (s.scorePct != null ? `${s.scorePct}%` : '-') },
-    { key: 'practical', header: 'Practical', align: 'right', sort: (s) => practical(s.id) ?? -1, cell: (s) => (practical(s.id) != null ? `${practical(s.id)}%` : <span className="text-ink-400">Not reviewed</span>) },
+    { key: 'practical', header: 'Practical', align: 'right', defaultHidden: true, sort: (s) => practical(s.id) ?? -1, cell: (s) => (practical(s.id) != null ? `${practical(s.id)}%` : <span className="text-ink-400">Not reviewed</span>) },
     { key: 'status', header: 'Placement status', sort: (s) => placementTag(s) ?? '', cell: (s) => { const t = placementTag(s); return t ? <StatusBadge status={t === 'PLACED' ? 'COMPLETED' : t === 'OFFER_RECEIVED' ? 'OFFER' : 'IN_PROGRESS'} label={titleCase(t)} /> : <span className="text-ink-400">None</span>; } },
     { key: 'apps', header: 'Applications', align: 'right', sort: (s) => db.applications.filter((a) => a.studentId === s.id).length, cell: (s) => db.applications.filter((a) => a.studentId === s.id).length },
     { key: 'consent', header: 'Sharing consent', sort: (s) => (s.consents.employerSharing ? 1 : 0), csv: (s) => (s.consents.employerSharing ? 'Given' : 'Not given'), cell: (s) => <StatusBadge status={s.consents.employerSharing ? 'APPROVED' : 'NA'} label={s.consents.employerSharing ? 'Consent given' : 'Not given'} /> },
@@ -147,7 +147,7 @@ export default function PlacementsPage() {
 
       {tab === 'candidates' && (
         <>
-          <Card><DataTable rows={pool} columns={poolCols} rowKey={(s) => s.id} search={(s) => `${s.name} ${s.id} ${s.domains.join(' ')}`} searchPlaceholder="Search candidates"
+          <Card><DataTable rows={pool} columns={poolCols} rowKey={(s) => s.id} storageKey="fsk_tbl_placement_pool" search={(s) => `${s.name} ${s.id} ${s.domains.join(' ')}`} searchPlaceholder="Search candidates"
             filters={[{ key: 'consent', label: 'Consent', options: [{ value: 'yes', label: 'Given' }, { value: 'no', label: 'Not given' }], get: (s) => (s.consents.employerSharing ? 'yes' : 'no') }, { key: 'status', label: 'Status', options: POOL_TAGS.map((t) => ({ value: t, label: titleCase(t) })), get: (s) => s.tags }]}
             exportName="finsckool-placement-pool" initialSort={{ key: 'score', dir: 'desc' }} emptyTitle="No candidates in the placement pool yet" /></Card>
           <p className="mt-3 text-[12px] text-ink-400">A profile can be shared with an employer only after the candidate has given explicit consent. Resume and portfolio files are not stored in this demo.</p>

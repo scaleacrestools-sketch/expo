@@ -147,7 +147,7 @@ export default function SecurityReviewsPage() {
                       <Button variant="outline" className="min-w-0 flex-1" disabled={!notesOk || busy || !student} loading={busy} onClick={reassess} data-testid="decide-reassess">Allow reassessment</Button>
                       <Select aria-label="Reassessment access window" className="w-[116px] shrink-0" value={hours} onChange={(e) => setHours(Number(e.target.value))}>{[24, 48, 72, 168].map((h) => <option key={h} value={h}>{h} hours</option>)}</Select>
                     </div>
-                    <Button variant="danger" className="w-full" disabled={busy} onClick={() => { setReason(notes.trim()); setInvalidateOpen(true); }} data-testid="decide-invalidate">Invalidate attempt</Button>
+                    <Button variant="outline" className="w-full border-danger/40 text-danger hover:bg-danger-soft" disabled={busy} onClick={() => { setReason(notes.trim()); setInvalidateOpen(true); }} data-testid="decide-invalidate">Invalidate attempt</Button>
                   </div>
                   {revise && <Button variant="ghost" size="sm" className="mt-2" onClick={done}>Cancel revision</Button>}
                 </>

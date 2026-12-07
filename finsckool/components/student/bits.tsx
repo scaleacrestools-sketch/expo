@@ -75,8 +75,8 @@ const band = (p: number) => (p >= 60 ? 'bg-ink' : 'bg-ink-500');
 export function ScoreTable({ rows, head, labelFor }: { rows: BucketScore[]; head: string; labelFor?: (k: string) => string }) {
   return (
     <div className="scroll-thin overflow-x-auto">
-      <table className="w-full min-w-[420px]">
-        <thead><tr className="border-b border-line"><th className="th text-left">{head}</th><th className="th w-16 text-right">Correct</th><th className="th w-16 text-right">Score</th><th className="th w-[38%]"><span className="sr-only">Score bar</span></th></tr></thead>
+      <table className="w-full table-fixed">
+        <thead><tr className="border-b border-line"><th className="th w-[42%] text-left sm:w-auto">{head}</th><th className="th w-16 text-right">Correct</th><th className="th w-16 text-right">Score</th><th className="th sm:w-[38%]"><span className="sr-only">Score bar</span></th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className="border-b border-line last:border-0">

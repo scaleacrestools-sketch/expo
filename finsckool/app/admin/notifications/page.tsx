@@ -79,7 +79,6 @@ export default function NotificationsPage() {
           filters={[
             ...(tab === 'all' ? [{ key: 'channel', label: 'Channel', options: [{ value: 'WHATSAPP', label: 'WhatsApp' }, { value: 'EMAIL', label: 'Email' }], get: (n: NotificationLog) => n.channel }] : []),
             { key: 'status', label: 'Status', options: (Object.keys(STATUS_LABEL) as NotificationLog['status'][]).filter((s) => logs.some((n) => n.status === s)).map((s) => ({ value: s, label: STATUS_LABEL[s] })), get: (n) => n.status },
-            { key: 'category', label: 'Type', options: [{ value: 'TRANSACTIONAL', label: 'Transactional' }, { value: 'REMINDER', label: 'Reminder' }, { value: 'MARKETING', label: 'Marketing' }], get: (n) => n.category },
             { key: 'template', label: 'Template', options: [...new Set(logs.map((n) => n.template))].map((k) => ({ value: k, label: `${tplName(k)} (${k.startsWith('wa_') ? 'WhatsApp' : 'Email'})` })), get: (n) => n.template },
           ]}
           emptyTitle="No notifications" emptyDescription="Messages appear here as candidates register, pay and take the assessment." />

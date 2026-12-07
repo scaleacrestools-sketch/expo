@@ -100,7 +100,7 @@ export default function CounsellorsPage() {
 
       {tab === 'sessions' && (
         <Card data-testid="counselling-sessions">
-          <DataTable rows={db.bookings} columns={bookingCols} rowKey={(b) => b.id} exportName="counselling-sessions" initialSort={{ key: 'at', dir: 'desc' }} storageKey="fsk_tbl_counselling" dateOf={(b) => b.at} dateLabel="Session"
+          <DataTable rows={db.bookings} columns={bookingCols} rowKey={(b) => b.id} exportName="counselling-sessions" initialSort={{ key: 'at', dir: 'desc' }} storageKey="fsk_tbl_counselling"
             search={(b) => `${students.get(b.studentId)?.name ?? ''} ${b.studentId} ${counsellorName(db, b.counsellorId)}`} searchPlaceholder="Search candidate or counsellor"
             filters={[
               { key: 'status', label: 'Status', options: [{ value: 'BOOKED', label: 'Booked' }, { value: 'COMPLETED', label: 'Completed' }, { value: 'NO_SHOW', label: 'No show' }, { value: 'CANCELLED', label: 'Cancelled' }], get: (b) => b.status },
