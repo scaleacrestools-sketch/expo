@@ -176,7 +176,7 @@ export default function SecurityReviewsPage() {
     { key: 'worst', header: 'Highest severity', cell: (r) => { const w = worstSeverity(eventsOf(r)); return w ? <SeverityBadge severity={w} /> : <span className="text-ink-400">None</span>; }, sort: (r) => { const w = worstSeverity(eventsOf(r)); return w ? SEVERITY_RANK[w] : -1; } },
     { key: 'ai', header: 'AI signals', align: 'right', cell: (r) => { const n = eventsOf(r).filter((e) => e.source === 'AI_SAMPLE').length; return <span className={n ? 'tabular' : 'tabular text-ink-400'}>{n}</span>; }, sort: (r) => eventsOf(r).filter((e) => e.source === 'AI_SAMPLE').length },
     { key: 'note', header: 'Notes', cell: (r) => <span className="text-ink-500">{r.appeal?.status === 'OPEN' ? 'Candidate request open' : r.escalation && r.status === 'PENDING' ? 'Second review requested' : ''}</span>, csv: (r) => (r.appeal?.status === 'OPEN' ? 'Candidate request open' : r.escalation ? 'Second review requested' : '') },
-    { key: 'decided', header: 'Decided by', cell: (r) => r.decidedBy ? <span className="whitespace-nowrap">{r.decidedBy}</span> : <span className="text-ink-400">Not decided</span>, sort: (r) => r.decidedBy ?? '', defaultHidden: false },
+    { key: 'decided', header: 'Decided by', cell: (r) => r.decidedBy ? <span className="whitespace-nowrap">{r.decidedBy}</span> : <span className="text-ink-400">Not decided</span>, sort: (r) => r.decidedBy ?? '' },
     { key: 'actions', header: '', align: 'right', locked: true, cell: (r) => <Button size="sm" variant={r.status === 'PENDING' ? 'dark' : 'outline'} onClick={(e) => { e.stopPropagation(); go(r.id); }}>{r.status === 'PENDING' ? 'Review' : 'View'}</Button> },
   ];
   const requestCols: Column<SecurityReview>[] = [
@@ -208,11 +208,10 @@ export default function SecurityReviewsPage() {
       {tab === 'queue' ? (
         <Card data-testid="review-queue">
           <DataTable rows={reviews} columns={queueCols} rowKey={(r) => r.id} exportName="proctoring-reviews" onRowClick={(r) => go(r.id)} initialSort={{ key: 'opened', dir: 'desc' }} storageKey="fsk_tbl_reviews"
-            views={[{ id: 'pending', label: 'Awaiting decision', filters: { status: 'PENDING' } }, { id: 'decided', label: 'Decided', filters: { decided: 'yes' } }, { id: 'all', label: 'All reviews' }]} initialView="pending"
+            views={[{ id: 'pending', label: 'Awaiting decision', filters: { status: 'PENDING' } }, { id: 'all', label: 'All reviews' }]} initialView="pending"
             search={(r) => `${students.get(r.studentId)?.name ?? ''} ${r.studentId}`} searchPlaceholder="Search candidate or ID"
             filters={[
               { key: 'status', label: 'Status', options: (Object.keys(DECISION_LABEL) as SecurityReview['status'][]).map((s) => ({ value: s, label: DECISION_LABEL[s] })), get: (r) => r.status },
-              { key: 'decided', label: 'Decided', options: [{ value: 'yes', label: 'Decided' }, { value: 'no', label: 'Not decided' }], get: (r) => (r.status === 'PENDING' ? 'no' : 'yes') },
             ]}
             emptyTitle="Nothing in this queue" emptyDescription="Flagged attempts and candidate requests appear here." />
         </Card>

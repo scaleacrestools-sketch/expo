@@ -39,7 +39,6 @@ export default function AttemptsPage() {
     { key: 'status', label: 'Status', options: [{ value: 'IN_PROGRESS', label: 'In progress' }, { value: 'SUBMITTED', label: 'Submitted' }, { value: 'INVALIDATED', label: 'Invalidated' }], get: (a) => a.status },
     { key: 'review', label: 'Review', options: [{ value: 'PENDING', label: 'Review pending' }, { value: 'APPROVED', label: 'Approved' }, { value: 'REASSESSMENT', label: 'Reassessment' }, { value: 'INVALIDATED', label: 'Invalidated' }, { value: 'NONE', label: 'Not required' }], get: (a) => review.get(a.id)?.status ?? 'NONE' },
     { key: 'events', label: 'Events', options: [{ value: 'none', label: 'No events' }, { value: 'some', label: 'Has events' }, { value: 'serious', label: 'Has high severity' }], get: (a) => { const c = eventCount.get(a.id); return !c ? ['none'] : c.serious ? ['some', 'serious'] : ['some']; } },
-    { key: 'submit', label: 'Submission', options: [{ value: 'manual', label: 'Submitted by candidate' }, { value: 'auto', label: 'Auto-submitted' }], get: (a) => (a.result ? (a.result.autoSubmitted ? 'auto' : 'manual') : undefined) },
   ];
   const current = view ? db.attempts.find((a) => a.id === view.id) ?? null : null;
 

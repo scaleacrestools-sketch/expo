@@ -8,7 +8,8 @@ export const TYPE_SHORT: Record<string, string> = { STUDENT: 'Student', FRESHER:
 const HIDDEN_TAGS = new Set(['META_ADS', 'GOOGLE_ADS', 'LINKEDIN_ADS', 'ORGANIC', 'REFERRAL', 'STUDENT', 'FRESHER', 'WORKING_PROFESSIONAL', 'CAREER_SWITCHER']);
 /** Tags worth showing in a list. Source and candidate type already have their own columns. */
 export const listTags = (s: Student) => s.tags.filter((t) => !HIDDEN_TAGS.has(t));
-export const tagLabel = (db: DemoDB, key: string) => db.tags.find((t) => t.key === key)?.label ?? key.replace(/_/g, ' ');
+const sentenceCase = (v: string) => { const t = v.replace(/_/g, ' ').toLowerCase().replace(/\bai\b/g, 'AI').replace(/\bcrm\b/g, 'CRM'); return t.charAt(0).toUpperCase() + t.slice(1); };
+export const tagLabel = (db: DemoDB, key: string) => sentenceCase(db.tags.find((t) => t.key === key)?.label ?? key);
 
 /** Quiet, square tag labels for dense tables. */
 export function TagList({ db, tags, max = 2 }: { db: DemoDB; tags: string[]; max?: number }) {

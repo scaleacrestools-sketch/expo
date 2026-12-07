@@ -25,26 +25,26 @@ export default function EmployerHelpPage() {
   return (
     <div>
       <PageHeader title="Help" description="How the employer portal works, what you can see and how to reach the placement team." />
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5">
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-4">
           <Card>
             <CardHeader title="How it works" />
             <CardBody className="grid gap-4 sm:grid-cols-2">
-              {STEPS.map((s, i) => <div key={s.t} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-brand"><s.icon className="h-4 w-4" /></span><div><p className="text-sm font-semibold text-ink-900">{i + 1}. {s.t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-ink-500">{s.d}</p></div></div>)}
+              {STEPS.map((s, i) => <div key={s.t} className="flex gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-ink-500"><s.icon className="h-4 w-4" /></span><div><p className="text-sm font-semibold text-ink-900">{i + 1}. {s.t}</p><p className="mt-0.5 text-[13px] leading-relaxed text-ink-500">{s.d}</p></div></div>)}
             </CardBody>
           </Card>
           <Card>
             <CardHeader title="Common questions" />
             <CardBody className="divide-y divide-line p-0">
-              {FAQS.map(([q, a]) => <details key={q} className="group px-5 py-3.5"><summary className="cursor-pointer list-none text-sm font-medium text-ink-900 marker:hidden">{q}</summary><p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{a}</p></details>)}
+              {FAQS.map(([q, a]) => <details key={q} className="group px-4 py-3"><summary className="cursor-pointer list-none text-sm font-medium text-ink-900 marker:hidden">{q}</summary><p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{a}</p></details>)}
             </CardBody>
           </Card>
         </div>
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Card>
             <CardHeader title="Contact the placement team" />
             <CardBody>
-              <a href={`mailto:${email}`} className="flex items-center gap-3 rounded-lg border border-line p-3 hover:bg-surface"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-surface text-ink-700"><Mail className="h-4 w-4" /></span><span><span className="block text-sm font-medium text-ink-900">{email}</span><span className="block text-xs text-ink-400">Openings, interview scheduling and access requests</span></span></a>
+              <a href={`mailto:${email}`} className="flex items-center gap-3 rounded-md border border-line p-3 hover:bg-surface"><span className="flex h-8 w-8 items-center justify-center rounded-md border border-line text-ink-500"><Mail className="h-4 w-4" /></span><span><span className="block text-sm font-medium text-ink-900">{email}</span><span className="block text-xs text-ink-400">Openings, interview scheduling and access requests</span></span></a>
               <p className="mt-3 text-[13px] leading-relaxed text-ink-500">Include your company name and the job title so the team can help quickly.</p>
             </CardBody>
           </Card>

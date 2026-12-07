@@ -52,7 +52,7 @@ export default function CareerReport() {
               </dl>
             </div>
 
-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
               <Section title="Subject-wise performance" flush><ScoreTable rows={r.bySubject} head="Subject" /></Section>
               <Section title="Difficulty-wise performance" flush>
                 <ScoreTable rows={r.byDifficulty} head="Difficulty" labelFor={titleCase} />
@@ -60,7 +60,7 @@ export default function CareerReport() {
               </Section>
             </div>
 
-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
               <Section title="Technical strengths" flush>
                 {rec.strengths.length ? (
                   <table className="w-full"><tbody>{rec.strengths.map((s) => <tr key={s.subject} className="border-b border-line last:border-0"><td className="td align-top"><p className="font-medium text-ink-900">{s.subject}</p><p className="mt-0.5 text-[12.5px] text-ink-500">{s.note}</p></td><td className="td tabular w-16 text-right align-top font-semibold text-ink-900">{s.pct}%</td></tr>)}</tbody></table>

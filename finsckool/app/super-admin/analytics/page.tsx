@@ -65,15 +65,15 @@ function Attribution({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
         { label: 'Recorded ad spend', value: money(spend), hint: `${pctOf(spend, budget)} of ${money(budget)} budget` },
         { label: 'Reported leads', value: leads.toLocaleString('en-IN'), hint: 'As reported by ad platforms' },
         { label: 'Cost per lead', value: leads ? money(spend / leads) : '—', hint: 'Spend ÷ reported leads' },
-        { label: 'Cost per registration', value: adReg ? money(spend / adReg) : '—', hint: `${adReg} registered from paid sources` },
-        { label: 'Cost per paid candidate', value: adPaid ? money(spend / adPaid) : '—', hint: `${adPaid} paid from paid sources` },
-        { label: 'Return on ad spend', value: spend ? `${(adNet / spend).toFixed(2)}x` : '—', hint: 'Net assessment revenue ÷ spend' },
+        { label: 'Cost per registration', value: adReg ? money(spend / adReg) : '—', hint: `${adReg} from paid sources` },
+        { label: 'Cost per paid candidate', value: adPaid ? money(spend / adPaid) : '—', hint: `${adPaid} from paid sources` },
+        { label: 'Return on ad spend', value: spend ? `${(adNet / spend).toFixed(2)}x` : '—', hint: 'Net revenue ÷ spend' },
       ]} />
 
       <section className="panel overflow-hidden" data-testid="campaign-table">
         <div className="panel-head"><div><h3 className="panel-title">Campaign performance</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Spend, budget and reported leads are entered per campaign (campaign to date). Platform columns count all-time candidates from the campaign&apos;s source.</p></div></div>
         <MiniTable rows={camp} rowKey={(r) => r.c.id} cols={[
-          { key: 'n', header: 'Campaign', cell: (r) => <span className="block min-w-[200px] font-medium text-ink-900">{r.c.name}</span> },
+          { key: 'n', header: 'Campaign', cell: (r) => <span className="block min-w-[170px] font-medium text-ink-900">{r.c.name}</span> },
           { key: 's', header: 'Source', cell: (r) => <span className="whitespace-nowrap">{SOURCE_LABEL[r.c.source]}</span> },
           { key: 'sp', header: 'Spend', align: 'right', cell: (r) => money(r.c.spendPaise) },
           { key: 'bu', header: 'Budget used', cell: (r) => <span className="flex min-w-[130px] items-center gap-2"><Bar value={r.c.spendPaise} max={r.c.budgetPaise} emphasis={r.c.spendPaise > r.c.budgetPaise * 0.9} /><span className="tabular w-10 text-right text-[12.5px]">{pctOf(r.c.spendPaise, r.c.budgetPaise, 0)}</span></span> },
@@ -83,9 +83,8 @@ function Attribution({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
           { key: 'r', header: 'Registered', align: 'right', cell: (r) => r.reg },
           { key: 'p', header: 'Paid', align: 'right', cell: (r) => r.paid },
           { key: 'cpp', header: 'Cost per paid', align: 'right', cell: (r) => (r.paid ? money(r.c.spendPaise / r.paid) : '—') },
-          { key: 'e', header: 'Enrolled', align: 'right', cell: (r) => r.enrolled },
-          { key: 'a', header: '', align: 'right', cell: (r) => <Button variant="ghost" size="sm" data-testid={`edit-campaign-${r.c.id}`} onClick={() => setEdit({ c: r.c, budget: String(r.c.budgetPaise / 100), spend: String(r.c.spendPaise / 100), target: String(r.c.targetCplPaise / 100), leads: String(r.c.leads) })}>Edit figures</Button> },
-        ]} foot={['All campaigns', '', money(spend), pctOf(spend, budget, 0), leads.toLocaleString('en-IN'), leads ? money(spend / leads) : '—', '', adReg, adPaid, adPaid ? money(spend / adPaid) : '—', sum(camp, (r) => r.enrolled), '']} />
+          { key: 'a', header: '', align: 'right', cell: (r) => <Button variant="ghost" size="sm" data-testid={`edit-campaign-${r.c.id}`} onClick={() => setEdit({ c: r.c, budget: String(r.c.budgetPaise / 100), spend: String(r.c.spendPaise / 100), target: String(r.c.targetCplPaise / 100), leads: String(r.c.leads) })}>Edit</Button> },
+        ]} foot={['All campaigns', '', money(spend), pctOf(spend, budget, 0), leads.toLocaleString('en-IN'), leads ? money(spend / leads) : '—', '', adReg, adPaid, adPaid ? money(spend / adPaid) : '—', '']} />
       </section>
 
       <section className="panel overflow-hidden" data-testid="utm-table">
@@ -108,7 +107,7 @@ function Attribution({ db, cohort }: { db: DemoDB; cohort: Student[] }) {
         ]} foot={['All traffic', '', '', stageCount(total, 'registered'), stageCount(total, 'paid'), pctOf(stageCount(total, 'paid'), stageCount(total, 'registered')), stageCount(total, 'completed'), stageCount(total, 'counselled'), stageCount(total, 'enrolled'), stageCount(total, 'placed'), money(total.net)]} />
       </section>
 
-      <div className="grid grid-cols-12 gap-4">
+      <div className="grid grid-cols-12 items-start gap-4">
         <section className="panel col-span-12 overflow-hidden xl:col-span-4">
           <div className="panel-head"><div><h3 className="panel-title">Click identifiers</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Registrations carrying an ad click ID.</p></div></div>
           <MiniTable rows={clickIds} rowKey={(r) => r.k} cols={[

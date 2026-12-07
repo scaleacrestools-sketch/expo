@@ -13,9 +13,9 @@ import type { Role } from '@/types';
 
 const DEMO_GROUPS: { title: string; roles: { role: Role; blurb: string }[] }[] = [
   { title: 'Portals', roles: [
-    { role: 'STUDENT', blurb: 'Student Assessment Portal: assessment, results, report, counselling' },
-    { role: 'ADMIN', blurb: 'Admin Operations Portal: candidates, assessments, security, CRM' },
-    { role: 'SUPER_ADMIN', blurb: 'Super Admin Business Management Portal: revenue, roles, integrations, governance' },
+    { role: 'STUDENT', blurb: 'Assessment, results, career report, counselling' },
+    { role: 'ADMIN', blurb: 'Operations: candidates, assessments, security, CRM' },
+    { role: 'SUPER_ADMIN', blurb: 'Business control: revenue, roles, integrations, governance' },
   ] },
   { title: 'Restricted staff roles', roles: [
     { role: 'COUNSELLOR', blurb: 'Counselling, CRM pipeline and follow-ups' },
@@ -98,7 +98,7 @@ export function LoginClient() {
 
         {DEMO_MODE && (
           <section className="panel" aria-label="Demo access">
-            <div className="panel-head"><div><h2 className="panel-title">Demo access</h2><p className="mt-0.5 text-[12.5px] text-ink-500">Opens a sample account for the selected role. This selector does not exist when demo mode is off.</p></div><DemoBadge label="Demo only" /></div>
+            <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3"><div className="min-w-0"><h2 className="panel-title">Demo access</h2><p className="mt-0.5 text-[12.5px] text-ink-500">Opens a sample account for the selected role. This selector does not exist when demo mode is off.</p></div><DemoBadge label="Demo only" className="shrink-0" /></div>
             {DEMO_GROUPS.map((g) => (
               <div key={g.title}>
                 <p className="border-b border-line bg-surface px-4 py-1.5 text-[12px] font-medium text-ink-500">{g.title}</p>

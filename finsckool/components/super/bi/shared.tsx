@@ -123,6 +123,7 @@ export function funnelOf(db: DemoDB, students: Student[]): FunnelData {
   const refunds = sum(pays.filter((p) => p.status === 'REFUNDED'), (p) => p.amountPaise);
   return { stages, gross, refunds, net: gross - refunds, scores: students.filter((s) => s.scorePct != null && s.assessmentStatus === 'COMPLETED').map((s) => s.scorePct!), students };
 }
+export const STAGE_SHORT: Record<string, string> = { registered: 'Registered', paid: 'Paid', started: 'Started', completed: 'Completed', released: 'Result released', booked: 'Booked', counselled: 'Counselled', enrolled: 'Enrolled', placed: 'Placed' };
 export const stageCount = (f: FunnelData, key: string) => f.stages.find((s) => s.key === key)?.count ?? 0;
 
 // ------------------------------------------------------------------ Time buckets (IST)
@@ -161,7 +162,7 @@ export function ChartPanel({ title, description, actions, height = 240, children
   return (
     <section className={cn('panel flex flex-col', className)}>
       <div className="panel-head"><div className="min-w-0"><h3 className="panel-title">{title}</h3>{description && <p className="mt-0.5 text-[12.5px] text-ink-500">{description}</p>}</div>{actions}</div>
-      <div className="px-2 pb-2 pt-4" style={{ height }}>{children}</div>
+      <div className="min-h-0 flex-1 px-2 pb-2 pt-4" style={{ minHeight: height }}><div className="h-full" style={{ minHeight: height - 24 }}>{children}</div></div>
       {footer && <div className="border-t border-line">{footer}</div>}
     </section>
   );

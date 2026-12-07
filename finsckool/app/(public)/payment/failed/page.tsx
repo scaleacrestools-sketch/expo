@@ -19,9 +19,9 @@ export default async function PaymentFailed({ searchParams }: { searchParams: Pr
           </div>
         </div>
         <dl className="divide-y divide-line px-5 text-[13.5px] sm:px-6">
-          <div className="grid grid-cols-[150px_1fr] gap-4 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">Reason</dt><dd className="text-ink-900">{reason ? String(reason).slice(0, 200) : 'The payment could not be processed.'}</dd></div>
-          {order && <div className="grid grid-cols-[150px_1fr] gap-4 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">Order reference</dt><dd className="tabular break-all text-ink-900">{String(order).slice(0, 40)}</dd></div>}
-          <div className="grid grid-cols-[150px_1fr] gap-4 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">If money was debited</dt><dd className="text-ink-900">Your bank normally reverses it within 5 to 7 working days.</dd></div>
+          <div className="grid grid-cols-[124px_1fr] gap-3 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">Reason</dt><dd className="text-ink-900">{reason ? String(reason).slice(0, 200) : 'The payment could not be processed.'}</dd></div>
+          {order && <div className="grid grid-cols-[124px_1fr] gap-3 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">Order reference</dt><dd className="tabular break-all text-ink-900">{String(order).slice(0, 40)}</dd></div>}
+          <div className="grid grid-cols-[124px_1fr] gap-3 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">If money was debited</dt><dd className="text-ink-900">Your bank normally reverses it within 5 to 7 working days.</dd></div>
         </dl>
         <div className="flex flex-col gap-2.5 border-t border-line px-5 py-4 sm:flex-row sm:px-6">
           <Link href="/checkout" className={buttonClass('primary', 'lg')} data-testid="retry-payment">Retry Payment</Link>

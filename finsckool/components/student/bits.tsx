@@ -70,7 +70,7 @@ export function Timeline({ steps }: { steps: Step[] }) {
   );
 }
 
-const band = (p: number) => (p >= 80 ? 'bg-success' : p >= 60 ? 'bg-ink' : 'bg-danger');
+const band = (p: number) => (p >= 60 ? 'bg-ink' : 'bg-ink-500');
 /** Diagnostic score table: one row per bucket with correct, total, percentage and a thin bar. */
 export function ScoreTable({ rows, head, labelFor }: { rows: BucketScore[]; head: string; labelFor?: (k: string) => string }) {
   return (

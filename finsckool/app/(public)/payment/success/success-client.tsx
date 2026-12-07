@@ -11,7 +11,7 @@ import type { NotificationLog } from '@/types';
 
 function Delivery({ n }: { n?: NotificationLog }) {
   if (!n) return <span className="text-ink-500">Not sent (channel disabled)</span>;
-  return <span className="inline-flex flex-wrap items-center gap-x-2"><StatusBadge status={n.status} /><span className="text-ink-500">to {n.to}</span></span>;
+  return <span className="inline-flex flex-wrap items-center gap-x-2"><StatusBadge status={n.status} /><span className="break-all text-ink-500">to {n.to}</span></span>;
 }
 
 export function SuccessClient() {
@@ -54,7 +54,7 @@ export function SuccessClient() {
           </div>
         </div>
         <dl className="divide-y divide-line px-5 text-[13.5px] sm:px-6">
-          {rows.map(([k, v]) => <div key={k} className="grid grid-cols-[150px_1fr] gap-4 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">{k}</dt><dd className="min-w-0 text-ink-900">{v}</dd></div>)}
+          {rows.map(([k, v]) => <div key={k} className="grid grid-cols-[124px_1fr] gap-3 py-2.5 sm:grid-cols-[200px_1fr]"><dt className="text-ink-500">{k}</dt><dd className="min-w-0 text-ink-900">{v}</dd></div>)}
         </dl>
         <div className="flex flex-col gap-2.5 border-t border-line px-5 py-4 sm:flex-row sm:px-6">
           <Link href="/student/assessment" className={buttonClass('primary', 'lg')} data-testid="go-assessment">Go to My Assessment</Link>

@@ -32,7 +32,7 @@ export default function ActivityPage() {
       <PageHeader title="Recent Activity" description="Registrations, payments, assessment events, security reviews, messages and staff actions in one chronological feed." />
       <div className="panel overflow-hidden" data-testid="activity-table">
         <DataTable rows={rows} columns={columns} rowKey={(r) => r.id} search={(r) => `${r.title} ${r.detail ?? ''} ${r.studentId ?? ''} ${byId.get(r.studentId ?? '')?.name ?? ''} ${r.actor}`} searchPlaceholder="Search activity or candidate"
-          filters={filters} dateOf={(r) => r.at} dateLabel="Time" exportName="finsckool-activity" storageKey="fsk_admin_activity" initialSort={{ key: 'at', dir: 'desc' }} pageSize={50} emptyTitle="No activity matches" />
+          filters={filters} dateOf={(r) => r.at} dateLabel="Time" exportName="finsckool-activity" storageKey="fsk_admin_activity" initialSort={{ key: 'at', dir: 'desc' }} pageSize={25} emptyTitle="No activity matches" />
       </div>
       <SampleDataNote className="mt-3" />
     </div>

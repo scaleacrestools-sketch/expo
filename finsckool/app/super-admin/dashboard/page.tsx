@@ -5,7 +5,7 @@ import { Bar as RBar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveCo
 import { Download } from 'lucide-react';
 import { Button, MetricStrip, PageHeader, PageSkeleton, SampleDataNote, type Metric } from '@/components/ui';
 import { useDemo } from '@/services/mock/store';
-import { AXIS, Bar, C, ChartPanel, FilterBar, GRID, Legend, MiniTable, NoData, RANGE_LABEL, SOURCE_LABEL, TIP, avg, cohortOf, funnelOf, money, pctOf, rangeStart, stageCount, sum, timeBuckets, useBiFilters, windowStart, DAY } from '@/components/super/bi/shared';
+import { AXIS, Bar, C, ChartPanel, FilterBar, GRID, Legend, MiniTable, NoData, RANGE_LABEL, SOURCE_LABEL, TIP, avg, cohortOf, funnelOf, money, pctOf, rangeStart, stageCount, STAGE_SHORT, sum, timeBuckets, useBiFilters, windowStart, DAY } from '@/components/super/bi/shared';
 import { downloadFile, inr, toCsv } from '@/lib/utils';
 
 export default function ExecutiveDashboard() {
@@ -151,24 +151,24 @@ export default function ExecutiveDashboard() {
         <section className="panel col-span-12 overflow-hidden xl:col-span-5" data-testid="exec-dropoff">
           <div className="panel-head"><div><h3 className="panel-title">Drop-off</h3><p className="mt-0.5 text-[12.5px] text-ink-500">{worst?.lost ? `Largest loss: ${worst.from.label.toLowerCase()} to ${worst.to.label.toLowerCase()}.` : 'Candidates lost between consecutive stages.'}</p></div></div>
           <MiniTable rows={drops} rowKey={(d) => d.to.key} cols={[
-            { key: 't', header: 'Transition', cell: (d) => <span className="text-ink-900">{d.from.label} <span className="text-ink-400">to</span> {d.to.label}</span> },
+            { key: 't', header: 'Transition', cell: (d) => <span className="whitespace-nowrap text-ink-900">{STAGE_SHORT[d.from.key]} <span className="text-ink-400">to</span> {STAGE_SHORT[d.to.key]}</span> },
             { key: 'l', header: 'Lost', align: 'right', cell: (d) => d.lost },
             { key: 'p', header: 'Rate', align: 'right', cell: (d) => pctOf(d.lost, d.from.count) },
-            { key: 'b', header: '', cell: (d) => <Bar value={d.lost} max={maxLost} emphasis={d === worst && d.lost > 0} />, className: 'w-[22%]' },
+            { key: 'b', header: '', cell: (d) => <Bar value={d.lost} max={maxLost} emphasis={d === worst && d.lost > 0} />, className: 'w-[30%]' },
           ]} />
         </section>
 
         <section className="panel col-span-12 overflow-hidden xl:col-span-7" data-testid="exec-counsellors">
-          <div className="panel-head"><div><h3 className="panel-title">Counsellor performance</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Sessions and training enrolments for assigned candidates.</p></div><Link href="/super-admin/teams?tab=counsellors" className="link text-[13px]">Counsellors</Link></div>
+          <div className="panel-head"><div><h3 className="panel-title">Counsellor performance</h3><p className="mt-0.5 text-[12.5px] text-ink-500">Counselling sessions and training enrolments for assigned candidates. Enrol rate is enrolments over completed sessions.</p></div><Link href="/super-admin/teams?tab=counsellors" className="link text-[13px]">Counsellors</Link></div>
           <MiniTable rows={counsellors} rowKey={(r) => r.c.id} cols={[
             { key: 'c', header: 'Counsellor', cell: (r) => <span className="whitespace-nowrap text-ink-900">{r.c.name}</span> },
             { key: 'a', header: 'Assigned', align: 'right', cell: (r) => r.assigned },
-            { key: 'b', header: 'Sessions booked', align: 'right', cell: (r) => r.booked },
+            { key: 'b', header: 'Booked', align: 'right', cell: (r) => r.booked },
             { key: 'd', header: 'Completed', align: 'right', cell: (r) => r.done },
-            { key: 'n', header: 'No-shows', align: 'right', cell: (r) => r.noShow },
-            { key: 'e', header: 'Enrolments', align: 'right', cell: (r) => r.enrolled },
-            { key: 'cv', header: 'Session to enrolment', align: 'right', cell: (r) => pctOf(r.enrolled, r.done) },
-            { key: 'f', header: 'Open follow-ups', align: 'right', cell: (r) => r.open },
+            { key: 'n', header: 'No-show', align: 'right', cell: (r) => r.noShow },
+            { key: 'e', header: 'Enrolled', align: 'right', cell: (r) => r.enrolled },
+            { key: 'cv', header: 'Enrol rate', align: 'right', cell: (r) => pctOf(r.enrolled, r.done) },
+            { key: 'f', header: 'Follow-ups', align: 'right', cell: (r) => r.open },
           ]} foot={['All counsellors', sum(counsellors, (r) => r.assigned), sum(counsellors, (r) => r.booked), sum(counsellors, (r) => r.done), sum(counsellors, (r) => r.noShow), sum(counsellors, (r) => r.enrolled), pctOf(sum(counsellors, (r) => r.enrolled), sum(counsellors, (r) => r.done)), sum(counsellors, (r) => r.open)]} />
         </section>
 

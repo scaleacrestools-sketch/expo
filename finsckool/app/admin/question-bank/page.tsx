@@ -30,8 +30,6 @@ function QuestionState({ q }: { q: Question }) {
   );
 }
 const newId = (p: string) => `Q-${p}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-const DAY = 86_400_000;
-const ageBucket = (iso: string) => { const d = Date.now() - Date.parse(iso); return d <= 7 * DAY ? '7' : d <= 30 * DAY ? '30' : 'older'; };
 
 type Editing = { mode: 'create' | 'edit' | 'duplicate'; form: QuestionDraftForm; q?: Question };
 
@@ -166,14 +164,14 @@ export default function QuestionBankPage() {
     { key: 'text', header: 'Question', sort: (q) => q.text, className: 'max-w-[340px] whitespace-normal', cell: (q) => (
       <div className="min-w-[240px]"><p className="line-clamp-2 leading-snug text-ink-900">{q.text}</p><p className="mt-0.5 text-[12px] text-ink-500">{TYPE_LABEL[q.type]} · {q.topic}</p></div>
     ) },
-    { key: 'subject', header: 'Subject', sort: (q) => q.subject, className: 'max-w-[170px] whitespace-normal', cell: (q) => <span className="leading-snug">{q.subject}</span> },
+    { key: 'subject', header: 'Subject', sort: (q) => q.subject, className: 'max-w-[190px] whitespace-normal', cell: (q) => <span className="leading-snug">{q.subject}</span> },
     { key: 'type', header: 'Type', defaultHidden: true, sort: (q) => q.type, cell: (q) => TYPE_LABEL[q.type] },
     { key: 'difficulty', header: 'Difficulty', sort: (q) => DIFFS.indexOf(q.difficulty), csv: (q) => q.difficulty, cell: (q) => DIFF_LABEL[q.difficulty] },
     { key: 'marks', header: 'Marks', align: 'right', sort: (q) => q.marks, cell: (q) => <span className="tabular">{q.marks}</span> },
-    { key: 'source', header: 'Source', sort: (q) => q.source, cell: (q) => SOURCE_LABEL[q.source] },
-    { key: 'version', header: 'Version', align: 'right', sort: (q) => q.version, cell: (q) => <span className="tabular">v{q.version}</span> },
+    { key: 'source', header: 'Source', defaultHidden: true, sort: (q) => q.source, cell: (q) => SOURCE_LABEL[q.source] },
+    { key: 'version', header: 'Version', align: 'right', defaultHidden: true, sort: (q) => q.version, cell: (q) => <span className="tabular">v{q.version}</span> },
     { key: 'updated', header: 'Updated', sort: (q) => q.updatedAt, csv: (q) => q.updatedAt, cell: (q) => <span className="whitespace-nowrap text-ink-500">{fmtDate(q.updatedAt)}</span> },
-    { key: 'status', header: 'Status', sort: (q) => `${q.reviewStatus}${q.published ? 1 : 0}`, csv: (q) => `${q.reviewStatus}${q.published ? ' / PUBLISHED' : ' / UNPUBLISHED'}`, cell: (q) => <QuestionState q={q} /> },
+    { key: 'status', header: 'Status', locked: true, sort: (q) => `${q.reviewStatus}${q.published ? 1 : 0}`, csv: (q) => `${q.reviewStatus}${q.published ? ' / PUBLISHED' : ' / UNPUBLISHED'}`, cell: (q) => <QuestionState q={q} /> },
     { key: 'actions', header: '', cell: (q) => (
       <div className="flex justify-end gap-0.5" onClick={(e) => e.stopPropagation()}>
         <button aria-label={`Edit ${q.id}`} title="Edit" onClick={() => setEditing({ mode: 'edit', form: formFromQuestion(q), q })} className="rounded p-1.5 text-ink-400 hover:bg-surface-2 hover:text-ink-900"><Pencil className="h-3.5 w-3.5" /></button>
@@ -185,14 +183,12 @@ export default function QuestionBankPage() {
   const opt = (vals: string[], label: (v: string) => string = (v) => v) => vals.map((v) => ({ value: v, label: label(v) }));
   const filters: Filter<Question>[] = [
     { key: 'subject', label: 'Subject', options: opt([...new Set(rows.map((q) => q.subject))].sort()), get: (q) => q.subject },
-    { key: 'topic', label: 'Topic', options: opt([...new Set(rows.map((q) => q.topic))].sort()), get: (q) => q.topic },
     { key: 'difficulty', label: 'Difficulty', options: opt(DIFFS, (d) => DIFF_LABEL[d]), get: (q) => q.difficulty },
     { key: 'type', label: 'Type', options: opt(Object.keys(TYPE_LABEL), (t) => TYPE_LABEL[t]), get: (q) => q.type },
     { key: 'audience', label: 'Audience', options: [{ value: 'ALL', label: 'All candidates' }, { value: 'FRESHER', label: 'Freshers' }, { value: 'PROFESSIONAL', label: 'Professionals' }], get: (q) => q.audience },
     { key: 'source', label: 'Source', options: opt(Object.keys(SOURCE_LABEL), (s) => SOURCE_LABEL[s]), get: (q) => q.source },
     { key: 'review', label: 'Approval', options: [{ value: 'PENDING', label: 'Pending review' }, { value: 'APPROVED', label: 'Approved' }, { value: 'REJECTED', label: 'Rejected' }], get: (q) => q.reviewStatus },
     { key: 'published', label: 'Published', options: [{ value: 'yes', label: 'Published' }, { value: 'no', label: 'Unpublished' }], get: (q) => (q.published ? 'yes' : 'no') },
-    { key: 'created', label: 'Created', options: [{ value: '7', label: 'Last 7 days' }, { value: '30', label: '8 to 30 days ago' }, { value: 'older', label: 'Older than 30 days' }], get: (q) => ageBucket(q.createdAt) },
   ];
 
   return (

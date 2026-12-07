@@ -5,7 +5,6 @@ import type { Attempt, Student } from '@/types';
 import { Badge, Button, Dialog, MetricStrip, PageHeader, PageSkeleton, SampleDataNote, StatusBadge, buttonClass } from '@/components/ui';
 import { DataTable, type Column, type Filter } from '@/components/ui/data-table';
 import { useDemo } from '@/services/mock/store';
-import { buildRecommendation } from '@/features/reports/recommendation';
 import { ReportSummary, SUBJECT_SHORT, ScorePill, StudentLink, TYPE_LABEL, counsellorName, reportReleased } from '@/components/dashboard/admin-core-shared';
 import { cn, fmtDateTime, fmtDuration } from '@/lib/utils';
 
@@ -32,10 +31,10 @@ export default function ResultsPage() {
 
   const columns: Column<Row>[] = [
     { key: 'candidate', header: 'Candidate', sort: (r) => r.student.name, csv: (r) => `${r.student.name} (${r.student.id})`, cell: (r) => <span className="block min-w-[150px]"><StudentLink student={r.student} /></span> },
-    { key: 'type', header: 'Candidate type', sort: (r) => r.student.candidateType, csv: (r) => TYPE_LABEL[r.student.candidateType], cell: (r) => <span className="whitespace-nowrap text-ink-700">{TYPE_LABEL[r.student.candidateType]}</span> },
+    { key: 'type', header: 'Type', defaultHidden: true, sort: (r) => r.student.candidateType, csv: (r) => TYPE_LABEL[r.student.candidateType], cell: (r) => <span className="whitespace-nowrap text-ink-700">{TYPE_LABEL[r.student.candidateType]}</span> },
     { key: 'score', header: 'Score', align: 'right', sort: (r) => r.attempt.result!.scorePct, csv: (r) => r.attempt.result!.scorePct, cell: (r) => <ScorePill pct={r.attempt.result!.scorePct} /> },
-    { key: 'marks', header: 'Marks', align: 'right', csv: (r) => `${r.attempt.result!.marksAwarded}/${r.attempt.result!.totalMarks}`, cell: (r) => <span className="text-ink-700">{r.attempt.result!.marksAwarded}/{r.attempt.result!.totalMarks}</span> },
-    { key: 'category', header: 'Provisional category', sort: (r) => catOf(r.attempt.result!.scorePct).min, csv: (r) => catOf(r.attempt.result!.scorePct).label, cell: (r) => { const c = catOf(r.attempt.result!.scorePct); return <span className="whitespace-nowrap text-ink-700">{CAT_SHORT[c.key] ?? c.label}</span>; } },
+    { key: 'marks', header: 'Marks', defaultHidden: true, align: 'right', csv: (r) => `${r.attempt.result!.marksAwarded}/${r.attempt.result!.totalMarks}`, cell: (r) => <span className="text-ink-700">{r.attempt.result!.marksAwarded}/{r.attempt.result!.totalMarks}</span> },
+    { key: 'category', header: 'Category', sort: (r) => catOf(r.attempt.result!.scorePct).min, csv: (r) => catOf(r.attempt.result!.scorePct).label, cell: (r) => { const c = catOf(r.attempt.result!.scorePct); return <span className="whitespace-nowrap text-ink-700">{CAT_SHORT[c.key] ?? c.label}</span>; } },
     { key: 'strong', header: 'Strongest subject', csv: (r) => `${strongest(r).key} (${strongest(r).pct}%)`, cell: (r) => <span className="whitespace-nowrap text-ink-700">{SUBJECT_SHORT[strongest(r).key] ?? strongest(r).key} <span className="tabular text-ink-400">{strongest(r).pct.toFixed(0)}%</span></span> },
     { key: 'weak', header: 'Weakest subject', csv: (r) => `${weakest(r).key} (${weakest(r).pct}%)`, cell: (r) => <span className="whitespace-nowrap text-ink-700">{SUBJECT_SHORT[weakest(r).key] ?? weakest(r).key} <span className="tabular text-ink-400">{weakest(r).pct.toFixed(0)}%</span></span> },
     { key: 'time', header: 'Time', align: 'right', sort: (r) => r.attempt.result!.timeTakenSec, csv: (r) => r.attempt.result!.timeTakenSec, cell: (r) => <span className="text-ink-700">{fmtDuration(r.attempt.result!.timeTakenSec)}</span> },
@@ -46,8 +45,6 @@ export default function ResultsPage() {
   ];
   const filters: Filter<Row>[] = [
     { key: 'report', label: 'Report', options: [{ value: 'RELEASED', label: 'Released' }, { value: 'HELD', label: 'Held for review' }, { value: 'INVALIDATED', label: 'Invalidated' }, { value: 'SUPERSEDED', label: 'Earlier attempt' }], get: state },
-    { key: 'type', label: 'Type', options: Object.keys(TYPE_LABEL).map((k) => ({ value: k, label: TYPE_LABEL[k] })), get: (r) => r.student.candidateType },
-    { key: 'training', label: 'Training suggested', options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }], get: (r) => (buildRecommendation(r.student, r.attempt.result!, db.settings).trainingRecommended ? 'yes' : 'no') },
     { key: 'counsellor', label: 'Counsellor', options: [{ value: 'none', label: 'Unassigned' }, ...db.counsellors.map((c) => ({ value: c.id, label: c.name }))], get: (r) => r.student.counsellorId ?? 'none' },
   ];
   const current = view ? all.find((r) => r.attempt.id === view) : undefined;

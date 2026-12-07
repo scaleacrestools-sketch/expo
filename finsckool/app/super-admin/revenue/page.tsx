@@ -42,7 +42,7 @@ export default function RevenuePage() {
         { label: 'Net revenue', value: money(total.net), hint: 'Gross less refunds' },
         { label: 'Average order value', value: total.captured ? money(total.gross / total.captured) : '—', hint: `Assessment fee ${money(db.settings.payment.assessmentFeePaise)}` },
         { label: 'Payment success rate', value: pctOf(total.captured, total.captured + total.failed), hint: `${total.failed} failed attempt${total.failed === 1 ? '' : 's'}` },
-        { label: 'Revenue per paid candidate', value: total.captured ? money(total.net / new Set(pays.filter(isCaptured).map((p) => p.studentId)).size) : '—', hint: 'Net revenue ÷ paying candidates' },
+        { label: 'Net per paid candidate', value: total.captured ? money(total.net / new Set(pays.filter(isCaptured).map((p) => p.studentId)).size) : '—', hint: 'Net ÷ paying candidates' },
       ]} />
       <Tabs className="mt-5" value={tab} onChange={(v) => setTab(v as (typeof TABS)[number])} tabs={[{ value: 'trend', label: 'Trend and segments' }, { value: 'summary', label: 'Statement and unit economics' }]} />
       <div className="mt-4">{tab === 'trend' ? <Trend db={db} cohort={cohort} pays={pays} range={f.range} now={now} /> : <Summary db={db} cohort={cohort} pays={pays} total={total} />}</div>

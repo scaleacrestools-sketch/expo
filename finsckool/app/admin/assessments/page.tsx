@@ -64,8 +64,8 @@ export default function AssessmentsPage() {
                 <td className="td tabular text-right">{a.totalMarks}</td>
                 <td className="td tabular text-right">{a.durationMinutes} min</td>
                 <td className="td tabular text-right">{a.maxAttempts}</td>
-                <td className="td tabular">{a.accessHours} hours</td>
-                <td className="td text-ink-500">{a.publishedAt ? fmtDateTime(a.publishedAt) : a.status === 'PUBLISHED' ? 'Since initial setup' : 'Not published'}</td>
+                <td className="td tabular whitespace-nowrap">{a.accessHours} hours</td>
+                <td className="td whitespace-nowrap text-ink-500">{a.publishedAt ? fmtDateTime(a.publishedAt) : a.status === 'PUBLISHED' ? 'Since initial setup' : 'Not published'}</td>
                 <td className="td">
                   <div className="flex justify-end gap-1.5">
                     {next.map((x) => <Button key={x.to} variant="outline" size="sm" onClick={() => setConfirm(x.to)} data-testid={`status-${x.to}`}>{x.label}</Button>)}

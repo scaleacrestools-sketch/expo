@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import type { Student } from '@/types';
 import { Button, MetricStrip, PageHeader, PageSkeleton, SampleDataNote, Segmented } from '@/components/ui';
 import { useDemo } from '@/services/mock/store';
-import { AXIS, Bar, C, ChartPanel, FilterBar, GRID, MiniTable, NoData, SOURCE_LABEL, TIP, TYPE_LABEL, cohortOf, countBy, funnelOf, pctOf, stageCount, useBiFilters, type FunnelData } from '@/components/super/bi/shared';
+import { AXIS, C, ChartPanel, FilterBar, GRID, MiniTable, NoData, SOURCE_LABEL, TIP, TYPE_LABEL, cohortOf, countBy, funnelOf, pctOf, stageCount, useBiFilters, type FunnelData } from '@/components/super/bi/shared';
 import { downloadFile, toCsv } from '@/lib/utils';
 
 type Split = 'source' | 'type' | 'domain' | 'city';
@@ -76,7 +76,6 @@ export default function FunnelPage() {
             { key: 'i', header: '#', cell: (_s, i) => <span className="tabular text-ink-400">{i + 1}</span>, className: 'w-8' },
             { key: 's', header: 'Stage', cell: (s) => <span className="whitespace-nowrap font-medium text-ink-900">{s.label}</span> },
             { key: 'n', header: 'Candidates', align: 'right', cell: (s) => s.count },
-            { key: 'b', header: '', cell: (s) => <Bar value={s.count} max={reg} />, className: 'w-[22%]' },
             { key: 'p', header: 'Of registered', align: 'right', cell: (s) => pctOf(s.count, reg) },
             { key: 'c', header: 'Step conversion', align: 'right', cell: (s, i) => (i ? pctOf(s.count, fn.stages[i - 1].count) : '—') },
             { key: 'l', header: 'Lost at step', align: 'right', cell: (_s, i) => (i ? drops[i] : '—') },

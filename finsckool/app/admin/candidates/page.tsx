@@ -24,8 +24,8 @@ const VIEWS: (TableView & { title: string; description: string })[] = [
   { id: 'pending', label: 'Pending assessment', title: 'Pending Assessments', description: 'Paid candidates with open access who have not started the assessment.', filters: { assessment: 'AVAILABLE' } },
   { id: 'completed', label: 'Completed', title: 'Completed Assessments', description: 'Candidates who have submitted the assessment.', filters: { assessment: 'COMPLETED' } },
 ];
-type Advanced = { stage: string; source: string; category: string; tag: string; city: string; scoreMin: string; scoreMax: string };
-const NO_ADVANCED: Advanced = { stage: '', source: '', category: '', tag: '', city: '', scoreMin: '', scoreMax: '' };
+type Advanced = { type: string; counsellor: string; stage: string; source: string; category: string; tag: string; city: string; scoreMin: string; scoreMax: string };
+const NO_ADVANCED: Advanced = { type: '', counsellor: '', stage: '', source: '', category: '', tag: '', city: '', scoreMin: '', scoreMax: '' };
 
 export default function CandidatesPage() {
   const db = useDemo();
@@ -49,6 +49,8 @@ export default function CandidatesPage() {
   const manualTags = db.tags.filter((t) => !DERIVED_TAGS.has(t.key));
   const advCount = Object.values(adv).filter(Boolean).length;
   const rows = db.students.filter((s) => {
+    if (adv.type && s.candidateType !== adv.type) return false;
+    if (adv.counsellor && (s.counsellorId ?? 'none') !== adv.counsellor) return false;
     if (adv.stage && s.crmStage !== adv.stage) return false;
     if (adv.source && s.leadSource !== adv.source) return false;
     if (adv.category && catOf(s) !== adv.category) return false;
@@ -64,8 +66,6 @@ export default function CandidatesPage() {
   const columns: Column<Student>[] = [
     { key: 'id', header: 'Candidate ID', locked: true, sort: (s) => s.id, csv: (s) => s.id, cell: (s) => <span className="tabular whitespace-nowrap text-[12.5px] text-ink-500">{s.id}</span> },
     { key: 'name', header: 'Name', locked: true, sort: (s) => s.name, csv: (s) => s.name, cell: (s) => <Link href={`/admin/candidates/${s.id}`} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap font-medium text-ink-900 hover:underline">{s.name}</Link> },
-    { key: 'email', header: 'Email', sort: (s) => s.email, csv: (s) => s.email, cell: (s) => <span className={muted}>{s.email}</span> },
-    { key: 'phone', header: 'Phone', csv: (s) => s.phone, cell: (s) => <span className={`tabular ${muted}`}>{s.phone}</span> },
     { key: 'type', header: 'Type', sort: (s) => s.candidateType, csv: (s) => TYPE_SHORT[s.candidateType], cell: (s) => <span className={muted}>{TYPE_SHORT[s.candidateType]}</span> },
     { key: 'domain', header: 'Career domain', sort: (s) => s.domains[0] ?? '', csv: (s) => s.domains.join(' | '), cell: (s) => <span className={muted} title={s.domains.join(', ')}>{s.domains[0] ?? '—'}{s.domains.length > 1 && <span className="text-ink-400"> +{s.domains.length - 1}</span>}</span> },
     { key: 'payment', header: 'Payment', sort: (s) => s.paymentStatus, csv: (s) => s.paymentStatus, cell: (s) => <StatusBadge status={s.paymentStatus} /> },
@@ -73,6 +73,8 @@ export default function CandidatesPage() {
     { key: 'score', header: 'Score', align: 'right', sort: (s) => s.scorePct ?? -1, csv: (s) => s.scorePct ?? '', cell: (s) => <ScorePill pct={s.scorePct} /> },
     { key: 'security', header: 'Security', sort: (s) => s.securityStatus, csv: (s) => s.securityStatus, cell: (s) => <StatusBadge status={s.securityStatus} /> },
     { key: 'counsellor', header: 'Counsellor', sort: (s) => counsellorName(db, s.counsellorId) ?? '', csv: (s) => counsellorName(db, s.counsellorId) ?? '', cell: (s) => <span className={muted}>{counsellorName(db, s.counsellorId) ?? <span className="text-ink-400">Unassigned</span>}</span> },
+    { key: 'email', header: 'Email', sort: (s) => s.email, csv: (s) => s.email, cell: (s) => <span className={muted}>{s.email}</span> },
+    { key: 'phone', header: 'Phone', csv: (s) => s.phone, cell: (s) => <span className={`tabular ${muted}`}>{s.phone}</span> },
     { key: 'tags', header: 'Tags', csv: (s) => s.tags.join(' | '), cell: (s) => <TagList db={db} tags={listTags(s)} max={2} /> },
     { key: 'registered', header: 'Registered', sort: (s) => Date.parse(s.createdAt), csv: (s) => s.createdAt, cell: (s) => <span className="whitespace-nowrap text-ink-500">{fmtDate(s.createdAt)}</span> },
     { key: 'stage', header: 'CRM stage', defaultHidden: true, sort: (s) => db.crmStages.indexOf(s.crmStage), csv: (s) => s.crmStage, cell: (s) => <span className={muted}>{s.crmStage}</span> },
@@ -88,8 +90,6 @@ export default function CandidatesPage() {
     { key: 'payment', label: 'Payment', options: opt(['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'], pretty), get: (s) => s.paymentStatus },
     { key: 'assessment', label: 'Assessment', options: opt(['NOT_AVAILABLE', 'AVAILABLE', 'IN_PROGRESS', 'COMPLETED', 'EXPIRED'], pretty), get: (s) => s.assessmentStatus },
     { key: 'security', label: 'Security', options: opt(['CLEAR', 'UNDER_REVIEW', 'REVIEW_COMPLETED', 'INVALIDATED'], pretty), get: (s) => s.securityStatus },
-    { key: 'type', label: 'Type', options: opt(Object.keys(TYPE_SHORT), (k) => TYPE_SHORT[k]), get: (s) => s.candidateType },
-    { key: 'counsellor', label: 'Counsellor', options: [{ value: 'none', label: 'Unassigned' }, ...db.counsellors.map((c) => ({ value: c.id, label: c.name }))], get: (s) => s.counsellorId ?? 'none' },
   ];
 
   const openBulk = (kind: 'tag-add' | 'tag-remove' | 'counsellor', ids: string[], clear: () => void) => { setChoice(''); setBulk({ kind, ids, clear }); };
@@ -130,6 +130,8 @@ export default function CandidatesPage() {
       <Drawer open={advOpen} onClose={() => setAdvOpen(false)} title="More filters" description="Combined with the search, view and filters above the table."
         footer={<><Button variant="ghost" onClick={() => { setAdv(NO_ADVANCED); setDraft(NO_ADVANCED); setAdvOpen(false); }}>Reset</Button><Button variant="dark" onClick={() => { setAdv(draft); setAdvOpen(false); }} data-testid="apply-filters">Apply filters</Button></>}>
         <div className="space-y-4">
+          <Field label="Candidate type" htmlFor="af-type"><Select id="af-type" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value })}><option value="">Any type</option>{Object.entries(TYPE_SHORT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
+          <Field label="Counsellor" htmlFor="af-counsellor"><Select id="af-counsellor" value={draft.counsellor} onChange={(e) => setDraft({ ...draft, counsellor: e.target.value })}><option value="">Any counsellor</option><option value="none">Unassigned</option>{db.counsellors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
           <Field label="CRM stage" htmlFor="af-stage"><Select id="af-stage" value={draft.stage} onChange={(e) => setDraft({ ...draft, stage: e.target.value })}><option value="">Any stage</option>{db.crmStages.map((s) => <option key={s}>{s}</option>)}</Select></Field>
           <Field label="Lead source" htmlFor="af-source"><Select id="af-source" value={draft.source} onChange={(e) => setDraft({ ...draft, source: e.target.value })}><option value="">Any source</option>{Object.entries(SOURCE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
           <Field label="Result category" htmlFor="af-cat"><Select id="af-cat" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}><option value="">Any category</option>{cats.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</Select></Field>

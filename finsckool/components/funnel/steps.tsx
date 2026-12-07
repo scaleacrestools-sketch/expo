@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
-import { Alert, Button, Checkbox, DemoBadge, Field, Input, Select, Skeleton, Textarea, buttonClass, useToast } from '@/components/ui';
+import { Alert, Button, Checkbox, DemoBadge, Field, Input, Select, Skeleton, Textarea, useToast } from '@/components/ui';
 import { normalizeIndianPhone } from '@/features/students/validation';
 import { readAttribution } from '@/features/students/attribution';
 import { DEMO_MODE, DOMAINS, INDIAN_STATES } from '@/config/app';
@@ -132,7 +132,7 @@ function ProfessionalForm({ data, onDone, onBack }: { data: Draft; onDone: (v: D
     <form onSubmit={handleSubmit(onDone)} noValidate>
       <StepHead index={1} title="Professional background" description="The questions below change with your answer." />
       <fieldset>
-        <legend className="label mb-2">What best describes you? <span className="text-danger">*</span></legend>
+        <legend className="mb-2 text-[13px] font-medium text-ink-900">What best describes you? <span className="text-danger">*</span></legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {TYPES.map((t) => (
             <label key={t.v} className={cn('flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 transition-colors', type === t.v ? 'border-brand bg-brand-50' : 'border-line-strong hover:bg-surface')}>
@@ -186,7 +186,7 @@ function PreferencesForm({ data, onDone, onBack }: { data: Draft; onDone: (v: Dr
     <form onSubmit={handleSubmit(onDone)} noValidate>
       <StepHead index={2} title="Career preferences" description="Tell us which finance roles you are aiming for and where you stand today." />
       <fieldset>
-        <legend className="label mb-2">Career domains of interest <span className="text-danger">*</span></legend>
+        <legend className="mb-2 text-[13px] font-medium text-ink-900">Career domains of interest <span className="text-danger">*</span></legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {FINANCE_DOMAINS.map((d) => { const on = domains.includes(d); return (
             <button key={d} type="button" role="checkbox" aria-checked={on} onClick={() => setValue('domains', on ? domains.filter((x) => x !== d) : [...domains, d], { shouldValidate: true, shouldTouch: true })}

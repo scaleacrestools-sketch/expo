@@ -1,9 +1,9 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { History, Lock, Pencil, Plus, Tags as TagsIcon, Trash2, Workflow, Zap } from 'lucide-react';
+import { Lock, Pencil, Plus, Tags as TagsIcon, Trash2, Workflow } from 'lucide-react';
 import type { Student, Tag, TagChange } from '@/types';
-import { Alert, Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, Tabs, useToast, type Tone } from '@/components/ui';
+import { Alert, Badge, Button, Card, CardHeader, ConfirmDialog, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, Tabs, useToast, type Tone } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { CandidateCell, SOURCE_NAME, TagChips, tagTone } from '@/components/ops/shared';
 import { DERIVED_TAGS } from '@/features/crm/tags';
@@ -107,7 +107,7 @@ export default function TagsPage() {
             { label: 'Tag changes recorded', value: db.tagHistory.length },
           ]} />
           <Card data-testid="tag-catalogue">
-            <DataTable rows={db.tags} rowKey={(t) => t.key} exportName="candidate-tags" onRowClick={setViewTag} pageSize={50}
+            <DataTable rows={db.tags} rowKey={(t) => t.key} exportName="candidate-tags" onRowClick={setViewTag}
               search={(t) => `${t.label} ${t.group}`} searchPlaceholder="Search tags"
               filters={[
                 { key: 'group', label: 'Group', options: groups.map((g) => ({ value: g, label: g })), get: (t) => t.group },

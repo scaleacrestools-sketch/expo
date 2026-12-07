@@ -186,11 +186,11 @@ export default function AiGeneratorPage() {
 
   return (
     <div>
-      <PageHeader title="AI question generator" description="Source document, generation settings and review side by side. Nothing reaches the question bank without a reviewer's decision."
+      <PageHeader title="AI question generator" description="Nothing reaches the question bank without a reviewer's decision."
         actions={<><DemoBadge label="Demo · external AI not connected" /><Link href="/admin/documents" className={buttonClass('outline')}>Document history</Link></>} />
 
-      <p className="mb-4 rounded-md border border-line bg-white px-4 py-2.5 text-[12.5px] leading-relaxed text-ink-500" data-testid="ai-disclosure">
-        <span className="font-medium text-ink-900">This preview does not call an AI model.</span> Questions come from a deterministic, rule-based sample generator on the server: financial tables become ratio, margin, growth and CAGR questions, and study text becomes definition and True or False questions. Connecting the AI service adds the remaining question types and keeps the same validation, duplicate checks and human review.
+      <p className="mb-4 rounded-md border border-line bg-white px-4 py-2 text-[12.5px] leading-relaxed text-ink-500" data-testid="ai-disclosure">
+        <span className="font-medium text-ink-900">This preview does not call an AI model.</span> A deterministic, rule-based generator on the server builds ratio, margin, growth and CAGR questions from financial tables, and definition and True or False questions from study text. The AI service adds the other question types under the same validation and human review.
       </p>
       {error && <Alert tone="error" className="mb-4" title="Something needs attention">{error}</Alert>}
 
@@ -198,7 +198,7 @@ export default function AiGeneratorPage() {
         <Segmented label="Workspace step" value={panel} onChange={setPanel} options={[{ value: 'source', label: '1 Source' }, { value: 'config', label: '2 Configure' }, { value: 'review', label: `3 Review${drafts.length ? ` (${drafts.length})` : ''}` }]} />
       </div>
 
-      <div className="panel grid overflow-hidden xl:h-[calc(100vh-272px)] xl:min-h-[540px] xl:grid-cols-[272px_304px_minmax(0,1fr)] xl:divide-x xl:divide-line 2xl:grid-cols-[320px_348px_minmax(0,1fr)]" data-testid="ai-workspace">
+      <div className="panel grid overflow-hidden xl:h-[calc(100vh-232px)] xl:min-h-[540px] xl:grid-cols-[272px_304px_minmax(0,1fr)] xl:divide-x xl:divide-line 2xl:grid-cols-[320px_348px_minmax(0,1fr)]" data-testid="ai-workspace">
         {/* 1. Source documents */}
         <section className={cn(show('source'), 'min-h-0 min-w-0 flex-col')} aria-label="Source documents">
           <PanelHead n={1} title="Source documents" right={doc && <button onClick={reset} className="text-[12px] text-ink-500 underline-offset-2 hover:text-ink-900 hover:underline">Clear</button>} />
@@ -268,7 +268,7 @@ export default function AiGeneratorPage() {
         {/* 2. Configuration */}
         <section className={cn(show('config'), 'min-h-0 min-w-0 flex-col border-t border-line xl:border-t-0')} aria-label="Generation configuration">
           <PanelHead n={2} title="Configuration" />
-          <fieldset disabled={!doc} className="scroll-thin min-h-0 flex-1 space-y-3.5 overflow-y-auto p-4 disabled:opacity-60">
+          <fieldset disabled={!doc} className="scroll-thin min-h-0 flex-1 space-y-3 overflow-y-auto p-4 disabled:opacity-60 [&_.field]:h-9 [&_.field]:text-[13px]">
             {!doc && <p className="rounded-md border border-line bg-surface px-3 py-2 text-[12.5px] text-ink-500">Select a source document to set up generation.</p>}
             <Field label="Subject" htmlFor="g-subject" required><Select id="g-subject" value={cfg.subject} onChange={(e) => setCfg({ ...cfg, subject: e.target.value })}>{ALL_SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}</Select></Field>
             <div className="grid grid-cols-2 gap-3">

@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Briefcase, MapPin, Plus } from 'lucide-react';
-import { Alert, Badge, Button, Card, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, StatusBadge, Textarea, useToast } from '@/components/ui';
+import { Button, Card, Dialog, EmptyState, Field, Input, PageHeader, PageSkeleton, SampleDataNote, StatusBadge, Textarea, useToast } from '@/components/ui';
 import { useActor } from '@/hooks/use-session';
 import { saveJob } from '@/services/mock/actions-org';
 import { STAGE_LABEL, canShareWithEmployer } from '@/features/placements/stages';
@@ -40,32 +40,32 @@ export default function EmployerJobsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow={company.name} title="Our Openings" description="Roles you are hiring for through Finsckool and how each pipeline is progressing."
-        actions={<Button variant="primary" onClick={() => { setErrors({}); setDraft(blank()); }}><Plus className="h-4 w-4" />Submit an opening</Button>} />
+      <PageHeader eyebrow={company.name} title="Openings" description="Roles you are hiring for through Finsckool and how each pipeline is progressing."
+        actions={<Button variant="dark" size="sm" onClick={() => { setErrors({}); setDraft(blank()); }}><Plus className="h-3.5 w-3.5" />Submit an opening</Button>} />
       <StaffCompanyPicker isEmployer={isEmployer} companyId={company.id} companies={db.companies} onChange={choose} />
       {jobs.length === 0 ? (
         <Card><EmptyState icon={Briefcase} title="No openings yet" description="Submit your first opening and the placement team will review it." action={<Button variant="dark" onClick={() => { setErrors({}); setDraft(blank()); }}>Submit an opening</Button>} /></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {jobs.map((j) => { const apps = visibleApps(j.id); return (
-            <Card key={j.id} className="flex flex-col p-5" data-testid="employer-job">
+            <Card key={j.id} className="flex flex-col p-4" data-testid="employer-job">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0"><h2 className="text-base font-semibold text-ink-900">{j.title}</h2><p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-ink-500"><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{j.location}</span><span>{j.minExperience ? `${j.minExperience}+ years` : 'Freshers welcome'}</span><span className="tabular">₹{j.salaryMin} to ₹{j.salaryMax} LPA</span></p></div>
+                <div className="min-w-0"><h2 className="text-[15px] font-semibold text-ink-900">{j.title}</h2><p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-ink-500"><span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{j.location}</span><span>{j.minExperience ? `${j.minExperience}+ years` : 'Freshers welcome'}</span><span className="tabular">₹{j.salaryMin} to ₹{j.salaryMax} LPA</span></p></div>
                 <StatusBadge status={j.status} label={j.status === 'ON_HOLD' ? 'On hold or in review' : undefined} />
               </div>
               <p className="mt-3 text-[13.5px] leading-relaxed text-ink-700">{j.description}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">{j.skills.map((s) => <Badge key={s}>{s}</Badge>)}</div>
-              <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {FUNNEL.map((st) => <div key={st} className="rounded-lg bg-surface px-2 py-2 text-center"><p className="tabular font-display text-lg font-bold text-ink-900">{apps.filter((a) => a.stage === st).length}</p><p className="text-[10.5px] leading-tight text-ink-500">{STAGE_LABEL[st]}</p></div>)}
-              </div>
+              <p className="mt-2 text-[12.5px] text-ink-500">Skills: {j.skills.join(', ')}</p>
+              <dl className="mt-4 grid grid-cols-3 divide-x divide-line rounded-md border border-line sm:grid-cols-6">
+                {FUNNEL.map((st) => <div key={st} className="px-2 py-2"><dt className="truncate text-[11px] text-ink-500">{STAGE_LABEL[st]}</dt><dd className="tabular text-[15px] font-semibold text-ink-900">{apps.filter((a) => a.stage === st).length}</dd></div>)}
+              </dl>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[13px] text-ink-500">
                 <span>Applications close {fmtDate(j.deadline)}</span>
-                <Link href="/employer" className="font-medium text-ink-900 underline decoration-line underline-offset-2 hover:decoration-ink">View candidates</Link>
+                <Link href="/employer" className="link">View candidates</Link>
               </div>
             </Card>); })}
         </div>
       )}
-      <Alert tone="info" className="mt-5">To change or close an opening, contact the Finsckool placement team. Counts include only candidates who have consented to share their profile with you.</Alert>
+      <p className="mt-4 text-[12.5px] text-ink-500">To change or close an opening, contact the Finsckool placement team. Counts include only candidates who have consented to share their profile with you.</p>
       <SampleDataNote className="mt-3" />
 
       <Dialog open={!!draft} onClose={() => setDraft(null)} title="Submit an opening" description="The placement team reviews each opening before sharing candidates." size="lg"

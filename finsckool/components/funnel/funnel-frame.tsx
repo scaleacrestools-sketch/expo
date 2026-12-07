@@ -9,7 +9,7 @@ export function FunnelFrame({ children, width = 'max-w-[1040px]', demoLabel, cla
     <div className="flex min-h-screen flex-col bg-surface">
       <header className="border-b border-line bg-white">
         <div className={cn('mx-auto flex h-14 items-center justify-between gap-4 px-4 sm:px-6', width)}>
-          <Logo href="/register" tagline />
+          <Logo href="/register" className="sm:hidden" /><Logo href="/register" tagline className="hidden sm:inline-flex" />
           <div className="flex items-center gap-3">
             {DEMO_MODE && demoLabel && <DemoBadge label={demoLabel} />}
             <a href={`mailto:${SUPPORT_EMAIL}`} className="hidden text-[13px] text-ink-500 hover:text-ink-900 sm:inline">{SUPPORT_EMAIL}</a>

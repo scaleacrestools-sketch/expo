@@ -28,7 +28,7 @@ export default function Results() {
               <div className="mt-4"><BandScale score={r.scorePct} /></div>
             </Section>
 
-            <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
               <Section title="Subject-wise performance" flush><ScoreTable rows={r.bySubject} head="Subject" /></Section>
               <Section title="Difficulty-wise performance" flush>
                 <ScoreTable rows={r.byDifficulty} head="Difficulty" labelFor={titleCase} />

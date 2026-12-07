@@ -73,7 +73,7 @@ export default function ProctoringPage() {
     { key: 'type', header: 'Event', cell: (e) => <span className="font-medium text-ink-900">{eventLabel(e.type)}</span>, sort: (e) => eventLabel(e.type), csv: (e) => eventLabel(e.type) },
     { key: 'severity', header: 'Severity', cell: (e) => <SeverityBadge severity={e.severity} />, sort: (e) => SEVERITY_RANK[e.severity], csv: (e) => e.severity },
     { key: 'source', header: 'Detected by', cell: (e) => <span className="whitespace-nowrap text-ink-700">{SOURCE_LABEL[e.source]}</span>, sort: (e) => e.source, csv: (e) => SOURCE_LABEL[e.source] },
-    { key: 'detail', header: 'Detail', cell: (e) => <span className="block max-w-[280px] text-ink-500">{e.detail ?? ''}</span>, csv: (e) => e.detail ?? '' },
+    { key: 'detail', header: 'Detail', defaultHidden: true, cell: (e) => <span className="block max-w-[280px] text-ink-500">{e.detail ?? ''}</span>, csv: (e) => e.detail ?? '' },
     { key: 'review', header: 'Review', cell: (e) => {
       const r = model.reviewByAttempt.get(e.attemptId); const a = db.attempts.find((x) => x.id === e.attemptId);
       if (r) return <Link href={`/admin/security-reviews?review=${r.id}`} className="link whitespace-nowrap" onClick={(ev) => ev.stopPropagation()}>{r.status === 'PENDING' ? 'In review queue' : titleCase(r.status)}</Link>;

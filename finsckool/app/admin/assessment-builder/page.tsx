@@ -10,7 +10,7 @@ import { DIFF_LABEL, useQuestionBank } from '@/features/questions/use-question-b
 import { BLUEPRINT_SUBJECTS } from '@/config/app';
 import { DEFAULT_BLUEPRINTS, DEFAULT_SETTINGS } from '@/config/defaults';
 import { saveAssessmentConfig, setAssessmentStatus, type SecurityRules } from '@/services/mock/actions-content';
-import { ASSESSMENT_STATUS, AssessmentStatusText, CandidatePreview } from '@/components/admin/content/assessment-shared';
+import { AssessmentStatusText, CandidatePreview } from '@/components/admin/content/assessment-shared';
 import { cn } from '@/lib/utils';
 
 const DIFFS: Difficulty[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];

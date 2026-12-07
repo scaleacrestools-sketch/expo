@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
-import { CalendarClock, CheckCircle2, Lock, ShieldCheck, Users } from 'lucide-react';
-import { Alert, Badge, Button, Card, Dialog, EmptyState, Field, KeyValue, PageHeader, PageSkeleton, SampleDataNote, StatCard, StatusBadge, Textarea, useToast } from '@/components/ui';
+import { Lock } from 'lucide-react';
+import { Badge, Button, Card, Dialog, EmptyState, Field, KeyValue, PageHeader, PageSkeleton, SampleDataNote, MetricStrip, StatusBadge, Textarea, useToast } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { useActor } from '@/hooks/use-session';
 import { upsertApplication } from '@/services/mock/actions';
@@ -58,7 +58,7 @@ export default function EmployerCandidatesPage() {
     { key: 'job', header: 'Opening', sort: (r) => r.jobTitle, cell: (r) => r.jobTitle },
     { key: 'domains', header: 'Career domain', csv: (r) => r.c.domains.join('; '), cell: (r) => <p className="max-w-[160px] truncate text-[13px]" title={r.c.domains.join(', ')}>{r.c.domains.slice(0, 2).join(', ') || '-'}</p> },
     { key: 'exp', header: 'Experience', align: 'right', sort: (r) => r.c.experienceYears ?? 0, cell: (r) => (r.c.experienceYears ? `${r.c.experienceYears} yr` : 'Fresher') },
-    { key: 'band', header: 'Assessment band', sort: (r) => r.c.scoreBand, cell: (r) => <Badge tone={r.c.scoreBand.startsWith('80') ? 'green' : 'neutral'}>{r.c.scoreBand}</Badge> },
+    { key: 'band', header: 'Assessment band', sort: (r) => r.c.scoreBand, cell: (r) => <span className="tabular whitespace-nowrap text-ink-900">{r.c.scoreBand}</span> },
     { key: 'stage', header: 'Stage', sort: (r) => APPLICATION_STAGES.indexOf(r.app.stage), csv: (r) => STAGE_LABEL[r.app.stage], cell: (r) => <StatusBadge status={r.app.stage} label={STAGE_LABEL[r.app.stage]} /> },
     { key: 'actions', header: '', cell: actionsFor },
   ];
@@ -67,13 +67,13 @@ export default function EmployerCandidatesPage() {
     <div>
       <PageHeader eyebrow={company.name} title="Candidates" description="Candidates the Finsckool placement team has shared for your openings, with their consent." />
       <StaffCompanyPicker isEmployer={isEmployer} companyId={company.id} companies={db.companies} onChange={choose} />
-      <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Shared with you" value={rows.length} icon={Users} />
-        <StatCard label="Awaiting your review" value={n('APPLIED')} icon={Users} tone="brand" />
-        <StatCard label="Interviews" value={n('TECHNICAL', 'HR')} icon={CalendarClock} tone="blue" />
-        <StatCard label="Offers and joiners" value={n('OFFER', 'JOINED')} icon={CheckCircle2} tone="green" />
-      </div>
-      <Alert tone="info" className="mb-5" title="What you can see"><span className="inline-flex items-start gap-1.5"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />Only candidates who gave explicit consent to share their profile appear here. You see their name, city, qualification, career domain, experience and assessment score band. Phone numbers, email addresses, current compensation, exact scores and proctoring records are not shared; interviews are arranged through the placement team.</span></Alert>
+      <MetricStrip className="mb-4" items={[
+        { label: 'Shared with you', value: rows.length },
+        { label: 'Awaiting your review', value: n('APPLIED') },
+        { label: 'Interviews', value: n('TECHNICAL', 'HR') },
+        { label: 'Offers and joiners', value: n('OFFER', 'JOINED') },
+      ]} />
+      <p className="mb-4 max-w-4xl text-[12.5px] leading-relaxed text-ink-500">Only candidates who gave explicit consent appear here. You see name, city, qualification, career domain, experience and assessment score band. Contact details, compensation, exact scores and proctoring records are not shared; interviews are arranged through the placement team.</p>
       <Card>
         <DataTable rows={rows} columns={columns} rowKey={(r) => r.app.id} search={(r) => `${r.c.name} ${r.jobTitle} ${r.c.domains.join(' ')} ${r.c.city}`} searchPlaceholder="Search candidates"
           filters={[{ key: 'job', label: 'Opening', options: jobs.map((j) => ({ value: j.id, label: j.title })), get: (r) => r.app.jobId }, { key: 'stage', label: 'Stage', options: APPLICATION_STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s] })), get: (r) => r.app.stage }]}

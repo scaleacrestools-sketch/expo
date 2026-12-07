@@ -2,7 +2,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Building2, ExternalLink, Pencil, Plus } from 'lucide-react';
-import { Alert, Badge, Button, Card, Dialog, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, StatusBadge, useToast } from '@/components/ui';
+import { Button, Card, Dialog, Field, Input, PageHeader, PageSkeleton, SampleDataNote, Select, MetricStrip, StatusBadge, useToast } from '@/components/ui';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { useActor } from '@/hooks/use-session';
 import { useDemo } from '@/services/mock/store';

@@ -40,7 +40,7 @@ export default function Instructions() {
                 <DefList items={[['Examination', a.name], ['Questions', <span key="q" className="tabular">{a.totalQuestions}</span>], ['Total marks', <span key="m" className="tabular">{a.totalMarks}</span>], ['Duration', <span key="d" className="tabular">{a.durationMinutes} minutes</span>], ['Attempts', <span key="t" className="tabular">{a.maxAttempts}</span>]]} />
               </Section>
               <Section title="Subject distribution" flush>
-                <table className="w-full"><tbody>{subjects.map((s) => <tr key={s.subject} className="border-b border-line last:border-0"><td className="td text-ink-900">{s.subject}</td><td className="td tabular w-24 text-right">{s.count} questions</td></tr>)}</tbody></table>
+                <table className="w-full"><tbody>{subjects.map((s) => <tr key={s.subject} className="border-b border-line last:border-0"><td className="td text-ink-900">{s.subject}</td><td className="td tabular whitespace-nowrap text-right">{s.count} questions</td></tr>)}</tbody></table>
               </Section>
             </div>
             <div className="mt-5 space-y-5">
