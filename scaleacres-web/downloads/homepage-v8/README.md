@@ -23,6 +23,8 @@ The homepage as a landing page: `design/home-v8/home-landing.html`. Every homepa
 | `scaleacres-homepage-landing.svg` | The same file with the fonts embedded |
 | `scaleacres-homepage-landing-svg-preview-part1.jpg` / `-part2.jpg` | How the SVG renders |
 
+`scaleacres-homepage-v8-netlify.zip` now includes this page too: it is served at `/home-landing`.
+
 Rebuild:
 
 ```
