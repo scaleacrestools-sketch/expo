@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Download, LayoutGrid, MapPin, MessageCircle, Phone, User } from "lucide-react";
 import { Logo } from "./Logo";
 import { TrackedLink } from "./TrackedLink";
-import { cities, eventPath, getEventsForCity, getFeaturedEvent } from "@/data/events";
+import { cities, eventPath, events, getEventsForCity, getFeaturedEvent } from "@/data/events";
 import { site, whatsappLink } from "@/data/site";
 
 /** Original decorative skyline drawn for this brand: schools, monuments, city blocks and a carnival. */
@@ -83,6 +83,11 @@ export function Footer() {
             {cities.map((c) => { const e = getEventsForCity(c.slug)[0]; return (
               <li key={c.slug}><Link href={e ? eventPath(e) : `/events/${c.slug}`}>{c.name}{e ? ` ${e.edition}` : ""}{!e && <span className="text-[0.75rem] text-ink-2">· {c.phase === 2 ? "Planned" : "Future"}</span>}</Link></li>
             ); })}
+            {cities.length < 2 && events[0] && <>
+              <li><Link href={eventPath(events[0], "schedule")}>Event Schedule</Link></li>
+              <li><Link href={`${eventPath(events[0])}#venue`}>Venue &amp; Directions</Link></li>
+              <li><Link href="/gallery">Gallery</Link></li>
+            </>}
           </ul>
         </div>
         <div className="fcol">

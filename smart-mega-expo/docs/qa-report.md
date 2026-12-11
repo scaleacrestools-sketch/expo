@@ -14,7 +14,7 @@ These were all re-run after the redesign.
 | `npm run build` | Pass |
 | Browser sweep: 27 routes × 8 widths (360, 390, 430, 768, 1024, 1280, 1440, 1920) | No horizontal overflow, no console errors, correct status codes (custom 404 returns 404) |
 | Internal links (36 unique) | All resolve |
-| Functional browser tests | 56 of 56 pass (list below) |
+| Functional browser tests | 57 of 57 pass (list below) |
 
 ### Functional tests (headless Chromium)
 
@@ -23,7 +23,7 @@ These were all re-run after the redesign.
 - **Stall enquiry:** stall number and package prefilled from the floor plan link; demonstration response.
 - **Floor plan:** 50 stalls; click and keyboard (Enter) open the detail panel with the right package and price; zone filter works.
 - **Other UI:** FAQ accordion, schedule day cards, gallery lightbox open and Escape, mobile menu, sticky mobile bar with WhatsApp and phone, buttons at least 40px tall.
-- **Multi-city:** Delhi page shows planned status and no date; `/events/agra` redirects to the 2027 edition.
+- **Cities:** future cities are hidden: `/events/delhi` returns 404 and no future city is named on the home page, header, footer or sitemap; `/events/agra` redirects to the 2027 edition.
 - **SEO files:** `sitemap.xml`, `robots.txt`, `llms.txt`, calendar `.ics`, Event structured data on the Agra page, one `h1` on the home page.
 - **API hardening:** cross-origin POST refused (403); invalid body 422; honeypot rejected; payment order, check-in and export refused without a staff session; unsigned payment webhook refused; rate limit returns 429.
 - **Staff area:** redirect when signed out; wrong password rejected; role restrictions enforced in navigation, pages and exports; forged QR pass rejected; all 17 modules render for a super admin; exhibitor report contains only consenting parents; stage change written to the audit log.
@@ -83,4 +83,12 @@ Full-page screenshots of 21 pages at 1440px and 390px were reviewed (`deliverabl
 - Event times are India Standard Time (UTC+5:30).
 - Balance for each package = price − ₹20,000 booking amount (₹20,000 basic, ₹25,000 corner), as given in the brief.
 - Zone assignment of stalls on the floor plan (day schools on the walls, boarding and preschool islands, sponsor column) is a layout assumption.
-- Phase 2 cities are labelled "Planned Expansion" and Phase 3 "Future Edition".
+- Future cities (Delhi, Gurugram, Ghaziabad, Lucknow, Ahmedabad) are hidden at the organiser's request until an edition is announced; one switch in `src/data/events.ts` shows them again.
+
+## Update: awards section, city check and static preview package
+
+- School Excellence Awards section rebuilt as a dark indigo and gold showcase (home page and `/school-excellence-awards`). No award categories, jury, winners or criteria are stated; the trophy image is labelled a concept visual.
+- City check: every public route, `sitemap.xml` and `llms.txt` was fetched and searched for the five hidden cities; none appear. `/events/delhi` returns 404. The cities remain in `src/data/events.ts` behind `SHOW_PLANNED_CITIES`.
+- Static preview package (`scripts/build-static-preview.sh`): 31 internal pages crawled with no failed request or page error; the hero form shows the preview-mode notice and sends nothing.
+- Walkthrough videos and screenshots were re-recorded from the running site after these changes.
+- Not re-measured in this round: Lighthouse scores. Still not tested: real devices, Safari/Firefox, screen readers, live integrations, a deployed build.

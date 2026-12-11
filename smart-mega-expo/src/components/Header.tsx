@@ -75,7 +75,7 @@ export function Header() {
           <ul className="flex items-center">
             {nav.map((item) => {
               const kids = item.children === "cities"
-                ? cities.map((c) => ({ label: c.name, href: cityHref(c.slug), note: c.statusLabel }))
+                ? cities.length < 2 ? undefined : cities.map((c) => ({ label: c.name, href: cityHref(c.slug), note: c.statusLabel }))
                 : item.children?.map((c) => ({ ...c, note: undefined as string | undefined }));
               const active = isActive(item.href);
               return (
@@ -138,7 +138,7 @@ export function Header() {
                 {nav.map((item) => (
                   <li key={item.href} className="border-b border-[#efe6cf]">
                     <Link href={item.href} className={`block py-2.5 font-[family-name:var(--font-head)] text-[1.15rem] font-semibold uppercase tracking-[0.03em] ${isActive(item.href) ? "text-plum" : "text-indigo"}`}>{item.label}</Link>
-                    {item.children === "cities" && (
+                    {item.children === "cities" && cities.length > 1 && (
                       <ul className="grid grid-cols-2 gap-x-3 pb-2.5">
                         {cities.map((c) => (
                           <li key={c.slug}><Link href={cityHref(c.slug)} className="block py-1.5 text-sm font-semibold text-ink">{c.name} <span className="block text-xs font-medium text-ink-2">{c.statusLabel}</span></Link></li>

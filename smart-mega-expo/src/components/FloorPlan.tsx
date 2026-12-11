@@ -17,6 +17,7 @@ export function FloorPlan({ eventId, stalls: initial, packages, enquireHref, app
 
   useEffect(() => {
     let dead = false;
+    if (process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1") { setLive(false); return; }
     fetch(`/api/stalls?event=${eventId}`).then((r) => r.json()).then((d: { ok: boolean; live: boolean; stalls: { number: number; status: StallStatus }[] }) => {
       if (dead || !d.ok) return;
       setLive(d.live);

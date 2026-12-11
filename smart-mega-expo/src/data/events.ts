@@ -6,7 +6,14 @@ import type { City, EventEdition, Stall, StallZone } from "@/lib/types";
  * configured the same shapes are served from the `cities` and `events` collections
  * (see docs/database-schema.md), so adding a city or an edition never needs new pages.
  */
-export const cities: City[] = [
+/**
+ * Switch for cities that have no announced edition yet (Delhi, Gurugram, Ghaziabad, Lucknow, Ahmedabad).
+ * `false` hides them everywhere: menus, footer, city pages, sitemap, forms. Set to `true` to show them again.
+ * A city with an edition in `events` is always shown.
+ */
+export const SHOW_PLANNED_CITIES = false;
+
+const allCities: City[] = [
   { id: "city_agra", slug: "agra", name: "Agra", state: "Uttar Pradesh", phase: 1, statusLabel: "Upcoming Exhibition", blurb: "The first edition. 30–31 January 2027 at Holiday Inn Agra, MG Road.", image: "cityAgra" },
   { id: "city_delhi", slug: "delhi", name: "Delhi", state: "Delhi NCR", phase: 2, statusLabel: "Planned Expansion", blurb: "Planned for the next phase. Dates and venue will be announced once confirmed.", image: "cityDelhi" },
   { id: "city_gurugram", slug: "gurugram", name: "Gurugram", state: "Haryana", phase: 2, statusLabel: "Planned Expansion", blurb: "Planned for the next phase. Dates and venue will be announced once confirmed.", image: "cityGurugram" },
@@ -14,6 +21,7 @@ export const cities: City[] = [
   { id: "city_lucknow", slug: "lucknow", name: "Lucknow", state: "Uttar Pradesh", phase: 3, statusLabel: "Future Edition", blurb: "A future edition is planned. No date or venue has been announced.", image: "cityLucknow" },
   { id: "city_ahmedabad", slug: "ahmedabad", name: "Ahmedabad", state: "Gujarat", phase: 3, statusLabel: "Future Edition", blurb: "A future edition is planned. No date or venue has been announced.", image: "cityAhmedabad" },
 ];
+
 
 const agra2027: EventEdition = {
   id: "evt_agra_2027",
@@ -70,6 +78,9 @@ const agra2027: EventEdition = {
 };
 
 export const events: EventEdition[] = [agra2027];
+
+/** Cities shown on the site (see SHOW_PLANNED_CITIES). */
+export const cities: City[] = allCities.filter((c) => SHOW_PLANNED_CITIES || events.some((e) => e.citySlug === c.slug));
 
 export const getCity = (slug: string) => cities.find((c) => c.slug === slug);
 export const getEvent = (citySlug: string, edition: string) => events.find((e) => e.citySlug === citySlug && e.edition === edition);

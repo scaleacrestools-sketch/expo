@@ -142,7 +142,7 @@ export function AboutBrand({ cta = true }: { cta?: boolean }) {
           </ul>
           <div className="trust mt-6">
             <p className="text-[0.875rem] text-[#4a4656]">Organised by <strong className="text-indigo">{site.organiser}</strong></p>
-            <p className="mt-1 text-[0.95rem]">The first edition takes place in Agra in January 2027. More cities are planned and will be announced as each edition is confirmed.</p>
+            <p className="mt-1 text-[0.95rem]">The first edition takes place in Agra on 30–31 January 2027 at Holiday Inn Agra, MG Road.</p>
           </div>
           {cta && <div className="mt-6 flex flex-wrap gap-2.5"><ButtonLink href="/about-us">About the Platform</ButtonLink><ButtonLink href="/events" variant="outline">Our Exhibitions</ButtonLink></div>}
         </div>
@@ -154,6 +154,8 @@ export function AboutBrand({ cta = true }: { cta?: boolean }) {
 /* ───────────────────────── Cities ───────────────────────── */
 
 export function CitiesGrid({ heading = true }: { heading?: boolean }) {
+  // With a single announced city there is nothing to choose between, so the section is not shown.
+  if (cities.length < 2) return null;
   return (
     <section className="section section-tint" id="cities">
       <div className="container-site">
@@ -514,25 +516,53 @@ export function StallInclusions({ ev }: { ev: EventEdition }) {
 /* ─────────────────── Awards (image banner) ─────────────────── */
 
 export function Awards({ more = true }: { more?: boolean }) {
+  const ev = events[0];
+  const day2 = ev.schedule[1]?.dateLabel ?? "Day 2";
+  const gold = { background: "linear-gradient(135deg,#f3e2a9 0%,#c6a14b 55%,#a9842f 100%)" };
+  const steps: [string, string][] = [
+    ["Exhibit at the expo", "Every stall booking includes a School Excellence Awards nomination."],
+    ["Your school is nominated", "Participating schools can be nominated for the awards."],
+    ["Awards on Day 2", `Presented on the exhibition stage on ${day2}.`],
+  ];
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-[#2a2440] text-white" id="awards">
-      <Photo name="awards" sizes="100vw" className="-z-20 object-[70%_30%]" />
-      <div className="absolute inset-0 -z-10" style={{ background: "linear-gradient(90deg, rgba(36,26,58,.94) 0%, rgba(54,49,95,.82) 45%, rgba(143,29,109,.4) 100%)" }} />
-      <div className="container-site py-[clamp(2.75rem,2rem+3.5vw,5rem)]">
-        <div className="max-w-[38rem]">
-          <Eyebrow className="!text-gold-lt">School Excellence Awards</Eyebrow>
-          <h2 className="mt-2 text-[clamp(2.1rem,1.6rem+2.6vw,3.6rem)] uppercase leading-[0.98] !text-white">Celebrating Excellence <span className="text-orange">in Education</span></h2>
-          <p className="mt-3 text-[clamp(1rem,.95rem+.3vw,1.15rem)] text-white/90">The School Excellence Awards recognise educational institutions and are presented on Day 2 of the Agra edition. Participating schools can be nominated.</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            <li className="chip !text-[0.875rem]"><Trophy size={15} aria-hidden className="text-gold-lt" />Presented on Day 2</li>
-            <li className="chip !text-[0.875rem]"><Award size={15} aria-hidden className="text-gold-lt" />Nomination with every stall</li>
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <ButtonLink href="/exhibit-with-us">Participate as a School</ButtonLink>
-            {more && <ButtonLink href="/school-excellence-awards" variant="glass">About the Awards</ButtonLink>}
+    <section className="on-dark relative isolate overflow-hidden text-white" id="awards" style={{ background: "radial-gradient(55% 70% at 82% 40%, rgba(198,161,75,.30), transparent 62%), radial-gradient(40% 55% at 0% 100%, rgba(143,29,109,.45), transparent 65%), linear-gradient(135deg,#17122b 0%,#231b47 55%,#3a1a4a 100%)" }}>
+      <span aria-hidden className="gold-hair absolute inset-x-0 top-0 block" />
+      <div className="container-site grid items-center gap-10 py-[clamp(3rem,2.2rem+3.6vw,5.5rem)] min-[980px]:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] min-[980px]:gap-14">
+        <div>
+          <p className={`${head} inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.9rem] font-bold uppercase tracking-[0.14em] text-[#2a2140]`} style={gold}><Trophy size={15} aria-hidden />School Excellence Awards {ev.year}</p>
+          <h2 className="mt-4 text-[clamp(2.2rem,1.6rem+3vw,4rem)] uppercase leading-[0.96] !text-white">Honouring Schools <span className="block bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#f3e2a9,#d9b866 45%,#f07a3f)" }}>That Shape Tomorrow.</span></h2>
+          <p className="mt-4 max-w-[36rem] text-[clamp(1rem,.95rem+.3vw,1.15rem)] text-white/90">On Day 2, the exhibition stage becomes an awards ceremony. The School Excellence Awards recognise educational institutions taking part in the Agra edition.</p>
+          <ol className="mt-7 grid gap-3 sm:grid-cols-3">
+            {steps.map(([t, d], i) => (
+              <Reveal as="li" key={t} className="relative rounded-xl bg-white/[0.06] p-4 shadow-[inset_0_0_0_1px_rgba(232,212,156,.28)] backdrop-blur-sm">
+                <span aria-hidden className={`${head} grid h-9 w-9 place-items-center rounded-full text-[1.05rem] font-bold text-[#2a2140]`} style={gold}>{i + 1}</span>
+                <b className={`${head} mt-2.5 block text-[1.2rem] leading-tight text-white`}>{t}</b>
+                <span className="mt-1 block text-[0.875rem] leading-snug text-white/80">{d}</span>
+              </Reveal>
+            ))}
+          </ol>
+          <div className="mt-7 flex flex-wrap gap-2.5">
+            <ButtonLink href="/exhibit-with-us#enquire" size="lg">Nominate Your School</ButtonLink>
+            {more && <ButtonLink href="/school-excellence-awards" size="lg" variant="glass">About the Awards</ButtonLink>}
           </div>
-          <p className="mt-4 text-[0.8125rem] text-white/75">Award categories and the selection process will be published by the organiser. A nomination does not guarantee an award.</p>
+          <p className="mt-4 max-w-[36rem] text-[0.8125rem] text-white/70">Award categories and the selection process will be published by the organiser. A nomination does not guarantee an award.</p>
         </div>
+        <Reveal className="relative mx-auto w-full max-w-[420px] max-[979px]:max-w-[340px]">
+          <span aria-hidden className="absolute -inset-6 -z-10 rounded-full bg-[#c6a14b]/25 blur-3xl" />
+          <div className="rounded-[22px] p-[3px] shadow-[0_30px_60px_-28px_rgba(0,0,0,.8)]" style={gold}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[19px] bg-[#0f1535]">
+              <Photo name="awards" sizes="(min-width:980px) 420px, 340px" className="object-[50%_35%]" />
+              <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5" style={{ background: "linear-gradient(0deg, rgba(15,12,34,.92), transparent)" }} />
+              <p className="absolute inset-x-0 bottom-0 p-5 text-center">
+                <span className={`${head} block text-[0.85rem] font-bold uppercase tracking-[0.2em] text-gold-lt`}>Awards Ceremony</span>
+                <span className={`${head} mt-0.5 block text-[1.5rem] font-bold leading-tight text-white`}>{day2}</span>
+                <span className="block text-[0.875rem] text-white/80">{ev.venue.name}</span>
+              </p>
+            </div>
+          </div>
+          <p className="absolute -left-3 top-6 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[0.8125rem] font-bold leading-tight text-indigo shadow-[var(--shadow-lg)] max-sm:left-2"><Award size={18} aria-hidden className="text-orange" /><span>Nomination included<br />with every stall</span></p>
+          <p className="mt-2.5 text-center text-[0.72rem] text-white/60">Concept visual, not the actual trophy</p>
+        </Reveal>
       </div>
       <span aria-hidden className="gold-hair absolute inset-x-0 bottom-0 block" />
     </section>

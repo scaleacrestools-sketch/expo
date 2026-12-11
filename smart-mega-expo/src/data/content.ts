@@ -66,6 +66,5 @@ export const faqs: Faq[] = [
   { group: "schools", q: "What is included in a stall?", a: "An Octanorm stall (2 m × 2 m, 2.5 m high), one table, two chairs, one power point, one dustbin, two exhibitor passes, and lunch and tea for two staff on both days. Fascia and backdrop branding are chargeable extras." },
   { group: "schools", q: "Are payments refundable?", a: "Under the brochure's stated terms, payments are non-refundable. A stall may be transferred to another school with the organiser's approval." },
   { group: "sponsors", q: "How can a brand sponsor the exhibition?", a: "Send a sponsorship enquiry. The organiser will share the available options for the edition you are interested in." },
-  { group: "general", q: "Which cities are next?", a: "Agra is the first edition. Delhi, Gurugram and Ghaziabad are planned next, followed by Lucknow, Ahmedabad and other cities. Dates and venues will be announced only once confirmed." },
   { group: "general", q: "Who organises the exhibition?", a: "Smart Vision – Event & Promotions. For the Agra edition you can reach Mohit Sharma on +91 70171 69216." },
 ];

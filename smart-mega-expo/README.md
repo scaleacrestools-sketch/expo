@@ -1,6 +1,6 @@
 # Smart Mega School Admission Expo & Kids Carnival: website
 
-A multi-city school admission exhibition website for **Smart Vision – Event & Promotions**. Agra 2027 is the first edition; Delhi, Gurugram, Ghaziabad, Lucknow and Ahmedabad are set up as planned cities with no dates.
+A multi-city school admission exhibition website for **Smart Vision – Event & Promotions**. Agra 2027 is the first edition and the only city shown on the site. Delhi, Gurugram, Ghaziabad, Lucknow and Ahmedabad are defined in the data but hidden; set `SHOW_PLANNED_CITIES = true` in `src/data/events.ts` to show them again (menu dropdown, cities section, footer, city pages and sitemap all follow).
 
 Built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and Motion.
 
@@ -58,3 +58,12 @@ Staff area: `/admin/login`. In demonstration mode the login page lists the demo 
 ## What still needs the organiser
 
 See the "Open items" section of `docs/qa-report.md`. In short: official logo, brochure PDF, approved floor plan, approved cancellation policy, production credentials, and a Netlify project to deploy to.
+
+## Static drag-and-drop preview (Netlify Drop)
+
+`scripts/build-static-preview.sh <output-dir>` builds a static copy of the public site that can be dragged onto
+<https://app.netlify.com/drop>. It needs the app running locally on port 3100 once (for the calendar file).
+
+The static preview is for review only: it has no server, so the API routes and admin panel are left out, every form
+only validates and shows the "Preview mode — nothing was submitted" notice, and canonical/Open Graph URLs point at
+a placeholder address. For production, deploy the full project (Netlify: base directory `smart-mega-expo`).

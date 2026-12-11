@@ -27,6 +27,12 @@ export function useFormSubmit<S extends z.ZodTypeAny>(schema: S, endpoint: strin
     }
     setErrors({});
     setState("submitting");
+    // Static preview build (no server): validate only and report preview mode. Nothing is sent or stored.
+    if (process.env.NEXT_PUBLIC_STATIC_PREVIEW === "1") {
+      const demo: SubmitOk = { ok: true, mode: "demo", stored: false };
+      setResult(demo); setState("done"); onSuccess?.(demo);
+      return;
+    }
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...raw, attribution: getAttribution() }) });
       const data = (await res.json()) as SubmitResult;

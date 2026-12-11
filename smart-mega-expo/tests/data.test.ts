@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countdownState } from "@/lib/countdown";
-import { cities, events, getEventsForCity, stallLayouts } from "@/data/events";
+import { cities, events, getEventsForCity, stallLayouts, SHOW_PLANNED_CITIES } from "@/data/events";
 import { eventLd } from "@/lib/seo";
 
 const agra = events.find((e) => e.id === "evt_agra_2027")!;
@@ -32,8 +32,9 @@ describe("Agra 2027 source of truth", () => {
 });
 
 describe("multi-city platform", () => {
-  it("has six cities and only Agra with an announced edition", () => {
-    expect(cities.map((c) => c.slug)).toEqual(["agra", "delhi", "gurugram", "ghaziabad", "lucknow", "ahmedabad"]);
+  it("shows only cities with an announced edition while planned cities are switched off", () => {
+    expect(SHOW_PLANNED_CITIES).toBe(false);
+    expect(cities.map((c) => c.slug)).toEqual(["agra"]);
     expect(cities.filter((c) => getEventsForCity(c.slug).length).map((c) => c.slug)).toEqual(["agra"]);
   });
   it("emits Event structured data for the announced edition", () => {

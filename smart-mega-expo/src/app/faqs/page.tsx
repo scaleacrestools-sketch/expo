@@ -4,7 +4,7 @@ import { faqs } from "@/data/content";
 import { getFeaturedEvent } from "@/data/events";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("FAQs | School Admission Expo & Kids Carnival", "Answers about free parent entry, registration, eligible classes, stall booking and pricing, sponsorship, the Kids Carnival, the School Passport and future cities.", "/faqs");
+export const metadata = pageMeta("FAQs | School Admission Expo & Kids Carnival", "Answers about free parent entry, registration, eligible classes, stall booking and pricing, sponsorship, the Kids Carnival and the School Passport.", "/faqs");
 
 const groups = [["parents", "For parents"], ["schools", "For schools"], ["sponsors", "For sponsors"], ["general", "General"]] as const;
 
