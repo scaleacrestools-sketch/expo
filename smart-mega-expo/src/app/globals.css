@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Smart Mega School Admission Expo
+ * Structure (type scale, radii, shadows, spacing, motion) follows the inspected
+ * primary reference; colours are the Smart Mega brand palette.
+ * See docs/design-system.md. Change the brand here, not in components.
+ */
+@theme {
+  /* Brand colour */
+  --color-navy: #112b72;
+  --color-navy-deep: #0a1c4f;
+  --color-royal: #1945bc;
+  --color-yellow: #ffd52a;
+  --color-yellow-deep: #f2c100;
+  --color-magenta: #e71479;
+  --color-magenta-text: #c40f66;
+  --color-tint: #f1f4fc;
+  --color-tint-2: #f7f8fc;
+  --color-ink: #172033;
+  --color-ink-2: #4c566b;
+  --color-line: #dfe5f3;
+  --color-white: #ffffff;
+  --color-danger: #a51d16;
+  --color-success: #1a7f4b;
+
+  /* Typography */
+  --font-head: var(--font-rajdhani), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-manrope), "Segoe UI", system-ui, sans-serif;
+  --text-h1: clamp(2.3rem, 1.25rem + 3.4vw, 4.1rem);
+  --text-h2: clamp(1.9rem, 1.25rem + 2vw, 2.9rem);
+  --text-h3: clamp(1.375rem, 1.15rem + 0.7vw, 1.8rem);
+  --text-body: clamp(0.95rem, 0.9rem + 0.2vw, 1.0625rem);
+
+  /* Shape & depth */
+  --radius-btn: 6px;
+  --radius-card: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 10px 30px -14px rgba(17, 43, 114, 0.28);
+  --shadow-lg: 0 24px 50px -24px rgba(17, 43, 114, 0.4);
+  --shadow-cta: 0 6px 14px -8px rgba(200, 150, 0, 0.9);
+
+  /* Layout */
+  --container-site: 1200px;
+  --breakpoint-xs: 400px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+:root {
+  --gutter: 16px;
+  --section: clamp(3.25rem, 2.5rem + 3vw, 5rem);
+  --header-h: 74px;
+  --dur-fast: 0.15s;
+  --dur-base: 0.2s;
+  --dur-reveal: 0.55s;
+  --grad-bar: linear-gradient(100deg, var(--color-navy) 10%, var(--color-navy-deep) 100%);
+  --grad-stats: linear-gradient(100deg, var(--color-navy) 0%, var(--color-royal) 60%, #2a59d6 100%);
+  --grad-footer: linear-gradient(120deg, var(--color-navy-deep) 0%, var(--color-navy) 100%);
+  --hair-yellow: linear-gradient(90deg, rgba(255, 213, 42, 0), #ffd52a 18%, #ffe98a 50%, #ffd52a 82%, rgba(255, 213, 42, 0));
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: 24px; }
+}
+
+@layer base {
+  /* Grid/flex children may shrink below their content width (prevents horizontal overflow from long select options). */
+  .grid > * { min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 700; color: var(--color-navy); line-height: 1.05; }
+:focus-visible { outline: 3px solid var(--color-royal); outline-offset: 2px; border-radius: 4px; }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-yellow); }
+}
+
+/* Component classes live in the components layer so utility classes can override them. */
+@layer components {
+.container-site { width: 100%; max-width: var(--container-site); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+.section-tint { background: var(--color-tint-2); }
+
+/* Subtle geometric background, as used on light editorial sections */
+.bg-geo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M0 28 28 0l28 28-28 28z' fill='none' stroke='%23112b72' stroke-opacity='.035'/%3E%3C/svg%3E");
+}
+
+/* Eyebrow label with leading rule */
+.eyebrow {
+  font-family: var(--font-head); font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--color-magenta-text); display: inline-flex; align-items: center; gap: 0.75rem;
+}
+.eyebrow::before { content: ""; width: 2.25rem; height: 1px; background: currentColor; opacity: 0.7; }
+.eyebrow-light { color: #fff; }
+
+.h-display { font-size: var(--text-h1); line-height: 1.02; }
+.h-section { font-size: var(--text-h2); text-transform: uppercase; letter-spacing: 0.01em; }
+.h-section .accent, .accent { color: var(--color-royal); }
+.on-dark .accent { color: var(--color-yellow); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 46px; padding: 0 1.4rem; border-radius: var(--radius-btn);
+  font-family: var(--font-head); font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.03em; line-height: 1.1;
+  text-align: center; cursor: pointer; white-space: nowrap;
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-base) ease, background-color var(--dur-base) ease, filter var(--dur-base) ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--color-yellow); color: var(--color-navy-deep); box-shadow: var(--shadow-cta); }
+.btn-primary:hover { background: var(--color-yellow-deep); }
+.btn-navy { background: var(--color-navy); color: #fff; box-shadow: var(--shadow-card); }
+.btn-navy:hover { background: var(--color-royal); }
+.btn-outline { background: #fff; color: var(--color-navy); box-shadow: inset 0 0 0 2px var(--color-navy); }
+.btn-outline:hover { background: var(--color-tint); }
+.btn-glass { background: rgba(8, 16, 44, 0.38); color: #fff; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9); backdrop-filter: blur(2px); }
+.btn-glass:hover { background: rgba(8, 16, 44, 0.6); }
+.btn-lg { min-height: 52px; padding: 0 1.6rem; font-size: 1.1875rem; }
+.btn-sm { min-height: 40px; padding: 0 1rem; font-size: 0.95rem; }
+.btn-block { width: 100%; }
+.btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* Cards */
+.card { background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.hairline { height: 1px; background: var(--hair-yellow); border: 0; }
+
+/* Forms */
+.field label, .label { display: block; font-weight: 600; font-size: 0.875rem; color: var(--color-navy); margin-bottom: 0.3rem; }
+.input {
+  width: 100%; min-height: 46px; padding: 0.55rem 0.75rem; border: 1px solid #c9d1e4; border-radius: var(--radius-btn);
+  background: #fff; color: var(--color-ink); font-size: 1rem; transition: border-color var(--dur-base) ease, box-shadow var(--dur-base) ease;
+}
+.input:focus { outline: none; border-color: var(--color-royal); box-shadow: 0 0 0 3px rgba(25, 69, 188, 0.18); }
+.input[aria-invalid="true"] { border-color: var(--color-danger); }
+.field-error { color: var(--color-danger); font-size: 0.8125rem; margin-top: 0.25rem; }
+}
+
+/* Scroll reveal — content is visible by default; JS opts elements in to the animation */
+.reveal-ready { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-reveal) ease, transform var(--dur-reveal) ease; }
+.reveal-ready.is-in { opacity: 1; transform: none; }
+
+@keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.7s var(--ease-out-soft) both; }
+.rise-1 { animation-delay: 0.08s; } .rise-2 { animation-delay: 0.18s; } .rise-3 { animation-delay: 0.28s; } .rise-4 { animation-delay: 0.38s; } .rise-5 { animation-delay: 0.48s; }
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .reveal-ready { opacity: 1; transform: none; }
+}

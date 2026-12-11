@@ -1,0 +1,13 @@
+# Netlify build settings. In the Netlify UI set "Base directory" to smart-mega-expo
+# (this app lives in a sub-folder of the repository).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Preview runs in demonstration mode: forms validate, nothing is stored, no payment or message is sent.
+  DEMO_MODE = "true"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
