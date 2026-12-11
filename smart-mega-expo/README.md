@@ -47,7 +47,7 @@ Staff area: `/admin/login`. In demonstration mode the login page lists the demo 
 | `src/lib/` | Validation schemas (shared by browser and server), tracking, SEO helpers |
 | `tests/` | Unit tests |
 | `docs/` | Design analysis, design system, images, database, deployment, QA report |
-| `deliverables/` | Walkthrough videos and screenshots |
+| `deliverables/` | `final-website-walkthrough.mp4` (1920×1080), `mobile-website-walkthrough.mp4`, page screenshots, reference comparison screenshots |
 
 ## Adding the next city
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
-  return <div className="card p-4"><p className="text-xs font-bold uppercase tracking-wider text-ink-2">{label}</p><p className="mt-1 font-[family-name:var(--font-head)] text-3xl font-bold text-navy">{value}</p>{note && <p className="mt-0.5 text-xs text-ink-2">{note}</p>}</div>;
+  return <div className="card p-4"><p className="text-xs font-bold uppercase tracking-wider text-ink-2">{label}</p><p className="mt-1 font-[family-name:var(--font-head)] text-3xl font-bold text-indigo">{value}</p>{note && <p className="mt-0.5 text-xs text-ink-2">{note}</p>}</div>;
 }
 
 export function Table({ head, rows, empty = "No records yet." }: { head: string[]; rows: ReactNode[][]; empty?: string }) {
@@ -16,8 +16,8 @@ export function Table({ head, rows, empty = "No records yet." }: { head: string[
   );
 }
 
-export const Pill = ({ children, tone = "navy" }: { children: ReactNode; tone?: "navy" | "yellow" | "green" | "grey" }) => (
-  <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${{ navy: "bg-navy/10 text-navy", yellow: "bg-yellow/40 text-navy-deep", green: "bg-green-100 text-green-900", grey: "bg-line text-ink-2" }[tone]}`}>{children}</span>
+export const Pill = ({ children, tone = "indigo" }: { children: ReactNode; tone?: "indigo" | "orange" | "green" | "grey" }) => (
+  <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${{ indigo: "bg-indigo/10 text-indigo", orange: "bg-orange/40 text-white", green: "bg-green-100 text-green-900", grey: "bg-line text-ink-2" }[tone]}`}>{children}</span>
 );
 
 export const ExportLink = ({ type, event, children }: { type: string; event?: string; children: ReactNode }) => (

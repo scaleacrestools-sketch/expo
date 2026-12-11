@@ -1,115 +1,134 @@
 import Link from "next/link";
-import { CalendarDays, MessageCircle, Phone } from "lucide-react";
+import { CalendarDays, Download, LayoutGrid, MapPin, MessageCircle, Phone, User } from "lucide-react";
 import { Logo } from "./Logo";
 import { TrackedLink } from "./TrackedLink";
 import { cities, eventPath, getEventsForCity, getFeaturedEvent } from "@/data/events";
 import { site, whatsappLink } from "@/data/site";
 
-/** Original decorative skyline: school, monuments and city blocks, drawn for this brand. */
+/** Original decorative skyline drawn for this brand: schools, monuments, city blocks and a carnival. */
 function Skyline() {
   return (
-    <svg viewBox="0 0 1200 90" preserveAspectRatio="xMidYMax slice" className="block h-16 w-full md:h-24" aria-hidden>
-      <g fill="#1945bc" opacity=".22">
-        <rect x="0" y="50" width="70" height="40" /><rect x="80" y="34" width="34" height="56" /><rect x="120" y="56" width="60" height="34" />
-        <rect x="520" y="40" width="40" height="50" /><rect x="566" y="22" width="30" height="68" /><rect x="602" y="48" width="56" height="42" />
-        <rect x="960" y="30" width="36" height="60" /><rect x="1002" y="52" width="70" height="38" /><rect x="1080" y="38" width="44" height="52" /><rect x="1130" y="58" width="70" height="32" />
-      </g>
-      <g fill="#112b72">
-        {/* school building */}
-        <path d="M210 90V52h36V40l34-18 34 18v12h36v38z" /><rect x="272" y="62" width="16" height="28" fill="#ffd52a" /><path d="M280 22V8h14l-4 4 4 4h-12" fill="#e71479" />
-        {/* domed monument */}
-        <path d="M400 90V60h14V48c0-14 12-22 26-26 14 4 26 12 26 26v12h14v30z" /><rect x="392" y="44" width="6" height="46" /><rect x="482" y="44" width="6" height="46" /><circle cx="440" cy="18" r="3" fill="#ffd52a" />
-        {/* arch gate */}
-        <path d="M700 90V34h60v56h-18V60a12 12 0 0 0-24 0v30z" /><rect x="694" y="28" width="72" height="8" />
-        {/* carnival tent */}
-        <path d="M820 90V60l40-28 40 28v30z" /><path d="M860 32V16h12l-3 4 3 4h-10" fill="#ffd52a" /><path d="M836 90V66h12v24zm24 0V66h12v24z" fill="#ffd52a" opacity=".9" />
-      </g>
-      <rect x="0" y="88" width="1200" height="2" fill="#ffd52a" />
-    </svg>
+    <div className="skyline" aria-hidden>
+      <svg viewBox="0 0 1440 124" preserveAspectRatio="xMidYMax slice">
+        <defs><linearGradient id="sky-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#f07a3f" /><stop offset=".5" stopColor="#e2686a" /><stop offset="1" stopColor="#b13f85" /></linearGradient></defs>
+        <g fill="url(#sky-g)">
+          {/* fort gateway */}
+          <path d="M20 124V62h14V50h10v12h10V44c0-10 8-16 18-18 10 2 18 8 18 18v18h10V50h10v12h14v62H96V92a14 14 0 0 0-28 0v32z" /><circle cx="72" cy="20" r="4" />
+          <circle cx="150" cy="96" r="10" /><rect x="148" y="100" width="4" height="24" /><circle cx="172" cy="102" r="8" /><rect x="170" y="104" width="4" height="20" />
+          {/* school with flag */}
+          <path d="M200 124V78h44V62l40-22 40 22v16h44v46h-56V96h-56v28z" /><path d="M283 40V14h3v3l20 6-20 6v11z" />
+          <path d="M214 90h14v12h-14zm112 0h14v12h-14zM272 70h24v14h-24z" fill="#fff" opacity=".55" />
+          {/* books */}
+          <path d="M392 124v-12h52v12zm6-14v-10h44v10zm8-12V88h36v10z" />
+          {/* marble dome monument */}
+          <path d="M470 124V84h20V70c0-20 16-30 34-36 18 6 34 16 34 36v14h20v40h-34v-22a20 20 0 0 0-40 0v22z" /><path d="M522 34V18h4v16z" /><circle cx="524" cy="14" r="4" />
+          <path d="M456 124V58h8v66zm128 0V58h8v66z" /><circle cx="460" cy="52" r="6" /><circle cx="588" cy="52" r="6" />
+          {/* memorial arch */}
+          <path d="M630 124V56h-6V46h80v10h-6v68h-20V88a14 14 0 0 0-28 0v36z" /><rect x="644" y="36" width="40" height="10" />
+          {/* city blocks */}
+          <path d="M730 124V70h26v54zm32 0V48h30v76zm36 0V80h24v44z" />
+          <path d="M736 78h6v6h-6zm10 0h6v6h-6zm-10 12h6v6h-6zm10 0h6v6h-6zm22-34h6v6h-6zm12 0h6v6h-6zm-12 14h6v6h-6zm12 0h6v6h-6zm-12 14h6v6h-6zm12 0h6v6h-6z" fill="#fff" opacity=".5" />
+          {/* metro viaduct */}
+          <path d="M840 96h130v6H840zm14 6h8v22h-8zm50 0h8v22h-8zm50 0h8v22h-8z" /><rect x="852" y="80" width="96" height="14" rx="5" /><path d="M860 84h14v6h-14zm20 0h14v6h-14zm20 0h14v6h-14zm20 0h14v6h-14z" fill="#fff" opacity=".55" />
+          {/* ferris wheel */}
+          <circle cx="1030" cy="70" r="34" fill="none" stroke="url(#sky-g)" strokeWidth="4" /><path d="M1030 36v68M996 70h68M1006 46l48 48m0-48-48 48" stroke="url(#sky-g)" strokeWidth="2" fill="none" /><path d="M1016 124l12-54h4l12 54z" />
+          <circle cx="1030" cy="36" r="5" /><circle cx="1030" cy="104" r="5" /><circle cx="996" cy="70" r="5" /><circle cx="1064" cy="70" r="5" />
+          {/* carnival tents */}
+          <path d="M1090 124V92l34-24 34 24v32z" /><path d="M1123 68V52h3v2l14 4-14 4v6z" /><path d="M1104 124V98h10v26zm30 0V98h10v26z" fill="#fff" opacity=".5" />
+          <path d="M1170 124v-22l26-18 26 18v22z" />
+          {/* trophy + balloons */}
+          <path d="M1250 124v-6h8v-10c-10-3-16-12-16-24h36c0 12-6 21-16 24v10h8v6z" /><ellipse cx="1310" cy="70" rx="10" ry="13" /><ellipse cx="1332" cy="84" rx="9" ry="12" /><path d="M1309 83h2v41h-2zm22 13h2v28h-2z" />
+          <path d="M1360 124V74h26v50zm32 0V90h30v34z" />
+        </g>
+        <rect x="0" y="120" width="1440" height="4" fill="url(#sky-g)" />
+      </svg>
+    </div>
   );
 }
 
-const col = "font-[family-name:var(--font-head)] text-[1.3rem] font-bold text-royal";
-const lk = "text-[0.95rem] text-ink hover:text-royal hover:underline underline-offset-2";
-
 export function Footer() {
   const ev = getFeaturedEvent();
+  const stall = eventPath(ev, "book-stall");
+  const register = eventPath(ev, "register");
   return (
-    <footer className="relative mt-auto bg-white">
-      <div className="hairline" />
-      <div className="container-site -mb-6 grid gap-5 pt-10 md:grid-cols-2 lg:px-24">
-        {[
-          { title: "Exhibitor Enquiries", wa: "Hello, I would like to enquire about a stall at the Smart Mega School Admission Expo.", alt: { label: "Book a stall", href: eventPath(ev, "book-stall") } },
-          { title: "Visitor Registration & Assistance", wa: "Hello, I would like help with visitor registration for the Smart Mega School Admission Expo.", alt: { label: "Register free", href: eventPath(ev, "register") } },
-        ].map((c) => (
-          <div key={c.title} className="on-dark rounded-[var(--radius-lg)] p-6 text-white shadow-[var(--shadow-lg)]" style={{ background: "var(--grad-footer)" }}>
-            <h3 className="inline-block rounded-full border border-white/40 px-4 py-1 text-[1.35rem] !text-white">{c.title}</h3>
-            <ul className="mt-4 space-y-2.5 font-semibold">
-              <li><TrackedLink href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer_card" className="inline-flex items-center gap-3 hover:underline"><Phone size={17} aria-hidden className="text-yellow" />{site.contact.phoneDisplay} <span className="font-normal text-white/75">· {site.contact.person}</span></TrackedLink></li>
-              <li><TrackedLink href={whatsappLink(c.wa)} event="whatsapp_clicked" placement="footer_card" className="inline-flex items-center gap-3 hover:underline"><MessageCircle size={17} aria-hidden className="text-yellow" />Enquire on WhatsApp</TrackedLink></li>
-              <li><Link href={c.alt.href} className="inline-flex items-center gap-3 hover:underline"><CalendarDays size={17} aria-hidden className="text-yellow" />{c.alt.label}</Link></li>
-            </ul>
-          </div>
-        ))}
-      </div>
-
-      <div className="bg-tint-2 pt-16">
-        <div className="container-site grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.1fr]">
-          <div>
-            <Logo />
-            <p className="mt-4 text-[0.95rem] font-semibold text-navy">Organised by {site.organiser}</p>
-            <p className="mt-1.5 text-sm text-ink-2">A school admission exhibition platform connecting parents, schools and education brands, city by city.</p>
-          </div>
-          <div>
-            <h3 className={col}>Exhibitions</h3>
-            <ul className="mt-3 space-y-2">
-              {cities.map((c) => { const e = getEventsForCity(c.slug)[0]; return (
-                <li key={c.slug}><Link className={lk} href={e ? eventPath(e) : `/events/${c.slug}`}>{c.name} <span className="text-xs text-ink-2">· {e ? e.dateLabel : c.statusLabel}</span></Link></li>
-              ); })}
-            </ul>
-          </div>
-          <div>
-            <h3 className={col}>Parents</h3>
-            <ul className="mt-3 space-y-2">
-              <li><Link className={lk} href={eventPath(ev, "register")}>Free registration</Link></li>
-              <li><Link className={lk} href="/for-parents">Why visit</Link></li>
-              <li><Link className={lk} href="/participating-schools">Participating schools</Link></li>
-              <li><Link className={lk} href="/kids-carnival">Kids Carnival</Link></li>
-              <li><Link className={lk} href="/school-passport">School Passport</Link></li>
-              <li><Link className={lk} href="/faqs">FAQs</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className={col}>Exhibitors</h3>
-            <ul className="mt-3 space-y-2">
-              <li><Link className={lk} href="/exhibit-with-us">Exhibit with us</Link></li>
-              <li><Link className={lk} href={eventPath(ev, "book-stall")}>Book a stall</Link></li>
-              <li><Link className={lk} href={eventPath(ev, "floor-plan")}>Floor plan</Link></li>
-              <li><Link className={lk} href="/school-excellence-awards">Excellence Awards</Link></li>
-              <li><Link className={lk} href="/sponsorship">Sponsorship</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className={col}>Company</h3>
-            <ul className="mt-3 space-y-2">
-              <li><Link className={lk} href="/about-us">About us</Link></li>
-              <li><Link className={lk} href="/events">Our exhibitions</Link></li>
-              <li><Link className={lk} href="/gallery">Gallery</Link></li>
-              <li><Link className={lk} href="/contact-us">Contact us</Link></li>
-              <li><TrackedLink className={lk} href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer">{site.contact.phoneDisplay}</TrackedLink></li>
-            </ul>
+    <footer className="footer mt-auto">
+      <div className="footer-top">
+        <div className="ornament" aria-hidden />
+        <div className="container-site">
+          <div className="fpanels">
+            <div className="fpanel">
+              <h2 className="fpanel-title">Exhibitor Enquiries</h2>
+              <TrackedLink href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer_panel_exhibitor" className="fpanel-row"><Phone aria-hidden />{site.contact.phoneDisplay} · {site.contact.person}</TrackedLink>
+              <TrackedLink href={whatsappLink("Hello, I would like to enquire about a stall at the Smart Mega School Admission Expo.")} event="whatsapp_clicked" placement="footer_panel_exhibitor" className="fpanel-row"><MessageCircle aria-hidden />Enquire on WhatsApp</TrackedLink>
+            </div>
+            <div className="fpanel">
+              <h2 className="fpanel-title">Visitor Registration &amp; Assistance</h2>
+              <TrackedLink href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer_panel_visitor" className="fpanel-row"><Phone aria-hidden />{site.contact.phoneDisplay}</TrackedLink>
+              <Link href={register} className="fpanel-row"><CalendarDays aria-hidden />Register Free</Link>
+            </div>
           </div>
         </div>
-        <Skyline />
       </div>
-      <div className="on-dark bg-navy-deep text-white">
-        <div className="container-site flex flex-col items-center justify-between gap-2 py-3.5 text-[0.8125rem] md:flex-row">
-          <p>© {new Date().getFullYear()} {site.organiser}. {site.shortName}.</p>
-          <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <li><Link href="/privacy-policy" className="hover:underline">Privacy Policy</Link></li>
-            <li><Link href="/terms-and-conditions" className="hover:underline">Terms & Conditions</Link></li>
-            <li><Link href="/cancellation-policy" className="hover:underline">Cancellation Policy</Link></li>
+
+      <div className="container-site fgrid">
+        <div className="fcol fcol-wide">
+          <h3>Organised By</h3>
+          <Logo />
+          <p className="org mt-3">{site.organiser}</p>
+          <p className="mt-1">Organiser of the {site.shortName}, a school admission exhibition platform for parents, schools and education brands.</p>
+        </div>
+        <div className="fcol">
+          <h3>Exhibitions</h3>
+          <ul>
+            {cities.map((c) => { const e = getEventsForCity(c.slug)[0]; return (
+              <li key={c.slug}><Link href={e ? eventPath(e) : `/events/${c.slug}`}>{c.name}{e ? ` ${e.edition}` : ""}{!e && <span className="text-[0.75rem] text-ink-2">· {c.phase === 2 ? "Planned" : "Future"}</span>}</Link></li>
+            ); })}
           </ul>
+        </div>
+        <div className="fcol">
+          <h3>Parents</h3>
+          <ul>
+            <li><Link href={register}>Free Visitor Registration</Link></li>
+            <li><Link href="/for-parents">Why Visit</Link></li>
+            <li><Link href="/participating-schools">Participating Schools</Link></li>
+            <li><Link href="/kids-carnival">Kids Carnival</Link></li>
+            <li><Link href="/school-passport">School Passport</Link></li>
+            <li><Link href="/faqs">FAQ</Link></li>
+          </ul>
+        </div>
+        <div className="fcol fcol-wide">
+          <h3>Contact</h3>
+          <p className="org mb-2">{site.organiser}</p>
+          <ul className="crow">
+            <li><User aria-hidden /><span>{site.contact.person}</span></li>
+            <li><Phone aria-hidden /><TrackedLink href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer">{site.contact.phoneDisplay}</TrackedLink></li>
+            <li><MessageCircle aria-hidden /><TrackedLink href={whatsappLink("Hello, I have a question about the Smart Mega School Admission Expo.")} event="whatsapp_clicked" placement="footer">WhatsApp the organiser</TrackedLink></li>
+            <li className="!items-start"><MapPin aria-hidden className="mt-1" /><span>Agra 2027 venue: {ev.venue.name}, {ev.venue.address}</span></li>
+          </ul>
+        </div>
+        <div className="fcol">
+          <h3>Exhibitors</h3>
+          <ul className="fres">
+            <li><Link href="/exhibit-with-us"><LayoutGrid aria-hidden />Exhibit With Us</Link></li>
+            <li><Link href={stall}><CalendarDays aria-hidden />Book a Stall</Link></li>
+            <li><Link href={eventPath(ev, "floor-plan")}><MapPin aria-hidden />Floor Plan</Link></li>
+            <li><Link href="/school-excellence-awards"><Download aria-hidden className="rotate-180" />Excellence Awards</Link></li>
+            <li><Link href="/sponsorship"><MessageCircle aria-hidden />Sponsorship Enquiry</Link></li>
+          </ul>
+        </div>
+      </div>
+
+      <Skyline />
+      <div className="ornament ornament-base" aria-hidden />
+      <div className="footer-bottom">
+        <div className="container-site flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 py-3 text-center md:justify-between">
+          <span>© {new Date().getFullYear()} {site.organiser}. {site.shortName}.</span>
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-y-1">
+            <Link href="/privacy-policy">Privacy Policy</Link>
+            <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
+            <Link href="/cancellation-policy">Cancellation Policy</Link>
+            <Link href="/contact-us">Contact</Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -15,7 +15,7 @@ import { getStore } from "@/server/store";
 const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "–");
 const evName = (id?: string) => (id && getEventById(id)?.name) || "–";
 const yes = (b: boolean) => (b ? <Pill tone="green">Yes</Pill> : <Pill tone="grey">No</Pill>);
-const demoTag = (d?: boolean) => (d ? <Pill tone="yellow">Demo</Pill> : null);
+const demoTag = (d?: boolean) => (d ? <Pill tone="orange">Demo</Pill> : null);
 
 function StageForm({ kind, id, stage, stages }: { kind: string; id: string; stage: string; stages: readonly string[] }) {
   return (
@@ -44,7 +44,7 @@ async function render(id: Module, user: SessionUser): Promise<ReactNode> {
     case "exhibitors": {
       const rows = await store.list("exhibitorLeads");
       return <>
-        <div className="mb-3 flex flex-wrap gap-1.5">{EXHIBITOR_STAGES.map((s) => <Pill key={s} tone={rows.some((r) => r.stage === s) ? "navy" : "grey"}>{s}: {rows.filter((r) => r.stage === s).length}</Pill>)}</div>
+        <div className="mb-3 flex flex-wrap gap-1.5">{EXHIBITOR_STAGES.map((s) => <Pill key={s} tone={rows.some((r) => r.stage === s) ? "indigo" : "grey"}>{s}: {rows.filter((r) => r.stage === s).length}</Pill>)}</div>
         <div className="mb-3">{can(user, "exhibitors", "export") && <ExportLink type="exhibitors">Export (CSV)</ExportLink>}</div>
         <Table head={["ID", "Institution", "Contact", "Phone / email", "Type", "Package", "Stalls", "Stage", ""]} rows={rows.map((r) => [r.id, r.institution, `${r.name}, ${r.designation}`, <span key="c">{r.mobile}<br />{r.email}</span>, r.institutionType, r.stallPackage, r.preferredStall ? `${r.stallCount} (prefers ${r.preferredStall})` : r.stallCount, <StageForm key="f" kind="exhibitor" id={r.id} stage={r.stage} stages={EXHIBITOR_STAGES} />, demoTag(r.isDemo)])} />
       </>;
@@ -58,7 +58,7 @@ async function render(id: Module, user: SessionUser): Promise<ReactNode> {
       const count = (s: string) => rows.filter((r) => r.status === s).length;
       return <>
         <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{(Object.keys(stallStatusLabels) as (keyof typeof stallStatusLabels)[]).filter((s) => count(s) || s === "available").map((s) => <Stat key={s} label={stallStatusLabels[s]} value={count(s)} />)}</div>
-        <Table head={["Stall", "Edition", "Category", "Zone", "Status", ""]} rows={rows.map((r) => [`#${r.number}`, evName(r.eventId), r.category === "corner" ? "Corner" : "Basic", zoneLabels[r.zone as StallZone] ?? r.zone, <Pill key="s" tone={r.status === "available" ? "green" : "yellow"}>{stallStatusLabels[r.status]}</Pill>, demoTag(r.isDemo)])} />
+        <Table head={["Stall", "Edition", "Category", "Zone", "Status", ""]} rows={rows.map((r) => [`#${r.number}`, evName(r.eventId), r.category === "corner" ? "Corner" : "Basic", zoneLabels[r.zone as StallZone] ?? r.zone, <Pill key="s" tone={r.status === "available" ? "green" : "orange"}>{stallStatusLabels[r.status]}</Pill>, demoTag(r.isDemo)])} />
       </>;
     }
     case "bookings": {

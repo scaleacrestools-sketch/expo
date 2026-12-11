@@ -18,10 +18,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <form className="flex flex-wrap items-end gap-2 text-sm">
           <label className="font-semibold">City<select name="city" defaultValue={q.city ?? ""} className="input mt-1 !py-2"><option value="">All cities</option>{cities.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>
           <label className="font-semibold">Edition<select name="event" defaultValue={q.event ?? ""} className="input mt-1 !py-2"><option value="">All editions</option>{events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
-          <button className="btn btn-navy btn-sm">Apply</button>
+          <button className="btn btn-indigo btn-sm">Apply</button>
         </form>
       </div>
-      {q.city && !scoped.length && <p className="mt-4 rounded-md bg-yellow/25 p-3 text-sm font-semibold">No edition has been announced for this city yet, so there is nothing to report.</p>}
+      {q.city && !scoped.length && <p className="mt-4 rounded-md bg-orange/25 p-3 text-sm font-semibold">No edition has been announced for this city yet, so there is nothing to report.</p>}
       <h2 className="mt-7 text-xl">Parents</h2>
       <div className="mt-2 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Total registrations" value={m.registrations} />

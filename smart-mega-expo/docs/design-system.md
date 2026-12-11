@@ -1,73 +1,67 @@
 # Design system
 
-Tokens are defined once in `src/app/globals.css` (`@theme` block) and used through Tailwind utilities and a small set of component classes.
+The visual system follows the reference site measured in `reference-design-analysis.md`. Tokens live in `src/app/globals.css` (`@theme` and `:root`); components use the classes below.
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `navy` | `#112b72` | Headings, primary dark surfaces |
-| `navy-deep` | `#0a1c4f` | Footer, deepest surfaces, text on yellow |
-| `royal` | `#1945bc` | Heading accent, links, stats gradient |
-| `yellow` | `#ffd52a` | Primary call-to-action, highlights on dark |
-| `yellow-deep` | `#f2c100` | Borders and hover on yellow |
-| `magenta` | `#e71479` | Small accents: eyebrow rule, bullets, preschool zone |
-| `magenta-text` | `#c40f66` | Magenta when used as text (passes contrast on white) |
-| `tint` / `tint-2` | `#f1f4fc` / `#f7f8fc` | Alternating section backgrounds |
-| `ink` / `ink-2` | `#172033` / `#4c566b` | Body text / secondary text |
-| `line` | `#dfe5f3` | Borders |
+| `plum` | `#8f1d6d` | Primary brand, accents in headings, outline buttons |
+| `indigo` | `#36315f` | Headings, navigation text |
+| `orange` | `#f07a3f` | Primary call to action (hover `orange-deep` `#d9622f`, text `orange-text` `#c8531c`) |
+| `peach` | `#ffb27a` | Accent line of headings on dark images |
+| `magenta` / `violet` / `lilac` / `deep` | `#b13f85` / `#7a4a8c` / `#9c6bb3` / `#4b325f` | Gradients and dark panels |
+| `gold` / `gold-lt` | `#c6a14b` / `#e8d49c` | 1px hairlines, kicker rules, form-card top border |
+| `tint` / `tint-2` / `tint-plum` | `#f7f7f7` / `#fbf6f9` / `#f6edf3` | Alternating section backgrounds |
+| `ink` / `ink-2` / `line` | `#333` / `#5b5866` / `#e9dce5` | Text and borders |
 
-Brand colours were taken from the brief's description because the brochure file was not available; adjust the six brand tokens if the brochure differs.
-
-Gradients: `--grad-bar` (utility bar), `--grad-stats` (stats band), `--grad-footer` (contact cards, dark panels), `--hair-yellow` (hairline rule).
+Gradients: `--grad-bar` (event strip), `--grad-stats` (stats band), `--grad-footer`, `--grad-panel`, `--gold-hair`.
 
 ## Type
 
-- Headings: **Rajdhani** 700, tight line-height. Section headings are uppercase and two-tone (`.h-section` with `.accent`).
-- Body: **Manrope**, 17px, line-height 1.6.
-- Fluid sizes with `clamp()`: `--text-h1`, `--text-h2`, `--text-h3`.
-- Eyebrow: Rajdhani, uppercase, wide letter-spacing, leading rule (`.eyebrow`).
+- Headings: Rajdhani 600/700, uppercase for section titles (`.h-section`), accent word in plum (`.accent`).
+- Body: Manrope, 17px desktop scaling to 15.2px on phones.
+- Kicker: `.eyebrow` (Rajdhani, letter-spaced, orange text, 34px gold rule; `-both` centres it between two rules).
 
-## Space and shape
+## Layout
 
-- Container 1200px (`.container-site`); gutter 16px, 24px from 768px.
-- Section padding `clamp(3.25rem, 2.5rem + 3vw, 5rem)` (`.section`).
-- Radii: 6px buttons, 10px cards, 14px large panels.
-- Shadows: `--shadow-card`, `--shadow-lg`, `--shadow-cta`.
-- Breakpoints: Tailwind defaults plus `xs` at 400px. Tested at 360, 390, 430, 768, 1024, 1280, 1440, 1920.
+- `.container-site`: 1200px with 16 / 28 / 32px gutters. `.section` vertical rhythm; `.section-tint`, `.bg-geo` (cube pattern) and gradient bands alternate so no two neighbouring sections share a composition.
+- Radius: 12px cards, 6px buttons, pill chips.
 
 ## Components
 
-| Class / component | Notes |
+| Class | Purpose |
 |---|---|
-| `.btn` + `btn-primary` / `btn-navy` / `btn-outline` / `btn-glass`, sizes `btn-sm` / `btn-lg`, `btn-block` | Min height 44px (40px small). Yellow is reserved for the main action of a view. |
-| `.card` | White, 1px border, soft shadow |
-| `.input`, `.field-error` | Form controls; errors are linked with `aria-describedby` |
-| `Eyebrow`, `SectionHeading`, `PageHero`, `Breadcrumbs`, `CheckList`, `ConceptNote` | `src/components/ui.tsx` |
-| `Reveal` | Scroll reveal: fade + 14px rise, 0.55s |
-| `StatsBand` | Gradient band overlapping the hero |
-| `FloorPlan` | Interactive SVG |
-| `StallIllustration`, `PassportVisual` | Original SVG illustrations |
-
-Component classes sit in the CSS `components` layer so a utility class always wins over them.
+| `.hx`, `.hx-link`, `.hx-tog` | Sticky header, menu links with gold underline, hamburger |
+| `.hero`, `.hero-shade`, `.hero-slide`, `.hero-dots`, `.qform` | Hero with slider and the registration form card |
+| `.stats`, `.stats-band` | Gradient key-facts band overlapping the hero |
+| `.btn` + `-primary` / `-outline` / `-plum` / `-glass` / `-wa` / `-indigo`, `-sm` / `-lg` / `-block` | Buttons (42px minimum, 48px large) |
+| `.card`, `.icard`, `.res`, `.attraction`, `.day`, `.price`, `.action` | Card families used by different sections |
+| `.dash-box` + `.reasons` | Numbered reason list in a dashed frame |
+| `.opp`, `.cats` | Two-image split band with numbered category list |
+| `.frame` + `.badge` | Image with offset gold frame and floating badge |
+| `.vr`, `.vr-intro`, `.form-card` | Split panel: image introduction and form |
+| `.vh4` | Inner-page banner |
+| `.rows` | Definition rows (venue, pricing) |
+| `.faq` | Two-column accordion |
+| `.footer`, `.fpanel`, `.fgrid`, `.skyline` | Footer |
+| `.wa-float`, `.mobile-bar` | Floating WhatsApp pill (desktop), bottom action bar (mobile) |
+| `.field`, `.input`, `.status-ok` / `-info` / `-err` | Forms and submission states |
+| `.swipe`, `.swipe-hint` | Mobile swipe rows |
 
 ## Motion
 
-- Reveal on scroll (0.55s), hero slow zoom, hover lift on cards, dropdown fade (0.16s).
-- All of it is switched off under `prefers-reduced-motion: reduce`.
+- Scroll reveal: fade with a 14px rise over 0.55s, once, no stagger (`Reveal.tsx`).
+- Hero: 2s slides, 0.7s cross-fade, slow alternating zoom, progress dots.
+- Header compacts after 40px of scroll. Buttons and cards lift slightly on hover.
+- `prefers-reduced-motion` turns all of these off.
 
-## Accessibility rules followed
+## Accessibility
 
-- One `h1` per page, ordered headings, landmarks, skip link.
-- Visible focus ring (royal on light, yellow on dark surfaces).
-- Colour is never the only signal: floor-plan corners carry a marker and a text label.
-- Form errors are announced, and focus moves to the first invalid field.
-- Images have descriptive alt text; decorative SVG is hidden from assistive technology.
+- Skip link, landmarks, one `h1` per page, labelled form fields with inline errors and focus moved to the first invalid field.
+- Visible focus rings; touch targets at least 40px.
+- Colour pairs used for text meet WCAG AA (orange text uses the darker `orange-text` on light backgrounds).
 
-## Wording rules
+## Admin
 
-- "2,000+" is always called a **family registration target**.
-- "50" is always **stalls**, never schools.
-- Generated images are **concept visuals**.
-- Planned cities show **no dates**.
-- The floor plan is **indicative** until the organiser approves it.
+The staff area uses the same tokens with a plain, dense layout; it does not use the marketing components.

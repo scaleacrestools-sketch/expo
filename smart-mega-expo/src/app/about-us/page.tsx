@@ -30,10 +30,10 @@ export default function Page() {
           <SectionHeading center eyebrow="Where We Are Going" title="A Phased" accent="City Plan" />
           <ol className="mx-auto mt-9 grid max-w-4xl gap-4 md:grid-cols-3">
             {[["Phase 1", "Agra", "30–31 January 2027"], ["Phase 2", "Delhi · Gurugram · Ghaziabad", "Planned. Dates to be announced."], ["Phase 3", "Lucknow · Ahmedabad · other cities", "Future editions."]].map(([p, c, d], i) => (
-              <li key={p} className={`card p-6 ${i === 0 ? "border-t-4 border-t-yellow" : ""}`}><p className="font-[family-name:var(--font-head)] text-sm font-bold uppercase tracking-[0.16em] text-magenta-text">{p}</p><h3 className="mt-1 text-2xl">{c}</h3><p className="mt-1.5 text-sm text-ink-2">{d}</p></li>
+              <li key={p} className={`card p-6 ${i === 0 ? "border-t-4 border-t-orange" : ""}`}><p className="font-[family-name:var(--font-head)] text-sm font-bold uppercase tracking-[0.16em] text-orange-text">{p}</p><h3 className="mt-1 text-2xl">{c}</h3><p className="mt-1.5 text-sm text-ink-2">{d}</p></li>
             ))}
           </ol>
-          <div className="mt-7 text-center"><ButtonLink href="/events" variant="navy">See All Exhibitions</ButtonLink></div>
+          <div className="mt-7 text-center"><ButtonLink href="/events" variant="indigo">See All Exhibitions</ButtonLink></div>
         </div>
       </section>
       <Audiences ev={ev} />

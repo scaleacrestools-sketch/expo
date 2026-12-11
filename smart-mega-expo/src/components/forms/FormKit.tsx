@@ -66,7 +66,7 @@ export function Field({ label, name, error, optional, children, hint }: { label:
   const describedBy = [error ? `${id}-e` : "", hint ? `${id}-h` : ""].filter(Boolean).join(" ") || undefined;
   return (
     <div className="field">
-      <label htmlFor={id}>{label} {optional ? <span className="font-normal text-ink-2">(optional)</span> : <span aria-hidden className="text-magenta-text">*</span>}</label>
+      <label htmlFor={id}>{label} {optional ? <span className="font-normal text-ink-2">(optional)</span> : <span aria-hidden className="text-orange-text">*</span>}</label>
       {children({ id, name, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
       {hint && !error && <p id={`${id}-h`} className="mt-1 text-xs text-ink-2">{hint}</p>}
       {error && <p id={`${id}-e`} className="field-error" role="alert">{error}</p>}
@@ -74,13 +74,13 @@ export function Field({ label, name, error, optional, children, hint }: { label:
   );
 }
 
-export function Consent({ name, error, required, children }: { name: string; error?: string; required?: boolean; children: ReactNode }) {
+export function Consent({ name, error, required, small, children }: { name: string; error?: string; required?: boolean; small?: boolean; children: ReactNode }) {
   const id = useId();
   return (
     <div>
-      <div className="flex items-start gap-3">
-        <input id={id} name={name} type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#112b72]" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-e` : undefined} />
-        <label htmlFor={id} className="text-sm text-ink">{children} {required && <span aria-hidden className="text-magenta-text">*</span>}</label>
+      <div className={`flex items-start ${small ? "gap-2" : "gap-3"}`}>
+        <input id={id} name={name} type="checkbox" className={`shrink-0 accent-[#8f1d6d] ${small ? "mt-px h-[18px] w-[18px]" : "mt-0.5 h-5 w-5"}`} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-e` : undefined} />
+        <label htmlFor={id} className={small ? "!mb-0 !text-[0.78rem] !font-medium leading-snug !text-[#4a4656]" : "!mb-0 !text-sm !font-medium !text-ink"}>{children} {required && <span aria-hidden className="text-orange-text">*</span>}</label>
       </div>
       {error && <p id={`${id}-e`} className="field-error ml-8" role="alert">{error}</p>}
     </div>
@@ -104,15 +104,15 @@ export function SubmitButton({ state, children }: { state: string; children: Rea
 }
 
 export function FormError({ message }: { message: string }) {
-  return message ? <p role="alert" className="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{message}</p> : null;
+  return message ? <p role="alert" className="status-err px-3 py-2 text-sm font-semibold">{message}</p> : null;
 }
 
 /** Shown instead of a success message when the site runs without a production backend. */
 export function DemoNotice({ what, children }: { what: string; children?: ReactNode }) {
   return (
-    <div role="status" className="rounded-[var(--radius-card)] border border-yellow-deep bg-yellow/15 p-5">
-      <p className="flex items-center gap-2 font-[family-name:var(--font-head)] text-xl font-bold text-navy"><Info size={20} aria-hidden /> Preview mode — nothing was submitted</p>
-      <p className="mt-2 text-[0.95rem] text-ink">Your details passed validation, but this preview website is not connected to the organiser&rsquo;s systems, so {what}. Nothing you typed has been stored.</p>
+    <div role="status" className="status-info p-4">
+      <p className="flex items-center gap-2 font-[family-name:var(--font-head)] text-[1.15rem] font-bold leading-tight text-indigo"><Info size={20} className="shrink-0 text-orange-text" aria-hidden /> Preview mode — nothing was submitted</p>
+      <p className="mt-2 text-[0.9rem] text-ink">Your details passed validation, but this preview website is not connected to the organiser&rsquo;s systems, so {what}. Nothing you typed has been stored.</p>
       {children}
     </div>
   );

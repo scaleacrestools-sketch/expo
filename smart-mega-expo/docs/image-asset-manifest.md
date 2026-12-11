@@ -2,17 +2,21 @@
 
 ## Summary
 
-- **22 raster images**, all **AI-generated** for this project with the Higgsfield image service (model id `gpt_image_2_6`), then resized and converted to WebP by `scripts/optimise-images.mjs` (sharp). Total size on disk: about 3 MB.
+- **26 raster images**, all **AI-generated** for this project with the Higgsfield image service (model id `gpt_image_2_6`), then resized and converted to WebP by `scripts/optimise-images.mjs` (sharp). Total size on disk: about 3.6 MB.
 - **None of them is a photograph of a real event, venue, school, or person.** The first edition has not happened yet. The website labels them as concept visuals wherever they appear (hero caption, city grid, school categories, gallery, experience preview, terms page).
 - **No image, logo or text was taken from any other exhibition website.** The competitor site named in the brief was read for business understanding only.
 - City images depict well-known public landmarks or generic skylines to identify the city. They are captioned as illustrative and not as the event venue.
 - Vector artwork (stall diagrams, School Passport, footer skyline, interim logo, favicon) is original SVG written in code: `src/components/illustrations.tsx`, `src/components/Footer.tsx`, `src/components/Logo.tsx`, `public/icon.svg`.
-- `public/images/og-default.jpg` (1200×630) is a crop of the `hero` image used for link previews.
+- `public/images/og-default.jpg` (1200×630) is a crop of the `heroHall` image with a plum wash and an orange bar, used for link previews.
 
 ## Files
 
 | Key | File | Size | Weight | Used on |
 |---|---|---|---|---|
+| `heroHall` | `public/images/hero-hall.webp` | 1920×1074 | 186 KB | Homepage hero slide 1, Open Graph image |
+| `heroConsult` | `public/images/hero-consult.webp` | 1920×1074 | 118 KB | Homepage hero slide 2, About inset, registration panel |
+| `heroCarnival` | `public/images/hero-carnival.webp` | 1920×1074 | 201 KB | Homepage hero slide 3 |
+| `familyAisle` | `public/images/family-aisle.webp` | 1050×1313 | 119 KB | About the platform (portrait) |
 | `hero` | `public/images/hero.webp` | 1344×752 | 72 KB | Home hero, page heroes, Open Graph image |
 | `agraHero` | `public/images/agra-hero.webp` | 1344×752 | 116 KB | Agra event hero |
 | `counselling` | `public/images/counselling.webp` | 1168×880 | 81 KB | About section, Why Parents, exhibitor landing |
@@ -187,3 +191,31 @@ Every prompt asked for original people and places, no text, no logos and no wate
 - **Alt text:** Illustrative city visual: the Sabarmati Riverfront in Ahmedabad
 - **Aspect ratio requested:** 3:4
 - **Prompt:** Premium editorial cityscape photograph of the Sabarmati Riverfront promenade in Ahmedabad, India, at dusk with the river, walkway, bridge and city skyline, calm reflections, warm sky. No text, no watermark.
+
+## Added for the redesign (hero slider and About section)
+
+Generated in the redesign pass with the same service and model (`gpt_image_2_6`). They carry no embedded text. Alt text in `src/data/images.ts` is authoritative.
+
+### `heroHall`: `hero-hall.webp`
+
+- **Alt text (summary):** Concept visual: families walking through a school admission exhibition in a hotel convention hall
+- **Aspect ratio requested:** 16:9
+- **Prompt:** Premium commercial photograph of a modern indoor school admission exhibition inside an upscale hotel convention hall in India. Wide cinematic view down a carpeted aisle lined with elegant white and wood exhibition booths with warm lighting and plants. Indian parents with their school-age children talking with friendly admission counsellors at booth counters, natural candid expressions, smart casual and formal clothing. Soft depth of field, warm ambient chandeliers and spotlights, high ceilings, polished professional atmosphere. Shot on full-frame camera, 35mm lens, realistic skin tones, editorial quality. Absolutely no text, no letters, no logos, no signage writing, blank booth fascias.
+
+### `heroConsult`: `hero-consult.webp`
+
+- **Alt text (summary):** Concept visual: parents and a child speaking with a school representative at an exhibition booth
+- **Aspect ratio requested:** 16:9
+- **Prompt:** Premium commercial photograph, close candid scene at a school admission exhibition booth in a hotel convention hall in India: a young Indian mother and father with their daughter aged about eight listening to a smiling female school counsellor in a blazer who is showing them a tablet across a clean white counter. Blurred exhibition booths, plants and other families in the background, warm professional lighting, shallow depth of field, natural expressions, realistic skin tones, 50mm lens editorial photography. No text, no letters, no logos, no writing anywhere.
+
+### `heroCarnival`: `hero-carnival.webp`
+
+- **Alt text (summary):** Concept visual: children playing carnival games beside the exhibition
+- **Aspect ratio requested:** 16:9
+- **Prompt:** Premium commercial photograph of a cheerful indoor kids carnival zone beside a school exhibition inside a hotel banquet hall in India: happy Indian children aged five to ten playing ring toss and craft activities at colourful but tasteful stalls, parents smiling nearby, balloons in orange, purple and white, warm lighting, soft depth of field, candid natural expressions, realistic skin tones, 35mm lens editorial photography. No text, no letters, no logos, no writing anywhere.
+
+### `familyAisle`: `family-aisle.webp`
+
+- **Alt text (summary):** Concept visual: a family walking down an exhibition aisle
+- **Aspect ratio requested:** 4:5
+- **Prompt:** Premium commercial portrait-orientation photograph inside a school admission exhibition in an Indian hotel convention hall: an Indian family, father, mother and a young son in a neat shirt, walking along a carpeted aisle between elegant exhibition booths, the mother holding a small brochure folder, all looking interested and relaxed, counsellors and other visitors softly blurred behind, warm lighting, natural expressions, realistic skin tones, 50mm lens, editorial quality. No text, no letters, no logos, no writing anywhere, blank brochure cover.

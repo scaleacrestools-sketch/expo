@@ -9,22 +9,25 @@ export default function HomePage() {
   return (
     <>
       <S.NationalHero ev={ev} />
-      <S.StatsBand note="Agra edition figures, as stated in the official event brochure." stats={[{ value: String(ev.totalStalls), label: "Exhibition stalls" }, { value: "2", label: "Days in Agra" }, { value: "Playgroup–12", label: "Classes covered" }, { value: "Free", label: "Family entry" }]} />
+      <S.StatsBand marks note="Agra edition figures, as stated in the official event brochure. 50 is the number of stalls, not confirmed schools."
+        stats={[{ value: String(ev.totalStalls), label: "Exhibition stalls" }, { value: "2", label: "Days in Agra" }, { value: "PG–12", label: "Classes covered" }, { value: "Free", label: "Family entry" }]} />
       <S.UpcomingExhibition ev={ev} />
       <S.AboutBrand />
       <S.CitiesGrid />
-      <S.Audiences ev={ev} />
+      <S.ParticipatingSchools />
       <S.WhyParents ev={ev} />
       <S.SchoolCategories />
       <S.Boards />
-      <S.ParticipatingSchools />
       <S.KidsCarnival ev={ev} />
       <S.Passport />
       <S.ForSchools ev={ev} />
+      <S.StallPricing ev={ev} />
       <S.Awards />
       <S.Networking />
       <S.Sponsors />
+      <S.Programme ev={ev} />
       <S.ExperiencePreview />
+      <S.HomeVenue ev={ev} />
       <S.FaqSection limit={10} />
       <S.FinalCta ev={ev} />
       <JsonLd data={faqLd(faqs.slice(0, 10))} />

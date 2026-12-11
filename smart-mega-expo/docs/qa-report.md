@@ -4,49 +4,56 @@ Date: 11 December 2026. All results below were measured on a production build (`
 
 ## Automated checks
 
+These were all re-run after the redesign.
+
 | Check | Result |
 |---|---|
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 0 warnings |
 | `npm test` | Pass, 27 of 27 unit tests |
-| `npm run build` | Pass; 41 routes generated |
+| `npm run build` | Pass |
 | Browser sweep: 27 routes × 8 widths (360, 390, 430, 768, 1024, 1280, 1440, 1920) | No horizontal overflow, no console errors, correct status codes (custom 404 returns 404) |
 | Internal links (36 unique) | All resolve |
-| Functional browser tests | 50 of 50 pass (list below) |
+| Functional browser tests | 55 of 55 pass (list below) |
 
 ### Functional tests (headless Chromium)
 
-- **Parent registration:** empty submit shows field errors and moves focus to the first one; invalid mobile rejected; valid submit returns the demonstration response; the page says nothing was submitted; no entry pass or QR code is shown; UTM and gclid values travel with the form.
+- **Hero registration form (home):** fully visible above the fold at 1280×900; empty submit shows field errors; valid submit is validated by the API and returns the demonstration response; the card says nothing was submitted.
+- **Parent registration page:** field errors with focus moved to the first one; invalid mobile rejected; demonstration response; no entry pass or QR code shown; UTM and gclid values sent with the form.
 - **Stall enquiry:** stall number and package prefilled from the floor plan link; demonstration response.
 - **Floor plan:** 50 stalls; click and keyboard (Enter) open the detail panel with the right package and price; zone filter works.
-- **Other UI:** FAQ accordion, schedule tabs (mobile), gallery lightbox open and Escape, mobile menu, sticky mobile bar with WhatsApp and phone, buttons at least 40px tall.
+- **Other UI:** FAQ accordion, schedule day cards, gallery lightbox open and Escape, mobile menu, sticky mobile bar with WhatsApp and phone, buttons at least 40px tall.
 - **Multi-city:** Delhi page shows planned status and no date; `/events/agra` redirects to the 2027 edition.
 - **SEO files:** `sitemap.xml`, `robots.txt`, `llms.txt`, calendar `.ics`, Event structured data on the Agra page, one `h1` on the home page.
 - **API hardening:** cross-origin POST refused (403); invalid body 422; honeypot rejected; payment order, check-in and export refused without a staff session; unsigned payment webhook refused; rate limit returns 429.
-- **Staff area:** redirect when signed out; wrong password rejected; role restrictions enforced in navigation, pages and exports; forged QR pass rejected; all 17 modules render for a super admin; exhibitor report contains only consenting parents; stage change appears in the audit log; pages are `noindex`.
+- **Staff area:** redirect when signed out; wrong password rejected; role restrictions enforced in navigation, pages and exports; forged QR pass rejected; all 17 modules render for a super admin; exhibitor report contains only consenting parents; stage change written to the audit log.
 
-### Lighthouse 12 (local production server)
+### Lighthouse 13.8 (local production server)
 
 | Page | Mode | Performance | Accessibility | Best practices | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| Home | Mobile | 91 | 100 | 100 | 1.4 s | 0 | 380 ms |
-| Home | Desktop | 100 | 100 | 100 | 0.4 s | 0 | 10 ms |
-| Agra 2027 | Mobile | 93 | 100 | 100 | 1.5 s | 0 | 330 ms |
-| Agra 2027 | Desktop | 100 | 100 | 100 | 0.5 s | 0 | 10 ms |
+| Home | Mobile | 83 and 91 (two runs) | 97 | 100 | 1.7–2.5 s | 0 | 320–660 ms |
+| Home | Desktop | 100 | 97 | 100 | 0.7 s | 0 | 30 ms |
+| Agra 2027 | Mobile | 90 | 97 | 100 | 1.5 s | 0 | 400 ms |
+| Agra 2027 | Desktop | 100 | 97 | 100 | 0.5 s | 0 | 10 ms |
 
-Lighthouse SEO reads 69 on the preview configuration for one reason: `robots.txt` blocks indexing on purpose. It was not re-measured with indexing switched on. Scores on a deployed site will differ with network and hosting.
+- **Accessibility is 97, not 100, for one reason:** white text on the orange call-to-action (`#f07a3f`) has a contrast ratio of 2.77, and the orange kicker text (`#c8531c`) on white is 4.45. Both colours are the reference site's exact values and were kept as instructed. Darkening the button to about `#c8531c` would pass WCAG AA; this is a decision for the organiser.
+- Lighthouse SEO reads 69 on the preview configuration because `robots.txt` blocks indexing on purpose.
+- Scores on a deployed site will differ with network and hosting.
+
+## Comparison with the reference
+
+Both sites were opened in the same browser at 1920, 1440, 1280, 768 and 390 px (`deliverables/comparison/`). Measured values that match at every width: header height (62px pinned, 56px on phones), heading font and size (h1 65.6 / 63.5 / 46.1 / 34.9px), body font and size, button height (42px), text and background colours. Known differences are listed in `reference-design-analysis.md`.
 
 ## Manual review
 
-Full-page screenshots of 21 pages at 1440px and 390px were reviewed (`deliverables/screenshots/`). Issues found and fixed during QA:
+Full-page screenshots of 21 pages at 1440px and 390px were reviewed (`deliverables/screenshots/`). Issues found and fixed in this pass:
 
-1. Button styles overrode Tailwind's `hidden` utility, which widened the mobile header. Component classes moved into the CSS `components` layer.
-2. Header too wide at 430px and at 1280px. Register button hidden below 640px (the sticky bar carries it); navigation tightened.
-3. Sponsorship form overflowed by 6px at 360px because of a long select option. Grid children may now shrink.
-4. City grid left one card alone on a row. Layout changed and a "Your city next?" card added.
-5. A stat wrapped onto two lines on small phones.
-6. Floor-plan stalls announced "Available" to screen readers in demonstration mode. Status is now announced only when live.
-7. Logo link's accessible name did not match its visible text.
+1. Eight menu items overflowed the header between 1280 and 1440px. The desktop menu now starts at 1360px; below that the hamburger is used.
+2. Banner buttons on the exhibitor page sat under the stats band. Banner padding added when a stats band follows.
+3. Three buttons used a class with no style after the colour change. Fixed.
+4. The six city cards made a very long column on phones. They are now a swipe row, as on the reference.
+5. Logo link's accessible name did not match its visible text.
 
 ## Not tested
 
@@ -60,7 +67,7 @@ Full-page screenshots of 21 pages at 1440px and 390px were reviewed (`deliverabl
 
 | Item | Effect until resolved |
 |---|---|
-| Netlify project | No preview URL yet. Steps in `deployment.md`. |
+| Netlify project | No preview URL yet: the Netlify connector again refused to create a project on 11 December 2026 (see `deployment.md`). |
 | Brochure PDF (not found in the repository or the connected Drive) | "Download brochure" falls back to a WhatsApp request; brand colours follow the written brief; floor plan could not be compared with the brochure |
 | Approved floor plan | Plan is schematic. Stall count (50), zones and corner stalls (16, 20, 21, 26, 30, 31) follow the brief; positions are a best layout |
 | Official logo | Interim wordmark in use |

@@ -6,6 +6,10 @@ import type { ImageKey } from "@/lib/types";
  * photographs of a previous edition or of a confirmed venue.
  */
 export const images: Record<ImageKey, { src: string; alt: string; w: number; h: number }> = {
+  heroHall: { src: "/images/hero-hall.webp", alt: "Concept visual: families meeting school admission counsellors at exhibition booths in a hotel convention hall", w: 1920, h: 1074 },
+  heroConsult: { src: "/images/hero-consult.webp", alt: "Concept visual: parents and their daughter listening to a school counsellor at an exhibition counter", w: 1920, h: 1074 },
+  heroCarnival: { src: "/images/hero-carnival.webp", alt: "Concept visual: children playing ring toss and making crafts at an indoor kids carnival", w: 1920, h: 1074 },
+  familyAisle: { src: "/images/family-aisle.webp", alt: "Concept visual: a family walking between school stalls at an admission exhibition", w: 1050, h: 1313 },
   hero: { src: "/images/hero.webp", alt: "Concept visual: parents and children speaking with a school admission counsellor at an exhibition booth in a hotel convention hall", w: 1344, h: 752 },
   agraHero: { src: "/images/agra-hero.webp", alt: "Concept visual: a family walking into a school admission exhibition hall lined with stalls", w: 1344, h: 752 },
   counselling: { src: "/images/counselling.webp", alt: "Concept visual: parents and their daughter discussing admissions with a school counsellor", w: 1168, h: 880 },
@@ -20,7 +24,7 @@ export const images: Record<ImageKey, { src: string; alt: string; w: number; h: 
   talentShow: { src: "/images/talent-show.webp", alt: "Concept visual: a child performing on stage at a kids' talent show", w: 1168, h: 880 },
   familyFun: { src: "/images/family-entertainment.webp", alt: "Concept visual: families laughing together at a carnival performance", w: 1344, h: 752 },
   networking: { src: "/images/networking-lunch.webp", alt: "Concept visual: school principals and education leaders talking at a networking lunch", w: 1344, h: 752 },
-  awards: { src: "/images/awards-trophy.webp", alt: "Concept visual: a gold trophy on a navy pedestal", w: 880, h: 1168 },
+  awards: { src: "/images/awards-trophy.webp", alt: "Concept visual: a gold trophy on a pedestal", w: 880, h: 1168 },
   sponsorship: { src: "/images/sponsorship-edtech.webp", alt: "Concept visual: a brand representative demonstrating an interactive classroom display to teachers", w: 1344, h: 752 },
   cityAgra: { src: "/images/city-agra.webp", alt: "Illustrative city visual: the Taj Mahal in Agra at sunrise", w: 880, h: 1168 },
   cityDelhi: { src: "/images/city-delhi.webp", alt: "Illustrative city visual: India Gate in New Delhi", w: 880, h: 1168 },

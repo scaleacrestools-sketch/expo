@@ -1,34 +1,33 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
 import { images } from "@/data/images";
 import type { ImageKey } from "@/lib/types";
 
-export function Eyebrow({ children, light, className = "" }: { children: ReactNode; light?: boolean; className?: string }) {
-  return <p className={`eyebrow ${light ? "eyebrow-light" : ""} ${className}`}>{children}</p>;
+export function Eyebrow({ children, light, both, className = "" }: { children: ReactNode; light?: boolean; both?: boolean; className?: string }) {
+  return <p className={`eyebrow ${light ? "eyebrow-light" : ""} ${both ? "eyebrow-both" : ""} ${className}`}>{children}</p>;
 }
 
-/** Section heading in the reference's two-tone style: pass `accent` for the highlighted tail. */
+/** Section heading in the reference's style: gold-ruled kicker, uppercase two-tone title, optional lede. */
 export function SectionHeading({ eyebrow, title, accent, lead, center, as: Tag = "h2", light }: {
   eyebrow?: string; title: string; accent?: string; lead?: ReactNode; center?: boolean; as?: "h1" | "h2"; light?: boolean;
 }) {
   return (
-    <div className={`${center ? "mx-auto text-center" : ""} max-w-3xl`}>
+    <div className={center ? "mx-auto max-w-[760px] text-center" : "max-w-3xl"}>
       {eyebrow && <Eyebrow light={light} className={center ? "justify-center" : ""}>{eyebrow}</Eyebrow>}
-      <Tag className={`h-section mt-3 text-balance ${light ? "!text-white" : ""}`}>
+      <Tag className={`h-section mt-2 text-balance ${light ? "!text-white" : ""}`}>
         {title} {accent && <span className="accent">{accent}</span>}
       </Tag>
-      {lead && <p className={`mt-4 text-[1.0625rem] ${light ? "text-white/85" : "text-ink-2"}`}>{lead}</p>}
+      {lead && <p className={`lede mt-3 ${center ? "mx-auto" : ""} ${light ? "!text-white/90" : ""}`}>{lead}</p>}
     </div>
   );
 }
 
-type BtnVariant = "primary" | "navy" | "outline" | "glass";
+type BtnVariant = "primary" | "outline" | "glass" | "plum" | "wa" | "indigo";
 export function ButtonLink({ href, children, variant = "primary", size, block, className = "", ...rest }: {
   href: string; children: ReactNode; variant?: BtnVariant; size?: "lg" | "sm"; block?: boolean; className?: string;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
-  const cls = `btn btn-${variant} ${size ? `btn-${size}` : ""} ${block ? "btn-block" : ""} ${className}`;
+  const cls = `btn btn-${variant === "indigo" ? "outline" : variant} ${size ? `btn-${size}` : ""} ${block ? "btn-block" : ""} ${className}`;
   const external = /^(https?:|tel:|mailto:)/.test(href);
   if (external) return <a href={href} className={cls} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>{children}</a>;
   return <Link href={href} className={cls} {...rest}>{children}</Link>;
@@ -44,21 +43,15 @@ export function Photo({ name, className = "", sizes = "(min-width: 1024px) 50vw,
 }
 
 export function CheckList({ items, columns = 2, light }: { items: string[]; columns?: 1 | 2 | 3; light?: boolean }) {
-  const cols = columns === 3 ? "sm:grid-cols-2 lg:grid-cols-3" : columns === 2 ? "sm:grid-cols-2" : "";
   return (
-    <ul className={`grid gap-x-6 gap-y-2.5 ${cols}`}>
-      {items.map((it) => (
-        <li key={it} className={`flex items-start gap-2.5 text-[0.95rem] ${light ? "text-white/90" : "text-ink"}`}>
-          <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-yellow text-navy-deep"><Check size={13} strokeWidth={3} aria-hidden /></span>
-          {it}
-        </li>
-      ))}
+    <ul className={`ticks ${columns > 1 ? "ticks-2" : ""} ${columns === 3 ? "lg:!grid-cols-3" : ""} ${light ? "text-white/90" : "text-ink"}`}>
+      {items.map((it) => <li key={it}>{it}</li>)}
     </ul>
   );
 }
 
 export function ConceptNote({ children = "Concept visuals created for this exhibition — not photographs of a previous edition.", className = "" }: { children?: ReactNode; className?: string }) {
-  return <p className={`text-xs text-ink-2 ${className}`}>{children}</p>;
+  return <p className={`note ${className}`}>{children}</p>;
 }
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
@@ -76,20 +69,19 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   );
 }
 
-/** Inner-page hero: navy photo banner with breadcrumb, used by every secondary page. */
+/** Inner-page banner in the reference's centred style: photo, radial plum wash, gold hairline. */
 export function PageHero({ eyebrow, title, accent, lead, image, crumbs, children }: {
   eyebrow: string; title: string; accent?: string; lead?: string; image: ImageKey; crumbs: { label: string; href?: string }[]; children?: ReactNode;
 }) {
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-navy-deep text-white">
-      <Photo name={image} priority sizes="100vw" className="-z-10 opacity-40" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-deep via-navy-deep/85 to-navy/40" />
-      <div className="container-site py-14 md:py-20">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, ...crumbs]} />
-        <Eyebrow light className="mt-6">{eyebrow}</Eyebrow>
-        <h1 className="h-display mt-3 max-w-3xl text-balance !text-white">{title} {accent && <span className="accent">{accent}</span>}</h1>
-        {lead && <p className="mt-5 max-w-2xl text-lg text-white/90">{lead}</p>}
-        {children && <div className="mt-7 flex flex-wrap gap-3">{children}</div>}
+    <section className="vh4">
+      <Photo name={image} priority sizes="100vw" className="-z-20" />
+      <div className="container-site max-w-[940px] py-10">
+        <div className="mb-4 flex justify-center"><Breadcrumbs items={[{ label: "Home", href: "/" }, ...crumbs]} /></div>
+        <Eyebrow both className="justify-center">{eyebrow}</Eyebrow>
+        <h1 className="text-balance">{title} {accent && <span>{accent}</span>}</h1>
+        {lead && <p className="mx-auto max-w-2xl text-[clamp(0.95rem,0.9rem+0.3vw,1.15rem)] font-semibold text-white/95">{lead}</p>}
+        {children && <div className="mt-6 flex flex-wrap justify-center gap-2.5">{children}</div>}
       </div>
     </section>
   );

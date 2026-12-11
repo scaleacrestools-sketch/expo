@@ -36,7 +36,7 @@ export default async function EventPage(p: EventParams) {
           <SectionHeading center eyebrow="For Schools" title="Exhibit at" accent={`${city.name} ${ev.edition}`} lead={`${ev.totalStalls} stalls across two days. Reserve with ₹20,000; the balance is due by ${ev.balanceDeadlineLabel}.`} />
           <div className="mt-9"><S.StallPackages ev={ev} /></div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <ButtonLink href={eventPath(ev, "exhibit")} variant="navy">Exhibitor Details</ButtonLink>
+            <ButtonLink href={eventPath(ev, "exhibit")} variant="indigo">Exhibitor Details</ButtonLink>
             <ButtonLink href={eventPath(ev, "floor-plan")} variant="outline">Interactive Floor Plan</ButtonLink>
           </div>
         </div>

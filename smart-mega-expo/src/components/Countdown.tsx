@@ -8,8 +8,8 @@ export function Countdown({ startsAt, endsAt, light }: { startsAt: string; endsA
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const s = now === null ? null : countdownState(now, startsAt, endsAt);
-  const text = light ? "text-white" : "text-navy";
-  if (s?.phase === "live") return <p className={`font-[family-name:var(--font-head)] text-2xl font-bold ${light ? "text-yellow" : "text-magenta-text"}`} role="status">The exhibition is on now. Entry is free.</p>;
+  const text = light ? "text-white" : "text-indigo";
+  if (s?.phase === "live") return <p className={`font-[family-name:var(--font-head)] text-2xl font-bold ${light ? "text-orange" : "text-orange-text"}`} role="status">The exhibition is on now. Entry is free.</p>;
   if (s?.phase === "ended") return <p className={`font-[family-name:var(--font-head)] text-xl font-bold ${text}`} role="status">This edition has concluded. Thank you for visiting.</p>;
   const units: [string, number | undefined][] = [["Days", s?.days], ["Hours", s?.hours], ["Minutes", s?.minutes], ["Seconds", s?.seconds]];
   return (

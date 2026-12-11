@@ -24,13 +24,13 @@ export const metadata: Metadata = {
   verification: publicEnv.gscVerification ? { google: publicEnv.gscVerification } : undefined,
   icons: { icon: "/icon.svg" },
 };
-export const viewport: Viewport = { themeColor: "#112b72", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#8f1d6d", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${rajdhani.variable} ${manrope.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-yellow focus:px-4 focus:py-2 focus:font-semibold focus:text-navy-deep">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-orange focus:px-4 focus:py-2 focus:font-semibold focus:text-white">Skip to content</a>
         <PublicOnly><AnnouncementBar /><Header /></PublicOnly>
         <main id="main" className="flex-1">{children}</main>
         <PublicOnly><Footer /><StickyCta /></PublicOnly>

@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   }
   const token = qrToken(id, event.id);
   await store.insert("qrPasses", { id: makeId("QR"), createdAt: now, registrationId: id, eventId: event.id, token, revoked: false });
-  const qrDataUrl = await QRCode.toDataURL(token, { margin: 1, width: 440, color: { dark: "#112b72", light: "#ffffff" } });
+  const qrDataUrl = await QRCode.toDataURL(token, { margin: 1, width: 440, color: { dark: "#36315f", light: "#ffffff" } });
 
   const trackingEventId = `reg_${id}`;
   // Best-effort notifications; each records its own outcome and never blocks the pass.

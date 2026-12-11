@@ -27,12 +27,12 @@ export function CheckinClient({ events }: { events: { id: string; name: string }
         <label className="block text-sm font-semibold">Pass code
           <input name="token" className="input mt-1 font-mono" required autoFocus autoComplete="off" placeholder="Scan the QR pass or type the code" />
         </label>
-        <button className="btn btn-navy" disabled={busy}>{busy ? "Checking…" : "Check In"}</button>
+        <button className="btn btn-indigo" disabled={busy}>{busy ? "Checking…" : "Check In"}</button>
       </form>
       <div aria-live="polite" className="mt-4">
         {res && (res.ok
-          ? <p className={`rounded-md p-4 font-semibold ${res.already ? "bg-yellow/30" : "bg-green-100 text-green-900"}`}>{res.already ? "Already checked in: " : "Checked in: "}{res.name} ({res.registrationId}){res.demo && " (demonstration record; not saved permanently)"}</p>
-          : <p role="alert" className="rounded-md bg-magenta/10 p-4 font-semibold text-magenta-text">{res.error}</p>)}
+          ? <p className={`rounded-md p-4 font-semibold ${res.already ? "bg-orange/30" : "bg-green-100 text-green-900"}`}>{res.already ? "Already checked in: " : "Checked in: "}{res.name} ({res.registrationId}){res.demo && " (demonstration record; not saved permanently)"}</p>
+          : <p role="alert" className="rounded-md bg-magenta/10 p-4 font-semibold text-orange-text">{res.error}</p>)}
       </div>
     </div>
   );

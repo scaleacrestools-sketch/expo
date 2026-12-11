@@ -14,7 +14,7 @@ export function SponsorForm({ defaultCity = "Agra" }: { defaultCity?: string }) 
   if (state === "done" && result) {
     return result.mode === "demo" ? (
       <DemoNotice what="your sponsorship enquiry has not reached the organiser">
-        <a className="btn btn-navy mt-3" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hello, I would like to discuss sponsorship at the Smart Mega School Admission Expo.")} onClick={() => track("whatsapp_clicked", { placement: "sponsor_preview" })}>Discuss on WhatsApp instead</a>
+        <a className="btn btn-wa mt-3" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hello, I would like to discuss sponsorship at the Smart Mega School Admission Expo.")} onClick={() => track("whatsapp_clicked", { placement: "sponsor_preview" })}>Discuss on WhatsApp instead</a>
       </DemoNotice>
     ) : (
       <div role="status" className="rounded-[var(--radius-card)] border border-success/40 bg-success/5 p-6">

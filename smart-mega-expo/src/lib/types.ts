@@ -125,7 +125,7 @@ export interface EventEdition {
 }
 
 export type ImageKey =
-  | "hero" | "agraHero" | "counselling" | "exhibitorStall" | "daySchool" | "boardingSchool"
+  | "heroHall" | "heroConsult" | "heroCarnival" | "familyAisle" | "hero" | "agraHero" | "counselling" | "exhibitorStall" | "daySchool" | "boardingSchool"
   | "preschool" | "hostel" | "carnivalGames" | "drawing" | "creative" | "talentShow"
   | "familyFun" | "networking" | "awards" | "sponsorship"
   | "cityAgra" | "cityDelhi" | "cityGurugram" | "cityGhaziabad" | "cityLucknow" | "cityAhmedabad";

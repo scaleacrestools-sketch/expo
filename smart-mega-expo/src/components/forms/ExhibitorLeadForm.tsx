@@ -14,7 +14,7 @@ export function ExhibitorLeadForm({ eventId, defaultCity = "Agra", defaultStall,
   if (state === "done" && result) {
     return result.mode === "demo" ? (
       <DemoNotice what="your enquiry has not reached the organiser and no stall has been held">
-        <a className="btn btn-navy mt-3" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hello, I would like to enquire about booking a stall at the Smart Mega School Admission Expo.")} onClick={() => track("whatsapp_clicked", { placement: "exhibitor_preview" })}>Enquire on WhatsApp instead</a>
+        <a className="btn btn-wa mt-3" target="_blank" rel="noopener noreferrer" href={whatsappLink("Hello, I would like to enquire about booking a stall at the Smart Mega School Admission Expo.")} onClick={() => track("whatsapp_clicked", { placement: "exhibitor_preview" })}>Enquire on WhatsApp instead</a>
       </DemoNotice>
     ) : (
       <div role="status" className="rounded-[var(--radius-card)] border border-success/40 bg-success/5 p-6">
@@ -28,10 +28,10 @@ export function ExhibitorLeadForm({ eventId, defaultCity = "Agra", defaultStall,
     <form noValidate onSubmit={(e) => { e.preventDefault(); track("stall_booking_started", { event_edition: eventId ?? "" }); submit({ ...formToObject(e.currentTarget), eventId }); }} className="relative grid gap-4">
       <Honeypot />
       <fieldset>
-        <legend className="label">Preferred stall package <span aria-hidden className="text-magenta-text">*</span></legend>
+        <legend className="label">Preferred stall package <span aria-hidden className="text-orange-text">*</span></legend>
         <div className="mt-1 grid grid-cols-3 gap-2">
           {[["basic", "Basic"], ["corner", "Corner"], ["guidance", "Need guidance"]].map(([v, l]) => (
-            <label key={v} className="flex min-h-[46px] cursor-pointer items-center justify-center rounded-md border border-[#c9d1e4] px-2 text-center text-sm font-bold text-navy has-[:checked]:border-navy has-[:checked]:bg-navy has-[:checked]:text-white">
+            <label key={v} className="flex min-h-[46px] cursor-pointer items-center justify-center rounded-md border border-[#c9d1e4] px-2 text-center text-sm font-bold text-indigo has-[:checked]:border-indigo has-[:checked]:bg-indigo has-[:checked]:text-white">
               <input type="radio" name="stallPackage" value={v} defaultChecked={v === (defaultPackage ?? "basic")} className="sr-only" />{l}
             </label>
           ))}
