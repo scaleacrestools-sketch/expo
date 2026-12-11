@@ -23,7 +23,7 @@ export function StatsBand({ stats, note }: { stats: { value: string; label: stri
           {stats.map((s, i) => (
             <div key={s.label} className={`flex flex-col-reverse px-3 py-6 md:py-7 ${i % 2 ? "border-l border-white/20" : ""} ${i > 1 ? "border-t border-white/20 md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}>
               <dt className="mt-1 font-[family-name:var(--font-head)] text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-white/90">{s.label}</dt>
-              <dd className="font-[family-name:var(--font-head)] text-[clamp(1.7rem,1.2rem+2vw,2.75rem)] font-bold leading-none">{s.value}</dd>
+              <dd className="font-[family-name:var(--font-head)] whitespace-nowrap text-[clamp(1.45rem,1rem+2.2vw,2.75rem)] font-bold leading-none">{s.value}</dd>
             </div>
           ))}
         </dl>

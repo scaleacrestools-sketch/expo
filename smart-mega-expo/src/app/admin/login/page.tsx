@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const demo = isDemoMode();
   return (
     <div className="container-site flex min-h-dvh max-w-md flex-col justify-center py-10">
-      <Link href="/" aria-label="Back to website"><Logo /></Link>
+      <Link href="/" aria-label="Smart Mega School Admission Expo, back to website"><Logo /></Link>
       <div className="card mt-6 p-6">
         <h1 className="text-3xl">Staff Sign In</h1>
         <p className="mt-1 text-sm text-ink-2">For Smart Vision team members only.</p>

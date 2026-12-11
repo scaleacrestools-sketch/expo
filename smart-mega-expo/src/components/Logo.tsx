@@ -4,7 +4,7 @@
  */
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5" aria-label="Smart Mega School Admission Expo & Kids Carnival">
+    <span className="inline-flex items-center gap-2.5">
       <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden className="shrink-0">
         <rect width="42" height="42" rx="9" fill={light ? "#ffd52a" : "#112b72"} />
         <path d="M21 9 6.5 16.5 21 24l11-5.7V26h2.6v-9.5L21 9Z" fill={light ? "#112b72" : "#ffd52a"} />

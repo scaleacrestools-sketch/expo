@@ -56,26 +56,26 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
       <div className="container-site flex h-[var(--header-h)] items-center justify-between gap-4 xl:!max-w-[1360px]">
-        <Link href="/" className="shrink-0" aria-label="Smart Mega School Admission Expo — home"><Logo /></Link>
+        <Link href="/" className="shrink-0" aria-label="Smart Mega School Admission Expo, home"><Logo /></Link>
 
         <nav ref={navRef} aria-label="Main" className="hidden xl:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5 min-[1440px]:gap-1">
             {nav.filter((n) => n.href !== "/").map((item) => {
               const kids = item.children === "cities"
                 ? cities.map((c) => ({ label: c.name, href: cityHref(c.slug), note: c.statusLabel }))
                 : item.children?.map((c) => ({ ...c, note: undefined as string | undefined }));
               const active = isActive(item.href);
-              const base = `relative flex items-center gap-1 whitespace-nowrap px-2 py-2 font-[family-name:var(--font-head)] text-[0.92rem] font-semibold uppercase tracking-[0.07em] transition-colors hover:text-royal ${active ? "text-royal" : "text-navy"}`;
+              const base = `relative flex items-center gap-1 whitespace-nowrap px-1.5 py-2 font-[family-name:var(--font-head)] text-[0.88rem] font-semibold uppercase tracking-[0.06em] min-[1440px]:px-2 min-[1440px]:text-[0.92rem] transition-colors hover:text-royal ${active ? "text-royal" : "text-navy"}`;
               return (
                 <li key={item.href} className="relative" onMouseEnter={() => kids && setMenu(item.href)} onMouseLeave={() => setMenu(null)}>
                   {kids ? (
                     <button type="button" className={base} aria-expanded={menu === item.href} aria-haspopup="true" onClick={(e) => { e.stopPropagation(); setMenu(menu === item.href ? null : item.href); }}>
                       {item.label}<ChevronDown size={14} aria-hidden className={`transition-transform ${menu === item.href ? "rotate-180" : ""}`} />
-                      {active && <span className="absolute inset-x-2.5 -bottom-0.5 h-0.5 bg-yellow" />}
+                      {active && <span className="absolute inset-x-1.5 -bottom-0.5 h-0.5 bg-yellow" />}
                     </button>
                   ) : (
                     <Link href={item.href} className={base} aria-current={active ? "page" : undefined}>
-                      {item.label}{active && <span className="absolute inset-x-2.5 -bottom-0.5 h-0.5 bg-yellow" />}
+                      {item.label}{active && <span className="absolute inset-x-1.5 -bottom-0.5 h-0.5 bg-yellow" />}
                     </Link>
                   )}
                   <AnimatePresence>
