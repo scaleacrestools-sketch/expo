@@ -28,7 +28,8 @@ The reference site (`https://friendly-profiterole-7b465d.netlify.app/`) is the s
 | Hero h1 | 65.6px at 1440+, 63.5px at 1280, 46.1px at 768, 34.9px at 390; second line `#ffb27a` | same (measured identical) |
 | Hero overlay | `linear-gradient(90deg,#0e0c16d6,#0e0c16bd 30%,#0e0c166b 50%,#0e0c1614 66%,transparent 76%)` | same |
 | Hero slider | 2s interval, 0.7s cross-fade, alternating 2.7s zoom (1 ↔ 1.035), progress dots, pauses on hidden tab | same |
-| Hero form card | white card, 3px gold top border, right of the copy; stacks under copy on tablet and mobile | same |
+| Hero form card | white card, 3px gold top border, three fields, right of the copy; stacks under copy on tablet and mobile | same |
+| Hero copy | kicker, two-line h1, date and venue line, white chip with gold edge, two buttons | same, plus one line of description |
 | Mobile hero | image block (16:10) on top, light content block beneath | same |
 | Stats band | `linear-gradient(95deg,#ee7440,#dc5560 48%,#a8307c)`, overlaps hero by 52px | same |
 | Buttons | 42px, Rajdhani 15.2px, orange solid / plum outline / glass on images | same |
@@ -45,7 +46,7 @@ The reference site (`https://friendly-profiterole-7b465d.netlify.app/`) is the s
 | Imagery | All original, AI-generated concept visuals, labelled as such. No reference photography reused |
 | Logo | Interim typographic mark until the organiser supplies the official logo |
 | Menu | Eight items plus a city dropdown as specified, so the desktop menu appears from 1360px and the hamburger below that (the reference has six items and switches at 1100px) |
-| Hero form | Six fields and two consent controls as specified, so the card is taller than the reference's three-field form |
+| Hero form | Three fields and one consent control, the same length as the reference's form. The full registration page still collects locality, school type and preferred day |
 | Page length | 24 homepage sections as specified, so the page is longer than the reference |
 | Skyline, pattern, ornaments | Redrawn from scratch in the same style |
 

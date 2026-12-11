@@ -19,14 +19,20 @@ export const parentRegistrationSchema = z.object({
   name,
   mobile,
   email: optionalEmail,
-  locality: text(80).min(2, "Please tell us your city or locality."),
+  /** The short hero form sets `quick`; it does not ask for locality or school type. */
+  quick: z.boolean().default(false),
+  locality: text(80).optional(),
   classSought: z.enum(CLASS_OPTIONS, { message: "Please choose a class." }),
-  schoolType: z.enum(SCHOOL_TYPE_OPTIONS, { message: "Please choose a school type." }),
+  schoolType: z.union([z.literal(""), z.enum(SCHOOL_TYPE_OPTIONS)]).optional().transform((v) => v || undefined),
   preferredDay: z.string().min(1, "Please choose a day."),
   consentEvent: z.literal(true, { message: "We need your consent to send your entry pass and event updates." }),
   consentShare: z.boolean().default(false),
   consentMarketing: z.boolean().default(false),
   attribution, hp,
+}).superRefine((d, ctx) => {
+  if (d.quick) return;
+  if (!d.locality || d.locality.length < 2) ctx.addIssue({ code: "custom", path: ["locality"], message: "Please tell us your city or locality." });
+  if (!d.schoolType) ctx.addIssue({ code: "custom", path: ["schoolType"], message: "Please choose a school type." });
 });
 
 export const exhibitorLeadSchema = z.object({

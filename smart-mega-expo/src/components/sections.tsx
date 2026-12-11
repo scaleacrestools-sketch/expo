@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, Award, CalendarDays, Check, Clock, Database, GraduationCap, Handshake, LayoutGrid, MapPin, Megaphone,
+  ArrowRight, Award, CalendarDays, Check, Clock, Database, Gift, GraduationCap, Handshake, LayoutGrid, MapPin, Megaphone,
   MessageCircle, MessagesSquare, PenLine, Phone, School, Ticket, Trophy, Users,
 } from "lucide-react";
 import type { EventEdition } from "@/lib/types";
@@ -12,7 +12,7 @@ import { Reveal } from "./Reveal";
 import { Countdown } from "./Countdown";
 import { HeroSlides } from "./HeroSlides";
 import { SchoolDirectory } from "./SchoolDirectory";
-import { PassportVisual, StallIllustration } from "./illustrations";
+import { StallIllustration } from "./illustrations";
 import { TrackedLink } from "./TrackedLink";
 import { ParentRegistrationForm } from "./forms/ParentRegistrationForm";
 
@@ -34,13 +34,9 @@ export function NationalHero({ ev }: { ev: EventEdition }) {
           <p className={`${head} mt-4 text-[clamp(1.15rem,1rem+0.6vw,1.55rem)] font-bold tracking-[0.02em] md:[text-shadow:0_1px_12px_rgba(0,0,0,.55)]`}>
             {ev.dateLabel}<i aria-hidden className="mx-2 not-italic text-peach max-md:text-gold">|</i>Holiday Inn, MG Road, Agra
           </p>
-          <ul className="hero-facts mt-4">
-            <li><Clock aria-hidden /><span><small>Timings</small><b>10 AM – 6 PM</b></span></li>
-            <li><School aria-hidden /><span><small>Admissions {ev.admissionSession}</small><b>{ev.classes}</b></span></li>
-            <li><Ticket aria-hidden /><span><small>Kids Carnival included</small><b>Free Entry for Families</b></span></li>
-          </ul>
+          <p className="hero-chip mt-4"><b>Free Entry</b><span>for families</span><em>10 AM – 6 PM · {ev.classes}</em></p>
           <div className="mt-6 flex flex-wrap gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-2.5">
-            <ButtonLink href="#hero-form" size="lg" className="lg:!hidden max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Register for Free</ButtonLink>
+            <ButtonLink href="#hero-form" size="lg" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Register for Free</ButtonLink>
             <ButtonLink href={eventPath(ev, "book-stall")} size="lg" variant="glass" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Book Your School Stall</ButtonLink>
           </div>
         </div>
@@ -90,7 +86,7 @@ export function UpcomingExhibition({ ev }: { ev: EventEdition }) {
   ];
   return (
     <section className="relative overflow-hidden py-[clamp(2.25rem,1.6rem+3vw,4.5rem)]" id="upcoming"
-      style={{ background: "radial-gradient(60% 80% at 100% 0%, rgba(232,212,156,.28), transparent 60%), radial-gradient(50% 70% at 0% 100%, rgba(143,29,109,.07), transparent 60%), var(--color-tint-2)" }}>
+      style={{ background: "radial-gradient(60% 80% at 100% 0%, rgba(232,212,156,.28), transparent 60%), radial-gradient(50% 70% at 0% 100%, rgba(143,29,109,.07), transparent 60%), linear-gradient(180deg, #fff 0, var(--color-tint-2) 120px, var(--color-tint-2) calc(100% - 120px), #fff 100%)" }}>
       <div className="container-site grid items-center gap-8 min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] min-[960px]:gap-14">
         <div>
           <Eyebrow>Upcoming Exhibition · Agra Edition</Eyebrow>
@@ -346,26 +342,58 @@ export function KidsCarnival({ ev, more = true }: { ev: EventEdition; more?: boo
 /* ─────────────────── School Passport ─────────────────── */
 
 export function Passport({ more = true }: { more?: boolean }) {
-  const steps = [["Receive", "Receive your School Passport at registration."], ["Collect", "Visit school stalls and collect stamps."], ["Enter", "Collect five stamps to enter the grand lucky draw."]];
+  const ev = events[0];
+  const steps: [string, string][] = [
+    ["Get your passport", "Register for free and receive your School Passport at registration."],
+    ["Collect 5 stamps", "Visit school stalls and collect a stamp at each one."],
+    ["Enter the lucky draw", "Five stamps enter your family into the grand lucky draw on Day 2."],
+  ];
   return (
-    <section className="section bg-geo fade-edges" id="passport">
-      <div className="container-site grid items-center gap-10 min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[960px]:gap-14">
-        <Reveal className="relative mx-auto w-full max-w-lg">
-          <PassportVisual />
-          <div className="badge !bottom-3 !left-3"><b>5</b><span>stamps enter<br />the lucky draw</span></div>
-        </Reveal>
-        <div>
-          <SectionHeading eyebrow="School Passport" title="Explore. Collect Stamps." accent="Enter the Lucky Draw." />
-          <ol className="mt-6 grid gap-4">
-            {steps.map(([t, s], i) => (
-              <li key={t} className="flex items-start gap-3">
-                <span aria-hidden className={`${head} mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-orange text-[0.95rem] font-bold text-white`}>{i + 1}</span>
-                <p><b className={`${head} block text-[1.15rem] leading-tight text-indigo`}>{t}</b><span className="text-[0.9rem] text-ink-2">{s}</span></p>
-              </li>
-            ))}
-          </ol>
-          <p className="note mt-5">The draw takes place on Day 2. Entering the draw does not guarantee a prize.</p>
-          {more && <div className="mt-5"><ButtonLink href="/school-passport" variant="outline">How the Passport Works</ButtonLink></div>}
+    <section className="section" id="passport">
+      <div className="container-site">
+        <div className="relative isolate overflow-hidden rounded-[20px] px-5 py-8 text-white shadow-[var(--shadow-lg)] sm:px-8 md:py-11 lg:px-12" style={{ background: "linear-gradient(135deg, var(--color-indigo) 0%, var(--color-deep) 45%, var(--color-plum) 100%)" }}>
+          <span aria-hidden className="gold-hair absolute inset-x-0 top-0 block" />
+          <span aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-orange/25 blur-3xl" />
+          <div className="grid items-center gap-8 min-[980px]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] min-[980px]:gap-12">
+            <div>
+              <Eyebrow light>School Passport · Free for every family</Eyebrow>
+              <h2 className="mt-2 text-[clamp(1.9rem,1.4rem+2.2vw,3rem)] uppercase leading-[1.02] text-white">Collect 5 Stamps. <span className="text-peach">Enter the Grand Lucky Draw.</span></h2>
+              <p className="mt-3 max-w-[32rem] text-white/90">Your School Passport turns the visit into a game for the whole family. Meet schools, collect a stamp at each stall, and five stamps put you in the Day 2 lucky draw.</p>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <ButtonLink href={eventPath(ev, "register")} size="lg">Get Your Free Passport</ButtonLink>
+                {more && <ButtonLink href="/school-passport" size="lg" variant="glass">How It Works</ButtonLink>}
+              </div>
+              <p className="mt-4 text-[0.8125rem] text-white/75">The draw takes place on Day 2. Entering the draw does not guarantee a prize.</p>
+            </div>
+            <Reveal className="rounded-2xl bg-white p-5 text-ink shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)] sm:p-6">
+              <p className="flex items-center justify-between gap-3">
+                <span className={`${head} text-[1.05rem] font-bold uppercase leading-tight tracking-[0.06em] text-indigo`}>Your School Passport</span>
+                <span className="pill shrink-0 whitespace-nowrap">5 stamps = 1 entry</span>
+              </p>
+              <ol aria-label="Five stamps lead to one lucky draw entry" className="mt-4 grid grid-cols-6 items-start gap-1.5 sm:gap-2.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <li key={n} className="text-center">
+                    <span className={`mx-auto grid aspect-square w-full max-w-[64px] place-items-center rounded-full border-2 ${n < 5 ? "border-plum bg-tint-plum text-plum" : "border-dashed border-orange bg-white text-orange-text"}`}>
+                      {n < 5 ? <Check size={22} strokeWidth={3} aria-hidden /> : <b className={`${head} text-[1.3rem]`}>5</b>}
+                    </span>
+                    <small className="mt-1.5 block text-[0.68rem] font-semibold uppercase tracking-wide text-ink-2">Stamp {n}</small>
+                  </li>
+                ))}
+                <li className="text-center">
+                  <span className="mx-auto grid aspect-square w-full max-w-[64px] place-items-center rounded-full text-white shadow-[0_8px_18px_-8px_rgba(240,122,63,.9)]" style={{ background: "linear-gradient(135deg,#f07a3f,#b13f85)" }}><Gift size={24} aria-hidden /></span>
+                  <small className="mt-1.5 block text-[0.68rem] font-bold uppercase tracking-wide text-plum">Lucky draw</small>
+                </li>
+              </ol>
+              <ol className="mt-5 grid gap-3 border-t border-line pt-4">
+                {steps.map(([t, d], i) => (
+                  <li key={t} className="flex items-start gap-3">
+                    <span aria-hidden className={`${head} mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange text-[1rem] font-bold text-white`}>{i + 1}</span>
+                    <p className="leading-snug"><b className={`${head} block text-[1.15rem] text-indigo`}>{t}</b><span className="text-[0.9rem] text-ink-2">{d}</span></p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

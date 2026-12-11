@@ -14,7 +14,7 @@ npm run dev        # http://localhost:3000
 ```bash
 npm run typecheck
 npm run lint
-npm test           # 27 unit tests
+npm test           # 29 unit tests
 npm run build
 ```
 

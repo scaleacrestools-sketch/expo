@@ -9,6 +9,17 @@ describe("parent registration", () => {
     expect(r.success).toBe(true);
     if (r.success) { expect(r.data.mobile).toBe("9876543210"); expect(r.data.consentShare).toBe(false); expect(r.data.consentMarketing).toBe(false); }
   });
+  it("full form still requires locality and school type", () => {
+    const short = { eventId: parent.eventId, name: parent.name, mobile: parent.mobile, classSought: parent.classSought, preferredDay: parent.preferredDay, consentEvent: true };
+    const r = parentRegistrationSchema.safeParse(short);
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues.map((i) => i.path[0]).sort()).toEqual(["locality", "schoolType"]);
+  });
+  it("short hero form (quick) needs only name, mobile, class and consent", () => {
+    const short = { eventId: parent.eventId, name: parent.name, mobile: parent.mobile, classSought: parent.classSought, preferredDay: parent.preferredDay, consentEvent: true };
+    expect(parentRegistrationSchema.safeParse({ ...short, quick: true }).success).toBe(true);
+    expect(parentRegistrationSchema.safeParse({ ...short, quick: true, consentEvent: false }).success).toBe(false);
+  });
   it("rejects invalid mobile numbers", () => {
     for (const mobile of ["12345", "5876543210", "98765432101", "abcdefghij"]) expect(parentRegistrationSchema.safeParse({ ...parent, mobile }).success).toBe(false);
   });

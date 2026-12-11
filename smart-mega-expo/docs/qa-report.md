@@ -10,15 +10,15 @@ These were all re-run after the redesign.
 |---|---|
 | `npm run typecheck` | Pass, 0 errors |
 | `npm run lint` | Pass, 0 errors, 0 warnings |
-| `npm test` | Pass, 27 of 27 unit tests |
+| `npm test` | Pass, 27 of 29 unit tests |
 | `npm run build` | Pass |
 | Browser sweep: 27 routes × 8 widths (360, 390, 430, 768, 1024, 1280, 1440, 1920) | No horizontal overflow, no console errors, correct status codes (custom 404 returns 404) |
 | Internal links (36 unique) | All resolve |
-| Functional browser tests | 55 of 55 pass (list below) |
+| Functional browser tests | 56 of 56 pass (list below) |
 
 ### Functional tests (headless Chromium)
 
-- **Hero registration form (home):** fully visible above the fold at 1280×900; empty submit shows field errors; valid submit is validated by the API and returns the demonstration response; the card says nothing was submitted.
+- **Hero registration form (home):** three fields (name, mobile, class) plus consent, like the reference; fully visible above the fold at 1280×900; empty submit shows field errors; valid submit is validated by the API and returns the demonstration response; the card says nothing was submitted.
 - **Parent registration page:** field errors with focus moved to the first one; invalid mobile rejected; demonstration response; no entry pass or QR code shown; UTM and gclid values sent with the form.
 - **Stall enquiry:** stall number and package prefilled from the floor plan link; demonstration response.
 - **Floor plan:** 50 stalls; click and keyboard (Enter) open the detail panel with the right package and price; zone filter works.
@@ -54,6 +54,7 @@ Full-page screenshots of 21 pages at 1440px and 390px were reviewed (`deliverabl
 3. Three buttons used a class with no style after the colour change. Fixed.
 4. The six city cards made a very long column on phones. They are now a swipe row, as on the reference.
 5. Logo link's accessible name did not match its visible text.
+6. After review feedback: hero form shortened to three fields; hero copy tightened to the reference's structure; light section backgrounds now fade into each other; School Passport section rebuilt around the "5 stamps = 1 lucky draw entry" idea with its own call to action.
 
 ## Not tested
 

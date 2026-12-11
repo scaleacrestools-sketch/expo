@@ -21,8 +21,8 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   const id = makeId(`${event.citySlug.slice(0, 3).toUpperCase()}${String(event.year).slice(2)}`);
   await store.insert("parentRegistrations", {
-    id, createdAt: now, eventId: event.id, citySlug: event.citySlug, name: d.name, mobile: d.mobile, email: d.email, locality: d.locality,
-    classSought: d.classSought, schoolType: d.schoolType, preferredDay: d.preferredDay,
+    id, createdAt: now, eventId: event.id, citySlug: event.citySlug, name: d.name, mobile: d.mobile, email: d.email, locality: d.locality ?? "",
+    classSought: d.classSought, schoolType: d.schoolType ?? "Not specified", preferredDay: d.preferredDay,
     consent: { event: true, shareWithExhibitors: d.consentShare, marketing: d.consentMarketing, recordedAt: now }, attribution: d.attribution,
   });
   for (const [purpose, granted] of [["event_communications", true], ["share_with_exhibitors", d.consentShare], ["future_marketing", d.consentMarketing]] as const) {

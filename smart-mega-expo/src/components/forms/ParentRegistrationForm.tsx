@@ -38,28 +38,16 @@ export function ParentRegistrationForm({ eventId, eventName, days, compact, vari
   }
 
   if (variant === "hero") {
-    // Compact hero version: same schema, endpoint and consent rules; the day defaults to "Either day".
+    // Short hero form (three fields, as on the reference). Same endpoint and consent rules; `quick` skips locality and school type.
     return (
-      <form noValidate onFocus={onStart} onSubmit={(e) => { e.preventDefault(); submit({ ...formToObject(e.currentTarget), eventId, preferredDay: "Either day" }); }} className="relative grid gap-[0.6rem]">
+      <form noValidate onFocus={onStart} onSubmit={(e) => { e.preventDefault(); submit({ ...formToObject(e.currentTarget), eventId, preferredDay: "Either day", quick: true }); }} className="relative grid gap-3">
         <Honeypot />
         <Field label="Parent's Full Name" name="name" error={errors.name}>{(p) => <input {...p} className="input" autoComplete="name" />}</Field>
-        <div className="grid gap-[0.6rem] min-[420px]:grid-cols-2">
-          <Field label="Mobile Number" name="mobile" error={errors.mobile}>{(p) => <input {...p} className="input" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" />}</Field>
-          <Field label="Email Address" name="email" optional error={errors.email}>{(p) => <input {...p} className="input" type="email" autoComplete="email" />}</Field>
-        </div>
-        <Field label="City / Locality" name="locality" error={errors.locality}>{(p) => <input {...p} className="input" autoComplete="address-level2" />}</Field>
-        <div className="grid gap-[0.6rem] min-[420px]:grid-cols-2">
-          <Field label="Admission Sought For" name="classSought" error={errors.classSought}>{(p) => (
-            <select {...p} className="input" defaultValue=""><option value="" disabled>Select class</option>{CLASS_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select>
-          )}</Field>
-          <Field label="Preferred School Type" name="schoolType" error={errors.schoolType}>{(p) => (
-            <select {...p} className="input" defaultValue=""><option value="" disabled>Select type</option>{SCHOOL_TYPE_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select>
-          )}</Field>
-        </div>
-        <div className="grid gap-1.5 pt-0.5">
-          <Consent small name="consentEvent" required error={errors.consentEvent}>I agree to receive my entry pass and event updates (<Link href="/privacy-policy" className="text-plum underline">privacy policy</Link>).</Consent>
-          <Consent small name="consentShare">Optional: share my enquiry with relevant exhibiting schools.</Consent>
-        </div>
+        <Field label="Mobile Number" name="mobile" error={errors.mobile}>{(p) => <input {...p} className="input" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" />}</Field>
+        <Field label="Admission Sought For" name="classSought" error={errors.classSought}>{(p) => (
+          <select {...p} className="input" defaultValue=""><option value="" disabled>Select class</option>{CLASS_OPTIONS.map((c) => <option key={c}>{c}</option>)}</select>
+        )}</Field>
+        <Consent small name="consentEvent" required error={errors.consentEvent}>I agree to receive my entry pass and event updates (<Link href="/privacy-policy" className="text-plum underline">privacy policy</Link>).</Consent>
         <FormError message={formError} />
         <SubmitButton state={state}>Get Your Free Entry Pass</SubmitButton>
         <p className="text-center text-[0.8125rem] font-semibold text-[#4a4656]">Free Entry <span aria-hidden className="mx-1 text-gold">|</span> 30–31 January 2027</p>

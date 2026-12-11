@@ -25,6 +25,7 @@ Gradients: `--grad-bar` (event strip), `--grad-stats` (stats band), `--grad-foot
 
 ## Layout
 
+- Light sections fade into white at their top and bottom edges (`.section-tint`, `.vr`, `.fade-edges`) so neighbouring sections merge without a hard line. Only full-bleed image and gradient bands have hard edges, as on the reference.
 - `.container-site`: 1200px with 16 / 28 / 32px gutters. `.section` vertical rhythm; `.section-tint`, `.bg-geo` (cube pattern) and gradient bands alternate so no two neighbouring sections share a composition.
 - Radius: 12px cards, 6px buttons, pill chips.
 
