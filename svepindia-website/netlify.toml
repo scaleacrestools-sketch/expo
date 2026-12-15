@@ -1,0 +1,10 @@
+# Netlify: set "Base directory" to svepindia-website in the site settings.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -1,0 +1,58 @@
+# Asset inventory
+
+Originals downloaded from `https://svepindia.com/` (the organiser's own site) on 15 December 2026 are kept unchanged in `assets-source/original/`. Optimised WebP derivatives are in `public/assets/` (several widths each; dimensions in `assets-source/derivatives.json`). No asset is hot-linked. No asset from the design reference was used. No AI-generated image was used.
+
+| Derivative (`public/assets/…`) | Original | Size | Provenance | Use |
+|---|---|---|---|---|
+| `brand/smart-vision-logo-white.png` | `img/white logo.png` (10780 × 3109) | 1200 × 192 | SVEP logo | Header on dark, footer |
+| `brand/smart-vision-logo-navy.png` | same, recoloured to `#010162` | 1200 × 192 | **Derived variant** (same mark, brand navy) — confirm with SVEP | Header on light |
+| `hero/conference-stage-*` | `img/home/website banner-03.jpg`, cropped above the baked-in text | 4317 × 1475 | SVEP banner, FMC "Surge" conference | Home hero, Conferences |
+| `hero/smart-vision-team-*` | `img/home/w5.jpg`, cropped above text | 5834 × 1750 | SVEP team with award | About hero |
+| `services/wedding-mandap-*` | `img/home/website banner-02.jpg`, cropped above text | 4668 × 1400 | SVEP wedding banner | Weddings |
+| `events/smart-franchise-expo-noida-2024-*` | `img/banner-noida.jpg` | 1728 × 527 | SVEP event creative (contains text) | Event page |
+| `gallery/busy-partner-connect-stage-*` | `img/gallery/b8.jpeg` | 1280 × 853 | SVEP gallery | Work, gallery |
+| `gallery/busy-partner-connect-group-*` | `b10.jpeg` | 1600 × 1082 | SVEP gallery | Work, gallery |
+| `gallery/rotary-district-3012-ceremony-*` | `images/corporate1.jpg` | 2806 × 2210 | SVEP CSS background | Work, gallery |
+| `gallery/mp-products-lamp-lighting-*` | `b6.jpeg` | 1024 × 683 | SVEP gallery | Work, gallery |
+| `gallery/district-training-camp-*` | `b7.jpeg` | 1040 × 692 | SVEP gallery | Government projects |
+| `gallery/awards-ceremony-smart-vision-*` | `b1.jpeg` | 1600 × 1066 | SVEP gallery | Gallery |
+| `gallery/smart-vision-team-awards-*` | `b11.jpeg` | 1600 × 1066 | SVEP gallery | Gallery |
+| `gallery/audience-seminar-*` | `b2.jpeg` | 1600 × 1066 | SVEP gallery | Seminars, gallery |
+| `gallery/business-meet-banquet-*` | `b5.jpeg` | 1024 × 683 | SVEP gallery | Gallery |
+| `gallery/womens-meet-audience-*` | `b12.jpeg` | 425 × 283 | SVEP gallery (low resolution) | Gallery (small tile only) |
+| `gallery/womens-meet-stage-*` | `b13.jpeg` | 340 × 227 | SVEP gallery (low resolution) | Gallery (small tile only) |
+| `gallery/venue-exhibition-floor-*` | `img/slider/t1.png` | 1080 × 1080 | SVEP slider — **venue not identified** | Exhibitions |
+| `gallery/venue-stage-setup-*` | `img/slider/t5.png` | 1080 × 1080 | SVEP slider — **venue not identified** | Entertainment |
+| `gallery/destination-wedding-collage-*` | `images/destination_wedding.jpg` | 692 × 492 | SVEP collage | Weddings |
+| `gallery/wedding-decor-collage-*` | `images/unique.jpg` | 694 × 440 | SVEP collage | Weddings |
+| `/og-default.jpg` | built from hero + logo | 1200 × 630 | Derived | Social sharing |
+
+## Not used
+
+| File | Reason |
+|---|---|
+| `images/logo.png` | V3 Events logo, not Smart Vision |
+| `img/slider/t2.png`, `t3.png`, `t4.png` | International conferences with no visible SVEP link; provenance unverified (deleted from `assets-source`) |
+| `images/1_1.jpg`, `2_1.jpg`, `3_2.jpg`, `4_1.jpg`, `h2.jpg`, `h4.jpg`, `h5.jpg`, `inner-pagebg.jpg`, `counter-bg.jpg`, `testimonials.jpg` | Generic stock wedding photography |
+| 20 PNG line icons (`images/*.png`) | Icon style conflicts with the editorial direction |
+| `img/map.png`, `img/w1.jpg`, `img/w2.jpg`, texture backgrounds | Decorative |
+| `images/color-icon/government.png`, `images/sidebarform.png`, `images/home/h1.jpg`, `h3.jpg` | 404 on the live site |
+
+## Missing assets (needed for a stronger result)
+
+- Vector logo (SVG/AI/EPS) and a dark-on-light version approved by SVEP.
+- High-resolution, unbranded event photography per service (exhibitions, fashion shows, virtual shows, MICE, brand promotions, Bollywood artists).
+- Any showreel or event video (none on the site). The hero therefore uses a still image; the component accepts a video source.
+- Client logos with permission.
+- Team photographs and names.
+
+## AI image manifest (not generated)
+
+No image-generation tool was used: authentic photographs covered every layout slot, and generating images would spend the account's credits without approval. If SVEP wants supplementary conceptual visuals, these are the prompts. Each must be labelled "Concept visual" wherever it appears and must never stand in for a real SVEP event.
+
+| File | Ratio | Prompt |
+|---|---|---|
+| `generated/concept-fashion-runway.webp` | 3:2 | Photorealistic fashion runway in an Indian five-star hotel ballroom, long white runway, audience silhouettes, cool spotlights, cinematic depth, no text, no logos |
+| `generated/concept-virtual-studio.webp` | 3:2 | Photorealistic broadcast studio for a hybrid corporate event, LED wall, two presenters at a desk, cameras in foreground, natural colour, no text, no logos |
+| `generated/concept-exhibition-hall.webp` | 16:9 | Photorealistic exhibition hall in India, rows of modular stalls with blank fascias, visitors walking, daylight, no text, no logos |
+| `generated/concept-mice-delegates.webp` | 3:2 | Photorealistic MICE delegate welcome desk in a resort lobby, Indian and international guests, warm natural light, no text, no logos |
