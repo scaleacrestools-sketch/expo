@@ -10,12 +10,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function sceneAt(t: number) {
   let i = 0;
   scenes.forEach((s, k) => { if (k > 0 && t >= s.start + fade / 2) i = k; });
-  return i;
+  // The loop ends by fading back into the opening scene.
+  return t >= duration - fade / 2 ? 0 : i;
 }
 
 /**
  * Home hero: full-bleed showreel behind a stationary two-line headline.
- * One video file carries all six scenes with baked-in crossfades, so changing scene
+ * One video file carries every scene with baked-in crossfades, so changing scene
  * never shows a blank frame. Previous/next seek inside that file.
  */
 export function Hero() {
@@ -34,12 +35,10 @@ export function Hero() {
     const portrait = window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    if (portrait) {
-      v.poster = showreel.mobile.poster;
-      v.src = showreel.mobile.mp4;
-    } else {
-      v.src = v.canPlayType('video/webm; codecs="vp9"') ? showreel.desktop.webm : showreel.desktop.mp4;
-    }
+    const webm = v.canPlayType('video/webm; codecs="vp9"') !== "";
+    const files = portrait ? showreel.mobile : showreel.desktop;
+    if (portrait) v.poster = showreel.mobile.poster;
+    v.src = webm ? files.webm : files.mp4;
     if (reduce || saveData) {
       pausedByUser.current = true;
       setUserPaused(true);

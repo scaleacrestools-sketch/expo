@@ -11,7 +11,7 @@ export const events: EventItem[] = [
     category: "Exhibition",
     city: "Agra",
     venue: "Holiday Inn Agra",
-    address: "MG Road, Sanjay Place, Agra, Uttar Pradesh",
+    address: "MG Road (near Hari Parwat Crossing), Agra, Uttar Pradesh",
     start: "2027-01-30T10:00:00+05:30",
     end: "2027-01-31T18:00:00+05:30",
     dateLabel: "30–31 January 2027",
@@ -27,9 +27,10 @@ export const events: EventItem[] = [
     ],
     website: SCHOOL_EXPO,
     actions: [
-      { label: "Register as a visitor", href: `${SCHOOL_EXPO}/events/agra/2027/register`, kind: "registration" },
-      { label: "Book a stall", href: `${SCHOOL_EXPO}/events/agra/2027/book-stall`, kind: "stall" },
-      { label: "Sponsorship enquiry", href: `${SCHOOL_EXPO}/sponsorship`, kind: "sponsorship" },
+      { label: "Visitor Registration", href: `${SCHOOL_EXPO}/events/agra/2027/register`, kind: "registration" },
+      { label: "Book Your Stall", href: `${SCHOOL_EXPO}/events/agra/2027/book-stall`, kind: "stall" },
+      { label: "Sponsorship Enquiry", href: `${SCHOOL_EXPO}/sponsorship`, kind: "sponsorship" },
+      { label: "Explore Event", href: `${SCHOOL_EXPO}/events/agra/2027`, kind: "website" },
     ],
   },
   {

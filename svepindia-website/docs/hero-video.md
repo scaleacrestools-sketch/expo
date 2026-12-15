@@ -1,49 +1,58 @@
 # Homepage hero showreel
 
-The homepage hero plays one continuous 26-second showreel built from
-SVEP's own event photographs. There is no stock footage, no third-party
-footage and nothing from imagination.com.
+The homepage hero plays one seamless 12.6-second loop of three moving scenes. Every frame comes from moving
+footage: SVEP's own event photographs animated with Higgsfield image-to-video. Since 15 December 2026 the
+loop contains **no still-photo pans or zooms** (the earlier Ken Burns scenes were removed). There is no stock
+footage, no third-party footage and nothing from imagination.com.
+
+Rebuild everything with `TMPDIR=<scratch dir> bash scripts/build-showreel.sh`.
 
 ## Files
 
 | File | Use | Spec |
 |---|---|---|
-| `assets-source/video/svep-hero-master.mp4` | Editing master (not served) | 1920×1080, 24 fps, H.264 CRF 17, 26.0 s, no audio |
-| `public/video/svep-hero-desktop.webm` | Desktop, preferred | 1920×1080, VP9 CRF 45, ~3.3 MB |
-| `public/video/svep-hero-desktop.mp4` | Desktop fallback | 1920×1080, H.264 CRF 30, faststart, ~4.2 MB |
-| `public/video/svep-hero-mobile.mp4` | Portrait phones | 720×1280 centre crop, H.264, ~2.1 MB |
+| `assets-source/video/svep-brand-showreel-master.mp4` | Editing master (not served) | 1920×1080, 24 fps, H.264 CRF 15, 12.6 s, no audio |
+| `public/video/svep-hero-desktop.webm` | Desktop, preferred | 1920×1080, VP9, ~3.7 MB |
+| `public/video/svep-hero-desktop.mp4` | Desktop fallback | 1920×1080, H.264, faststart, ~4.6 MB |
+| `public/video/svep-hero-mobile.webm` | Portrait phones, preferred | 720×1280, VP9, ~1.8 MB |
+| `public/video/svep-hero-mobile.mp4` | Portrait phones, fallback | 720×1280, H.264, faststart, ~2.2 MB |
 | `public/video/svep-hero-poster.webp` | Desktop poster / no-JS / reduced motion | 1920×1080 |
 | `public/video/svep-hero-poster-mobile.webp` | Mobile poster | 720×1280 |
-| `assets-source/video/clips/` | Raw Higgsfield clips and 16:9 start frames | — |
+| `assets-source/video/clips/` | Raw Higgsfield clips and their start frames | 1280×720 (scene 1: 1280×704), 24 fps, 5 s |
 
-None of the files has a watermark, a baked-in headline, subtitles or audio.
+None of the files has a watermark, a baked-in headline, subtitles or audio. A 4K master is **not** possible
+from these sources: the clips are native 720p, so 1080p is the honest ceiling.
 
 ## Scenes
 
-The scene timing in `src/content/showreel.ts` must match the file: 4.2 s
-per scene with 0.8 s crossfades.
+The scene timing in `src/content/showreel.ts` must match the file (0.8 s crossfades).
 
-| # | Start | Scene | Source photograph | Motion |
-|---|---|---|---|---|
-| 1 | 0.0 s | FMC Surge Conference | website banner (FMC Surge stage) | Higgsfield image-to-video |
-| 2 | 4.2 s | Exhibition floor | home slider image | Ken Burns pan (ffmpeg) |
-| 3 | 8.4 s | BUSY Partner Connect 2020 | BUSY stage photograph | Higgsfield image-to-video |
-| 4 | 12.6 s | M.P. Products ceremony | lamp-lighting photograph | Ken Burns pan (ffmpeg) |
-| 5 | 16.8 s | Smart Vision award ceremony | award group photograph | Higgsfield image-to-video |
-| 6 | 21.0 s | Seminar audience | seminar audience photograph | Ken Burns pan (ffmpeg) |
+| # | Fade-in starts | Scene | Motion |
+|---|---|---|---|
+| 1 | 0.0 s | FMC Surge Conference | Higgsfield image-to-video: slow dolly towards the stage |
+| 2 | 3.4 s | BUSY Partner Connect 2020 | Higgsfield image-to-video: slow lateral slide |
+| 3 | 7.6 s | Smart Vision award ceremony | Higgsfield image-to-video: slow push-in |
+| — | 11.8 s | Fades back into scene 1 | The last frame matches the first, so the loop has no jump or black frame |
 
-On screen, the hero caption names each scene. Scenes animated with AI
-carry the note "SVEP event photograph, motion added with AI". This way
-AI-assisted motion is never presented as documentary footage.
+The loop is cut as: scene 1 from 0.8 s to 5 s, scene 2, scene 3, then scene 1 from 0 to 0.8 s. The final
+crossfade therefore lands exactly on the opening frame.
+
+**Mobile 9:16 is composed separately, scene by scene, not centre-cropped.** In scene 1 the frame follows the
+presenter across the stage. In scene 2 it holds on the speaker. In scene 3 it holds on the centre of the award group.
+
+**Grade:** slightly lifted contrast, lower saturation, navy-leaning shadows and highlights rolled off to 84 %, so
+the three different venues read as one film and the white headline stays legible.
+
+On screen, the hero caption names each scene and says "SVEP event photograph, motion added with AI". AI-assisted
+motion is never presented as documentary footage.
 
 ## Higgsfield generation
 
 - Access: the Higgsfield MCP integration authorised in this session. No
   API key is stored in the repository.
 - Model: `grok_video_v15_lite`, image-to-video (start image), 5 s, 720p,
-  16:9. Each clip cost 5 credits, so 15 credits were used. About 4.5
-  credits remain on the account, which is not enough for another clip at
-  1080p (20 credits).
+  16:9. Each clip cost 5 credits, so 15 credits were used. On 15 December
+  2026 the account held 0.56 credits, not enough for any new clip or image.
 - Prompts (all three end with "Realistic, natural lighting, no new
   people, no new text, no effects."):
   1. "Documentary footage of a corporate conference. Very slow, smooth cinematic dolly forward toward the stage. The presenter walks slowly across the stage, stage lights shimmer softly, the audience stays seated. Keep the stage, LED screens, logos and text exactly as they are."
@@ -53,12 +62,12 @@ AI-assisted motion is never presented as documentary footage.
 ### Known limitations, for client review
 
 - The Higgsfield clips are native 720p, upscaled to 1080p with Lanczos.
-  They are a little softer than the Ken Burns scenes.
+  They are softer than native 1080p footage.
 - In scene 1 (FMC Surge) the model added out-of-focus audience members
   in the foreground, one of them holding up a phone, despite the "no new
   people" instruction. The stage, screens and FMC branding are
-  unchanged. If the client objects, replace this scene with a Ken Burns
-  move on the same photograph (ffmpeg only, no credits).
+  unchanged. If the client objects, drop scene 1 from `scripts/build-showreel.sh`
+  (the loop then runs scenes 2 and 3) or replace it with a new clip.
 - Screens, backdrops and logos were reviewed on sampled frames of the
   three clips. Small on-screen text in AI frames can soften or shimmer,
   so the client should review the clips before launch.
@@ -68,26 +77,14 @@ AI-assisted motion is never presented as documentary footage.
 
 ## How the master was built
 
-```bash
-# Ken Burns scene (illustrative: 5 s, slow zoom from a 5760-wide upscale)
-ffmpeg -loop 1 -i s4.jpg -vf "scale=5760:-1,zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=120:s=1920x1080:fps=24" -t 5 -c:v libx264 -crf 16 kb4.mp4
-
-# Join six 5 s clips with 0.8 s crossfades (offsets 4.2, 8.4, 12.6, 16.8, 21.0)
-# then grade for headline legibility:
-#   eq=contrast=1.05:saturation=0.92,curves=all='0/0 0.5/0.42 1/0.76'
-
-# Web exports
-ffmpeg -i svep-hero-master.mp4 -an -c:v libx264 -crf 30 -preset slow -movflags +faststart svep-hero-desktop.mp4
-ffmpeg -i svep-hero-master.mp4 -an -c:v libvpx-vp9 -crf 45 -b:v 0 -row-mt 1 svep-hero-desktop.webm
-ffmpeg -i svep-hero-master.mp4 -an -vf "crop=608:1080,scale=720:1280" -c:v libx264 -crf 30 -movflags +faststart svep-hero-mobile.mp4
-```
+See `scripts/build-showreel.sh`. It holds the exact trims, crossfade offsets, framing, grade and export settings.
 
 ## Player behaviour (`src/components/Hero.tsx`)
 
 - The video autoplays muted, loops and plays inline, with `preload="metadata"`.
   The poster shows until the first frame is ready.
 - The source is chosen at runtime. Portrait screens up to 760 px wide get
-  the mobile MP4. Other screens get WebM VP9 when supported, otherwise MP4.
+  the mobile file, other screens the desktop file, each as WebM VP9 when supported, otherwise MP4.
 - Previous and next seek to the next scene's crossfade inside the one
   file, so a change never shows a blank frame. The counter follows the
   playhead.

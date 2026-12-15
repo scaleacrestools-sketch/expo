@@ -24,15 +24,23 @@ const featured = ["fmc-surge-conference", "busy-partner-connect-2020", "rotary-d
 /** Composed home gallery: order sets each photograph's place in the layout (home.css .h-gal__item--N). */
 const galleryPicks = [
   "gallery/awards-ceremony-smart-vision",
-  "gallery/venue-stage-setup",
-  "gallery/rotary-district-3012-ceremony",
+  "gallery/mp-products-lamp-lighting",
+  "gallery/district-training-camp",
   "gallery/busy-partner-connect-group",
   "gallery/venue-exhibition-floor",
-  "gallery/smart-vision-team-awards",
+  "gallery/audience-seminar",
 ].map((k) => gallery.find((g) => g.image.key === k)!);
 
+const EXPO_SLUG = "smart-mega-school-admission-expo-agra-2027";
+/** School Expo concept visuals (AI-generated for the event's own website, labelled as concepts wherever shown). */
+const expoImages = {
+  hall: img("events/school-expo-hall", "Concept visual: families and school representatives at exhibition stalls in a hotel ballroom"),
+  consult: img("events/school-expo-consult", "Concept visual: a school representative talking with parents and their daughter at a stall"),
+  carnival: img("events/school-expo-carnival", "Concept visual: children playing ring-toss games at a family carnival"),
+};
+
 const team = img("hero/smart-vision-team", "The Smart Vision team in black uniforms gathered around a colleague holding an award plaque");
-const ctaImage = img("gallery/audience-seminar", "Delegates seated at round tables, following a business programme");
+const ctaImage = img("gallery/venue-stage-setup", "A lit concert stage and rows of empty chairs before a show");
 
 function ArrowLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -52,6 +60,8 @@ const monthYear = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-
 
 export default function Home() {
   const upcoming = upcomingEvents();
+  const expo = upcoming.find((e) => e.slug === EXPO_SLUG);
+  const others = upcoming.filter((e) => e.slug !== EXPO_SLUG);
   return (
     <div className="home">
       <Hero />
@@ -94,6 +104,7 @@ export default function Home() {
               <li key={p.slug} className={`h-proj h-proj--${kind}`}>
                 <Link href={`/our-work/${p.slug}`} className="h-proj__media" data-reveal="image-soft" tabIndex={-1} aria-hidden="true">
                   <Picture image={p.hero} sizes={kind === "full" ? "100vw" : kind === "native" ? "(min-width: 900px) 84vw, 100vw" : "(min-width: 900px) 62vw, 100vw"} />
+                  {kind === "native" && <span className="h-proj__label">Campaign artwork</span>}
                 </Link>
                 <div className="h-proj__text" data-reveal="up">
                   <div className="h-proj__lead">
@@ -125,8 +136,70 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 05 — Upcoming events (hidden when none) */}
-      {upcoming.length > 0 && (
+      {/* 05 — Featured event: Smart Mega School Admission Expo (shown while it is upcoming) */}
+      {expo && (
+        <section className="h-section h-expo" aria-labelledby="expo-title">
+          <div className="h-wrap h-head">
+            <div>
+              <Eyebrow n="04">Featured event</Eyebrow>
+              <h2 id="expo-title" className="h-title" data-reveal="up">Our next <em>experience</em></h2>
+            </div>
+            <ArrowLink href="/events">All events</ArrowLink>
+          </div>
+
+          <article className="h-wrap h-expo__card" aria-labelledby="expo-name">
+            <figure className="h-expo__stage" data-reveal="image-soft">
+              <Picture image={expoImages.hall} className="h-expo__photo" sizes="(min-width: 1700px) 1680px, 100vw" />
+              <div className="h-expo__overlay">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+                <img className="h-expo__logo" src="/assets/brand/school-expo-logo.webp" width={586} height={221} alt="Smart Mega School Admission Expo & Kids Carnival" />
+                <p className="h-expo__date" aria-hidden="true">
+                  <span className="h-expo__days">{day(expo.start)}&ndash;{day(expo.end)}</span>
+                  <span className="h-expo__month">{monthYear(expo.start)}</span>
+                </p>
+              </div>
+              <figcaption className="h-expo__concept">Concept visual of the planned exhibition, not a photograph of a past event</figcaption>
+            </figure>
+
+            <div className="h-expo__body">
+              <div className="h-expo__intro" data-reveal="up">
+                <p className="h-expo__tag">{expo.category} · {expo.city} · First edition</p>
+                <h3 id="expo-name" className="h-expo__title"><Link href={`/events/${expo.slug}`}>{expo.name}</Link></h3>
+                <p className="h-body">{expo.summary}</p>
+                <dl className="h-expo__facts">
+                  <div><dt>Dates</dt><dd>{expo.dateLabel}</dd></div>
+                  {expo.timeLabel && <div><dt>Timings</dt><dd>{expo.timeLabel}</dd></div>}
+                  {expo.venue && <div><dt>Venue</dt><dd>{expo.venue}, {expo.address?.replace(", Uttar Pradesh", "")}</dd></div>}
+                </dl>
+              </div>
+              <ul className="h-expo__actions" data-reveal="up">
+                {expo.actions.map((a, i) => (
+                  <li key={a.href}>
+                    <a className={`h-expo__action${i === 0 ? " h-expo__action--accent" : ""}`} href={a.href} target="_blank" rel="noopener" data-track={a.kind}>
+                      <span>{a.label}</span>
+                      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+                      <span className="sr-only"> (opens the School Expo website in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+                <li className="h-expo__more"><ArrowLink href={`/events/${expo.slug}`}>Event details on this site</ArrowLink></li>
+              </ul>
+            </div>
+
+            <div className="h-expo__pair">
+              {[expoImages.consult, expoImages.carnival].map((im, i) => (
+                <figure key={im.key} className={`h-expo__still h-expo__still--${i + 1}`} data-reveal="image-soft">
+                  <Picture image={im} sizes="(min-width: 900px) 50vw, 100vw" />
+                  <figcaption>{i === 0 ? "Parents meet schools for admissions 2027–28" : "Kids Carnival for visiting families"}<span>Concept visual</span></figcaption>
+                </figure>
+              ))}
+            </div>
+          </article>
+        </section>
+      )}
+
+      {/* 05b — Any other upcoming events */}
+      {others.length > 0 && (
         <section className="h-section h-events" aria-labelledby="events-title">
           <div className="h-wrap h-head">
             <div>
@@ -135,7 +208,7 @@ export default function Home() {
             </div>
             <ArrowLink href="/events">All events</ArrowLink>
           </div>
-          {upcoming.map((e) => (
+          {others.map((e) => (
             <article key={e.slug} className="h-wrap h-event" data-reveal="up">
               <div className="h-event__art" aria-hidden="true">
                 <span className="h-event__tag">{e.category} · {e.city}</span>
@@ -146,11 +219,6 @@ export default function Home() {
                 <p className="h-event__when">{e.dateLabel}{e.timeLabel ? ` · ${e.timeLabel}` : ""}</p>
                 <h3 className="h-event__title"><Link href={`/events/${e.slug}`}>{e.name}</Link></h3>
                 <p className="h-body">{e.summary}</p>
-                {e.venue && (
-                  <dl className="h-event__facts">
-                    <div><dt>Venue</dt><dd>{e.venue}{e.address ? `, ${e.address}` : ""}</dd></div>
-                  </dl>
-                )}
                 <ul className="h-event__actions">
                   {e.actions.map((a, i) => (
                     <li key={a.href}>
@@ -227,7 +295,7 @@ export default function Home() {
 
       {/* 11 — Contact */}
       <section className="h-cta" aria-labelledby="cta-title">
-        <div className="h-cta__media" aria-hidden="true"><Picture image={ctaImage} sizes="100vw" /></div>
+        <div className="h-cta__media" aria-hidden="true"><Picture image={ctaImage} sizes="(min-width: 1000px) 50vw, 100vw" /></div>
         <div className="h-wrap h-cta__inner">
           <Eyebrow n="08">Contact</Eyebrow>
           <h2 id="cta-title" className="h-cta__title" data-reveal="up">Let&rsquo;s create something <em>extraordinary.</em></h2>

@@ -1,6 +1,6 @@
 # Asset inventory
 
-Originals downloaded from `https://svepindia.com/` (the organiser's own site) on 15 December 2026 are kept unchanged in `assets-source/original/`. Optimised WebP derivatives are in `public/assets/` (several widths each; dimensions in `assets-source/derivatives.json`). No asset is hot-linked. No asset from the design reference was used. No AI-generated image was used.
+Originals downloaded from `https://svepindia.com/` (the organiser's own site) on 15 December 2026 are kept unchanged in `assets-source/original/`. Optimised WebP derivatives are in `public/assets/` (several widths each; dimensions in `assets-source/derivatives.json`). No asset is hot-linked. No asset from the design reference was used. The only AI-generated stills are the three School Expo concept visuals listed below. They come from the event's own website, are labelled "Concept visual" wherever they appear, and never stand in for SVEP project photography.
 
 | Derivative (`public/assets/…`) | Original | Size | Provenance | Use |
 |---|---|---|---|---|
@@ -25,6 +25,10 @@ Originals downloaded from `https://svepindia.com/` (the organiser's own site) on
 | `gallery/venue-stage-setup-*` | `img/slider/t5.png` | 1080 × 1080 | SVEP slider — **venue not identified** | Entertainment |
 | `gallery/destination-wedding-collage-*` | `images/destination_wedding.jpg` | 692 × 492 | SVEP collage | Weddings |
 | `gallery/wedding-decor-collage-*` | `images/unique.jpg` | 694 × 440 | SVEP collage | Weddings |
+| `events/school-expo-hall-*` | School Expo site `public/images/hero-hall.webp` | 1920 × 1074 | **AI concept visual** (Higgsfield, made for the School Expo website) | Home: School Expo feature, labelled |
+| `events/school-expo-consult-*` | School Expo site `hero-consult.webp` | 1920 × 1074 | **AI concept visual** | Home: School Expo feature, labelled |
+| `events/school-expo-carnival-*` | School Expo site `hero-carnival.webp` | 1920 × 1074 | **AI concept visual** | Home: School Expo feature, labelled |
+| `brand/school-expo-logo.webp` | School Expo site `logo-header.webp` | 586 × 221 | School Expo event logo (supplied artwork) | Home: School Expo feature |
 | `/og-default.jpg` | built from hero + logo | 1200 × 630 | Derived | Social sharing |
 
 ## Not used
@@ -56,3 +60,18 @@ No image-generation tool was used: authentic photographs covered every layout sl
 | `generated/concept-virtual-studio.webp` | 3:2 | Photorealistic broadcast studio for a hybrid corporate event, LED wall, two presenters at a desk, cameras in foreground, natural colour, no text, no logos |
 | `generated/concept-exhibition-hall.webp` | 16:9 | Photorealistic exhibition hall in India, rows of modular stalls with blank fascias, visitors walking, daylight, no text, no logos |
 | `generated/concept-mice-delegates.webp` | 3:2 | Photorealistic MICE delegate welcome desk in a resort lobby, Indian and international guests, warm natural light, no text, no logos |
+
+
+## Homepage image map (15 December 2026)
+
+| Section | Image | Notes |
+|---|---|---|
+| Hero | `public/video/svep-hero-*` | Moving footage only, see `docs/hero-video.md` |
+| Introduction | `hero/smart-vision-team` | Genuine SVEP team photograph |
+| Featured work 1–3 | `hero/conference-stage`, `gallery/busy-partner-connect-stage`, `gallery/rotary-district-3012-ceremony` | Genuine event photographs |
+| Featured work 4 | `events/smart-franchise-expo-noida-2024` | No event photograph exists, so the promotional banner is shown framed on navy and labelled "Campaign artwork", not as a cover photo |
+| Services | One image per service (`src/content/services.ts`) | Unchanged; enlarged display frame |
+| Featured event | `events/school-expo-hall`, `-consult`, `-carnival` | Concept visuals, labelled |
+| Gallery | awards ceremony, M.P. Products, district training, BUSY group, exhibition floor, seminar audience | No longer repeats the team photo or a featured-project cover |
+| Insights | `services/wedding-mandap`, `gallery/wedding-decor-collage` | The Goa post now uses a single photograph instead of a collage |
+| Contact | `gallery/venue-stage-setup` | Unique on the homepage; shown at half width because the source is only 1080 px |

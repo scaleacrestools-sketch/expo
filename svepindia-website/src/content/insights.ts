@@ -8,7 +8,7 @@ export const insights: Insight[] = [
     title: "The Best Hotels & Resorts for a Destination Wedding in Goa",
     category: "Destination Wedding",
     excerpt: "Imagine it's your wedding day: an awe-inspiring entry, a secluded venue and your loved ones by your side, enjoying every moment. Everyone wants it to be a grand one…",
-    image: img("gallery/destination-wedding-collage", "Destination wedding set-ups"),
+    image: img("services/wedding-mandap", "A floral wedding mandap set-up by Smart Vision"),
   },
   {
     slug: "unique-places-for-destination-wedding-in-india",
