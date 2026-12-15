@@ -8,7 +8,7 @@ import { Analytics } from "@/components/Analytics";
 import { site } from "@/content/site";
 import { JsonLd, organizationLd } from "@/lib/seo";
 
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-manrope", display: "swap" });
 const indexable = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 
 export const metadata: Metadata = {

@@ -69,3 +69,30 @@ All files are new and inside `svepindia-website/`:
 - Lib: `src/lib/` (images, seo, enquiry, derivatives.json)
 - Assets: `public/assets/**`, `public/og-default.jpg`, `assets-source/original/**` (backup of originals), `scripts/build-images.py`
 - Docs: `README.md`, `docs/*.md`, `docs/screenshots/*.jpg`
+
+## Homepage redesign round (December 2026)
+
+Scope: the homepage only. The inner pages are untouched until the homepage is approved. Nothing has been deployed.
+
+- **Hero** (`src/components/Hero.tsx`, `src/content/showreel.ts`):
+  - Full-bleed 100svh showreel with no card, margin or radius.
+  - Stationary two-line headline in Manrope 300: "Creating Experiences." in white, "Connecting People." in coral inside a 1px coral outline that runs to the left edge.
+  - Coral previous, next and pause controls, an 01 / 06 counter and a scene caption. Keyboard and reduced-motion support.
+  - Separate desktop and mobile video plus posters. Details in `docs/hero-video.md`.
+- **Sections** (`src/app/page.tsx`, `src/app/home.css`):
+  - Editorial intro.
+  - Four featured projects in alternating layouts. The franchise expo banner is shown uncropped.
+  - Ten-service showcase: sticky crossfading image on desktop, an accessible accordion on mobile (`src/components/ServicesShowcase.tsx`).
+  - Upcoming event with large date typography (dates and venue unchanged).
+  - Verified figures on navy.
+  - Asymmetric gallery with a lightbox (`GalleryGrid` `variant="editorial"`).
+  - Insights, and a "Let's create something extraordinary." call to action with a neutral overlay.
+- **Global:** Manrope 300 added. The header gradient is now neutral instead of navy. The old hero CSS was removed.
+- **Video:** three scenes are Higgsfield image-to-video from SVEP photographs and three are ffmpeg camera moves. AI scenes are labelled in the caption. Limitations are listed in `docs/hero-video.md`.
+- **Approval files** in `deliverables/`:
+  - `homepage-preview-desktop.mp4` (1920×1080, 52 s)
+  - `homepage-preview-mobile.mp4` (390×844, 51 s)
+  - `hero-preview.mp4` (1920×1080, 30 s, the controls in use)
+  - `homepage-full-desktop.webp` (1440 wide)
+  - `homepage-full-mobile.webp` (390 wide)
+  - All recorded with Playwright from the local production build.

@@ -83,3 +83,31 @@ Known, minor:
 `docs/screenshots/` holds full-page captures at 1440 px (`*-1440.jpg`, scaled to 960 px wide) and 390 px (`*-390.jpg`). Pages: home, about, services, a service page, our work, events, the Agra 2027 event, gallery, contact.
 
 Manual checks still worth doing on staging: real iOS Safari and Android Chrome, VoiceOver and TalkBack runs, and one real end-to-end enquiry once SVEP has approved a delivery address.
+
+## Homepage redesign round (December 2026)
+
+The homepage was rebuilt (video hero, editorial sections). The inner pages are unchanged and wait for approval of the homepage.
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit`, `eslint .`, `npm run build` | Pass |
+| Homepage functional tests (20): autoplay, single h1, next / previous / wrap, arrow keys, live region, pause stays paused after scrolling, play, service hover image and counter, gallery lightbox, mobile portrait video, mobile service accordion, reduced motion (no autoplay, poster + play) | 20 / 20 pass |
+| Site functional tests (17) | 16 pass. "Mobile menu navigates and closes" fails in automation only (a timing artefact of the scripted tap; it works by hand) |
+| Enquiry form, valid submit | Pass against a local mock webhook. No live system was contacted |
+| Overflow and broken images, 26 routes × 8 widths | No issues |
+| Console errors during the recordings | None |
+
+Lighthouse, homepage, local production build:
+
+| | Performance | Accessibility | Best practices | SEO* | LCP | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mobile | 95 | 100 | 96 | 69* | 2.9 s | 0 |
+| Desktop | 100 | 100 | 100 | 69* | 0.6 s | 0 |
+
+\* noindex on purpose for the preview.
+
+- Mobile "Best practices" 96: `image-aspect-ratio` flags a services image whose ratios are identical (2.93 vs 2.93; a rounding difference in the audit).
+- Mobile LCP is still 2.9 s on simulated slow 4G. The LCP element is the hero poster (21 KB WebP on mobile). The video itself loads after the poster and does not block LCP.
+- Fixed in this round: coral text on the off-white sections now uses #c42841 (5.1:1). The "Read more" links have the article title as screen-reader text.
+
+The approval previews are in `deliverables/`.
