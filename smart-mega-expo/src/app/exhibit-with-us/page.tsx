@@ -4,7 +4,7 @@ import { getFeaturedEvent } from "@/data/events";
 import { faqs } from "@/data/content";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Exhibit With Us | School Exhibition Stall Booking", "Showcase your school at Smart Mega School Admission Expo 2027, Agra. 50 stalls, two days, stalls from ₹40,000 including GST. Reserve with ₹20,000.", "/exhibit-with-us");
+export const metadata = pageMeta("Exhibit With Us | School Exhibition Stall Booking", "Showcase your school at Smart Mega School Admission Expo 2027, Agra. 50 stalls, two days, stalls from ₹33,898 + 18% GST (total ₹40,000). Hold your stall with a ₹5,000 token.", "/exhibit-with-us");
 
 export default function Page() {
   const ev = getFeaturedEvent();

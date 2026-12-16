@@ -23,7 +23,6 @@ export default function HomePage() {
       <S.ForSchools ev={ev} />
       <S.StallPricing ev={ev} />
       <S.Awards />
-      <S.Networking />
       <S.Sponsors />
       <S.Programme ev={ev} />
       <S.ExperiencePreview />

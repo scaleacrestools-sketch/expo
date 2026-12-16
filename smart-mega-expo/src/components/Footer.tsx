@@ -64,7 +64,7 @@ export function Footer() {
             <div className="fpanel">
               <h2 className="fpanel-title">Visitor Registration &amp; Assistance</h2>
               <TrackedLink href={`tel:${site.contact.phoneE164}`} event="phone_clicked" placement="footer_panel_visitor" className="fpanel-row"><Phone aria-hidden />{site.contact.phoneDisplay}</TrackedLink>
-              <Link href={register} className="fpanel-row"><CalendarDays aria-hidden />Register Free</Link>
+              <Link href={register} className="fpanel-row"><CalendarDays aria-hidden />Visitor Registration</Link>
             </div>
           </div>
         </div>
@@ -117,7 +117,7 @@ export function Footer() {
             <li><Link href="/exhibit-with-us"><LayoutGrid aria-hidden />Exhibit With Us</Link></li>
             <li><Link href={stall}><CalendarDays aria-hidden />Book a Stall</Link></li>
             <li><Link href={eventPath(ev, "floor-plan")}><MapPin aria-hidden />Floor Plan</Link></li>
-            <li><Link href="/school-excellence-awards"><Download aria-hidden className="rotate-180" />Excellence Awards</Link></li>
+            <li><Link href="/school-excellence-awards"><Download aria-hidden className="rotate-180" />Awards &amp; Lucky Draw</Link></li>
             <li><Link href="/sponsorship"><MessageCircle aria-hidden />Sponsorship Enquiry</Link></li>
           </ul>
         </div>

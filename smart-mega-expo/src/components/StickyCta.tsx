@@ -30,7 +30,7 @@ export function StickyCta() {
   const ev = getFeaturedEvent();
   if (pathname.startsWith("/admin")) return null;
 
-  let cta = { label: "Register for Free", href: eventPath(ev, "register"), wa: "Hello, I would like to know more about visiting the Smart Mega School Admission Expo." };
+  let cta = { label: "Visitor Registration", href: eventPath(ev, "register"), wa: "Hello, I would like to know more about visiting the Smart Mega School Admission Expo." };
   if (/exhibit|floor-plan|awards|book-stall/.test(pathname)) cta = { label: "Enquire for a Stall", href: eventPath(ev, "book-stall"), wa: "Hello, I would like to enquire about booking a stall at the Smart Mega School Admission Expo." };
   else if (/sponsorship/.test(pathname)) cta = { label: "Become a Partner", href: "/sponsorship#enquire", wa: "Hello, I would like to discuss sponsorship at the Smart Mega School Admission Expo." };
   const onFormPage = /\/(register|book-stall)$/.test(pathname) || pathname === "/contact-us";

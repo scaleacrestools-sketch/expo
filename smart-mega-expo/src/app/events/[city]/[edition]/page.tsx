@@ -22,7 +22,7 @@ export default async function EventPage(p: EventParams) {
     <>
       <EventSubnav ev={ev} cityName={city.name} />
       <EventHero ev={ev} cityName={city.name} />
-      <S.StatsBand note="Family registrations are a target for this edition, not confirmed attendance. Stalls are the total available, not confirmed schools." stats={[{ value: String(ev.totalStalls), label: "Exhibition stalls" }, { value: ev.familyRegistrationTarget, label: "Family registration target" }, { value: "2", label: "Days" }, { value: "Free", label: "Entry & Kids Carnival" }]} />
+      <S.StatsBand note="Registered families are an approximate target across the two days, not confirmed attendance. Stalls are the total available, not confirmed schools." stats={[{ value: String(ev.totalStalls), label: "Exhibition stalls" }, { value: ev.familyRegistrationTarget, label: "Registered families target" }, { value: "2", label: "Days" }, { value: "Free", label: "Entry & Kids Carnival" }]} />
       <S.ParticipatingSchools scope={ev} />
       <S.WhyParents ev={ev} />
       <S.SchoolCategories />
@@ -33,7 +33,7 @@ export default async function EventPage(p: EventParams) {
       <S.Awards />
       <section className="section">
         <div className="container-site">
-          <SectionHeading center eyebrow="For Schools" title="Exhibit at" accent={`${city.name} ${ev.edition}`} lead={`${ev.totalStalls} stalls across two days. Reserve with ₹20,000; the balance is due by ${ev.balanceDeadlineLabel}.`} />
+          <SectionHeading center eyebrow="For Schools" title="Exhibit at" accent={`${city.name} ${ev.edition}`} lead={`Only ${ev.totalStalls} stalls, first come, first served. Hold yours with a ₹5,000 token; every payment must be complete by ${ev.balanceDeadlineLabel}.`} />
           <div className="mt-9"><S.StallPackages ev={ev} /></div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ButtonLink href={eventPath(ev, "exhibit")} variant="indigo">Exhibitor Details</ButtonLink>

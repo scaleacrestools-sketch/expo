@@ -36,44 +36,67 @@ const agra2027: EventEdition = {
   dateLabel: "30–31 January 2027",
   daysLabel: "Saturday & Sunday",
   timingLabel: "10 AM – 6 PM, both days",
-  venue: { name: "Holiday Inn Agra", address: "MG Road, Sanjay Place, Agra", mapsQuery: "Holiday Inn Agra MG Road Sanjay Place" },
+  venue: { name: "Holiday Inn Agra", address: "MG Road (near Hari Parwat Crossing), Agra", mapsQuery: "Holiday Inn Agra MG Road" },
   admissionSession: "2027–28",
-  classes: "Playgroup to Class 12",
+  classes: "Play Group to Class 12",
   totalStalls: 50,
-  familyRegistrationTarget: "2,000+",
+  familyRegistrationTarget: "1,000+",
   entry: "Free for visiting families",
   schools: [], // No participating schools are confirmed yet. Never seed fictional schools here.
+  // Source: exhibitor brochure, page 4 ("Stall Types. Clear Prices.") and page 6 ("4 Simple Steps").
   stallPackages: [
-    { id: "basic", name: "Basic Stall", priceInr: 40000, gstNote: "including 18% GST", size: "2 m × 2 m", height: "2.5 m", openSides: "One open front", bookingAmountInr: 20000, balanceInr: 20000 },
-    { id: "corner", name: "Corner Stall", priceInr: 45000, gstNote: "including 18% GST", size: "2 m × 2 m", height: "2.5 m", openSides: "Two open sides", bookingAmountInr: 20000, balanceInr: 25000 },
+    { id: "basic", name: "Basic Stall", priceInr: 40000, basePriceInr: 33898, gstNote: "including 18% GST", priceNote: "₹33,898 + 18% GST", size: "2 m × 2 m", height: "2.5 m", openSides: "One side open", bookingAmountInr: 5000, balanceInr: 35000 },
+    { id: "corner", name: "Premium Stall", priceInr: 45000, basePriceInr: 38136, gstNote: "including 18% GST", priceNote: "₹38,136 + 18% GST", size: "2 m × 2 m", height: "2.5 m", openSides: "Two sides open", limited: true, bookingAmountInr: 5000, balanceInr: 40000 },
+    { id: "double", name: "Double Stall", priceInr: 80000, basePriceInr: 67796, gstNote: "including 18% GST", priceNote: "₹67,796 + 18% GST", size: "4 m × 2 m", height: "2.5 m", openSides: "Two basic stalls joined", limited: true, bookingAmountInr: 5000, balanceInr: 75000 },
+    { id: "custom", name: "Customised Stall", priceInr: null, basePriceInr: null, gstNote: "price on request", priceNote: "Check availability before booking", size: "As required", height: "As required", openSides: "Your own size or design", bookingAmountInr: null, balanceInr: null },
   ],
   stallInclusions: [
-    "Octanorm stall", "One table", "Two chairs", "One power point", "One dustbin", "Two exhibitor passes",
-    "Lunch and tea for two staff on both days", "Event brochure listing", "Parent advertising and social media promotion",
-    "School Passport participation", "Registered parent details, subject to applicable consent",
-    "School Excellence Awards nomination", "Principals' Networking Lunch invitation",
+    "2 m × 2 m Octanorm stall",
+    "Fascia name board with your school name",
+    "1 table and 4 chairs (2 for your staff, 2 for parents)",
+    "2 spotlights, 1 power socket and 1 dustbin",
+    "Morning tea, lunch and evening tea with cookies for 2 staff, both days",
+    "Access to the shared meeting area",
   ],
-  chargeableExtras: ["Fascia branding", "Backdrop branding", "Stall modifications", "Customised requirements"],
+  schoolInclusions: [
+    "Listing in the event brochure",
+    "Featured in our parent ads and social media",
+    "Part of the School Passport trail",
+    "2 exhibitor passes",
+    "Visitor lead data in Excel, emailed within 2 working days after the event",
+  ],
+  chargeableExtras: [
+    "Backdrop branding (back wall print)",
+    "TV with stand, extra electrical items and extra power load",
+    "Fabrication or any change to the stall design",
+    "Standees outside your stall area (with permission)",
+  ],
+  tokenAmountInr: 5000,
   bookingPolicy: [
-    "An initial payment of ₹20,000 confirms your booking.",
-    "The final stall position is allocated on full payment.",
-    "The balance is due by 20 January 2027.",
-    "Payments are non-refundable under the brochure's stated terms.",
-    "A stall may be transferred to another school, subject to organiser approval.",
+    "Pay ₹5,000 as token money. Your stall is held for 7 days once the token amount is received.",
+    "Pay the balance within 7 days, or pay the full amount at booking. Every payment must be complete by 15 January 2027.",
+    "Stall numbers are allotted on full payment, first come, first served. Paying in full gives you first choice of stall position.",
+    "Additional fabrication and power charges apply separately.",
+    "All payments are non-refundable.",
+    "Pay by bank transfer or UPI only; cash transactions are not permitted. A GST invoice is provided.",
+    "Only 50 stalls in total.",
   ],
-  balanceDeadlineLabel: "20 January 2027",
+  balanceDeadlineLabel: "15 January 2027",
   sponsorshipPackages: [], // Managed in admin. Nothing is published until the organiser approves packages.
+  // Source: exhibitor brochure, page 5 ("The Event at a Glance").
   schedule: [
-    { id: "day1", label: "Day 1", dateLabel: "Saturday, 30 January 2027", theme: "Open & Discover", items: ["Opening ceremony with chief guest", "Principals' panel: Choosing the right school", "Kids' talent show", "Principals' Networking Lunch"] },
-    { id: "day2", label: "Day 2", dateLabel: "Sunday, 31 January 2027", theme: "Decide & Celebrate", items: ["Parenting talk", "Boarding school versus day school panel", "Drawing competition finals", "School Excellence Awards", "Grand lucky draw"] },
+    { id: "day1", label: "Day 1", dateLabel: "Saturday, 30 January 2027", theme: "Opening Day", items: ["Opening ceremony", "Expo open", "Kids Carnival, free for visiting families"],
+      timings: [["Stall possession (exhibitors)", "9:00 AM"], ["Opening ceremony", "9:30 AM"], ["Expo open", "10:00 AM – 6:00 PM"], ["Kids Carnival", "10:00 AM – 6:00 PM"], ["Hall closes", "6:30 PM"]] },
+    { id: "day2", label: "Day 2", dateLabel: "Sunday, 31 January 2027", theme: "Awards & Lucky Draw", items: ["Expo open", "Kids Carnival, free for visiting families", "Awards, prizes and lucky draw"],
+      timings: [["Expo open", "10:00 AM – 6:00 PM"], ["Kids Carnival", "10:00 AM – 6:00 PM"], ["Awards, prizes and lucky draw", "5:30 PM – 7:00 PM"]] },
   ],
-  contact: { person: "Mohit Sharma", phoneDisplay: "+91 70171 69216", phoneE164: "+917017169216", whatsapp: "917017169216" },
+  contact: { person: "Mohit Sharma", phoneDisplay: "+91 96502 47210", phoneE164: "+919650247210", whatsapp: "919650247210" },
   gallery: [],
   brochureUrl: undefined,
   floorPlanApproved: false,
   seo: {
     title: "School Admission Expo Agra 2027 | 30–31 January, Holiday Inn Agra",
-    description: "Smart Mega School Admission Expo & Kids Carnival, Agra: 30–31 January 2027 at Holiday Inn, MG Road. Meet schools for admissions 2027–28, Playgroup to Class 12. Free family entry.",
+    description: "Smart Mega School Admission Expo & Kids Carnival, Agra: 30–31 January 2027 at Holiday Inn, MG Road. Meet schools for admissions 2027–28, Play Group to Class 12. Free family entry.",
   },
 };
 
@@ -102,31 +125,30 @@ export const eventStatusLabel: Record<EventEdition["status"], string> = {
 };
 
 /**
- * Indicative 50-stall layout for Agra 2027.
- * Corner stalls 16, 20, 21, 26, 30, 31 are as stated for the brochure floor plan.
- * The exact geometry below is a schematic arrangement and must be verified against
- * page 5 of the official brochure before it is described as final.
+ * Stall layout for Agra 2027, following page 5 of the exhibitor brochure:
+ * 45 numbered stalls of 2 m × 2 m (the brochure counts 50 with a 5-stall reserve).
+ * Premium stalls (two sides open) are the ones marked red in the brochure.
  */
-const CORNERS = new Set([16, 20, 21, 26, 30, 31]);
+export const PREMIUM_STALLS = [7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45];
+const PREMIUM = new Set(PREMIUM_STALLS);
 function buildAgraStalls(): Stall[] {
-  const s = 52; // stall edge in SVG units
+  const s = 56; // stall edge in SVG units
   const out: Stall[] = [];
-  const add = (number: number, x: number, y: number, zone: StallZone) =>
-    out.push({ number, x, y, w: s, h: s, zone, category: CORNERS.has(number) ? "corner" : "basic", status: zone === "sponsor" ? "sponsor-reserved" : "available" });
-  // Top wall 1–10 (day schools)
-  for (let i = 0; i < 10; i++) add(1 + i, 150 + i * (s + 6), 40, "day");
-  // Right wall 11–15 (day schools)
-  for (let i = 0; i < 5; i++) add(11 + i, 892, 130 + i * (s + 6), "day");
-  // Island A: 16–20 top row, 21–25 bottom row (boarding schools & hostels)
-  for (let i = 0; i < 5; i++) add(16 + i, 150 + i * s, 170, "boarding");
-  for (let i = 0; i < 5; i++) add(21 + i, 150 + i * s, 170 + s, "boarding");
-  // Island B: 26–30 top row, 31–35 bottom row (preschools)
-  for (let i = 0; i < 5; i++) add(26 + i, 150 + i * s, 350, "preschool");
-  for (let i = 0; i < 5; i++) add(31 + i, 150 + i * s, 350 + s, "preschool");
-  // Bottom wall 36–45 (day schools)
-  for (let i = 0; i < 10; i++) add(36 + i, 270 + i * (s + 6), 548, "day");
-  // Left wall 46–50 (sponsor zone)
-  for (let i = 0; i < 5; i++) add(46 + i, 40, 130 + i * (s + 6), "sponsor");
+  const add = (number: number, x: number, y: number) =>
+    out.push({ number, x, y, w: s, h: s, zone: "day", category: PREMIUM.has(number) ? "corner" : "basic", status: "available" });
+  // Top row, left to right: 17 … 7
+  for (let i = 0; i < 11; i++) add(17 - i, 150 + i * s, 44);
+  // Right column, top to bottom: 6 … 1
+  for (let i = 0; i < 6; i++) add(6 - i, 876, 70 + i * s);
+  // Left island: 25 24 23 22 over 26 27 28 29
+  for (let i = 0; i < 4; i++) { add(25 - i, 290 + i * s, 176); add(26 + i, 290 + i * s, 176 + s); }
+  // Right island: 21 20 19 18 over 30 31 32 33
+  for (let i = 0; i < 4; i++) { add(21 - i, 580 + i * s, 176); add(30 + i, 580 + i * s, 176 + s); }
+  // Lower row: 43 … 36, then 35 and 34
+  for (let i = 0; i < 8; i++) add(43 - i, 140 + i * s, 356);
+  add(35, 692, 356); add(34, 748, 356);
+  // Beside the gaming zone
+  add(44, 690, 452); add(45, 690, 452 + s);
   return out.sort((a, b) => a.number - b.number);
 }
 export const stallLayouts: Record<string, Stall[]> = { evt_agra_2027: buildAgraStalls() };
@@ -142,3 +164,5 @@ export const stallStatusLabels: Record<Stall["status"], string> = {
 };
 
 export const formatInr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** Brochure price line: "₹33,898 + 18% GST". */
+export const basePlusGst = (base: number) => `${formatInr(base)} + 18% GST`;

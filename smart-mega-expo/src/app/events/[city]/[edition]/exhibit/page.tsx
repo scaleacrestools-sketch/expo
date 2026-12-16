@@ -11,7 +11,7 @@ export const dynamicParams = false;
 export const generateStaticParams = eventStaticParams;
 export async function generateMetadata(p: EventParams): Promise<Metadata> {
   const { ev, city } = await loadEvent(p);
-  return pageMeta(`Exhibit at School Admission Expo ${city.name} ${ev.edition} | Stall Booking`, `Book a school exhibition stall at Smart Mega School Admission Expo, ${city.name}, ${ev.dateLabel}. Stalls from ₹40,000 including GST. Reserve with ₹20,000.`, eventPath(ev, "exhibit"));
+  return pageMeta(`Exhibit at School Admission Expo ${city.name} ${ev.edition} | Stall Booking`, `Book a school exhibition stall at Smart Mega School Admission Expo, ${city.name}, ${ev.dateLabel}. Stalls from ₹33,898 + 18% GST (total ₹40,000). Hold your stall with a ₹5,000 token.`, eventPath(ev, "exhibit"));
 }
 export default async function Page(p: EventParams) {
   const { ev, city } = await loadEvent(p);

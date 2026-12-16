@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <>
       <PageHero eyebrow="School Passport" title="Explore. Collect Stamps." accent="Enter the Lucky Draw." lead="A small booklet that turns your visit into a journey around the exhibition floor." image="creative" crumbs={[{ label: "School Passport" }]}>
-        <ButtonLink href={eventPath(ev, "register")} size="lg">Register for Free</ButtonLink>
+        <ButtonLink href={eventPath(ev, "register")} size="lg">Visitor Registration</ButtonLink>
       </PageHero>
       <Passport more={false} />
       <section className="section section-tint">

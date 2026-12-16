@@ -122,7 +122,7 @@ export function Header() {
 
         <div className="ml-auto flex shrink-0 items-center gap-2 min-[1360px]:ml-0">
           <Link href={stallHref} className="btn btn-plum btn-sm hidden !px-4 !text-[0.95rem] md:inline-flex min-[1360px]:max-[1679px]:!hidden">Book a Stall</Link>
-          <Link href={registerHref} className="btn btn-primary btn-sm !px-4 !text-[0.95rem] max-[599px]:!min-h-[40px] max-[599px]:!px-3 max-[599px]:!text-[0.9rem]"><span className="max-[419px]:hidden">Register for Free</span><span className="min-[420px]:hidden">Register</span></Link>
+          <Link href={registerHref} className="btn btn-primary btn-sm !px-4 !text-[0.95rem] max-[599px]:!min-h-[40px] max-[599px]:!px-3 max-[599px]:!text-[0.9rem]"><span className="max-[419px]:hidden">Visitor Registration</span><span className="min-[420px]:hidden">Register</span></Link>
           <button type="button" className="hx-tog min-[1360px]:!hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -149,7 +149,7 @@ export function Header() {
                 ))}
               </ul>
               <div className="mt-4 grid gap-2.5 pb-2 sm:grid-cols-2">
-                <Link href={registerHref} className="btn btn-primary btn-block">Register for Free</Link>
+                <Link href={registerHref} className="btn btn-primary btn-block">Visitor Registration</Link>
                 <Link href={stallHref} className="btn btn-outline btn-block">Book Your School Stall</Link>
               </div>
             </nav>

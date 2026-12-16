@@ -10,14 +10,18 @@ describe("Agra 2027 source of truth", () => {
     expect(agra.startsAt.startsWith("2027-01-30T10:00")).toBe(true);
     expect(agra.endsAt.startsWith("2027-01-31T18:00")).toBe(true);
     expect(agra.totalStalls).toBe(50);
-    const basic = agra.stallPackages.find((p) => p.id === "basic")!, corner = agra.stallPackages.find((p) => p.id === "corner")!;
-    expect([basic.priceInr, basic.bookingAmountInr, basic.balanceInr]).toEqual([40000, 20000, 20000]);
-    expect([corner.priceInr, corner.bookingAmountInr, corner.balanceInr]).toEqual([45000, 20000, 25000]);
+    const pkg = (id: string) => agra.stallPackages.find((p) => p.id === id)!;
+    expect([pkg("basic").priceInr, pkg("basic").bookingAmountInr, pkg("basic").balanceInr]).toEqual([40000, 5000, 35000]);
+    expect([pkg("corner").priceInr, pkg("corner").bookingAmountInr, pkg("corner").balanceInr]).toEqual([45000, 5000, 40000]);
+    expect([pkg("double").priceInr, pkg("double").bookingAmountInr, pkg("double").balanceInr]).toEqual([80000, 5000, 75000]);
+    expect(pkg("custom").priceInr).toBeNull();
+    expect(agra.balanceDeadlineLabel).toBe("15 January 2027");
+    expect(agra.contact.phoneE164).toBe("+919650247210");
   });
-  it("lays out 50 unique stalls with the six brochure corner stalls", () => {
+  it("lays out the 45 numbered brochure stalls with the 16 premium stalls", () => {
     const stalls = stallLayouts[agra.id];
-    expect(new Set(stalls.map((s) => s.number)).size).toBe(50);
-    expect(stalls.filter((s) => s.category === "corner").map((s) => s.number).sort((a, b) => a - b)).toEqual([16, 20, 21, 26, 30, 31]);
+    expect(stalls.map((s) => s.number)).toEqual(Array.from({ length: 45 }, (_, i) => i + 1));
+    expect(stalls.filter((s) => s.category === "corner").map((s) => s.number)).toEqual([7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45]);
   });
   it("stalls do not overlap", () => {
     const s = stallLayouts[agra.id];

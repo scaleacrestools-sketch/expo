@@ -15,7 +15,7 @@ export const demoSeed: { [K in CollectionName]: Collections[K][] } = {
   users: [],
   parentRegistrations: [
     { ...demo, id: "DEMO-REG-0001", eventId: E, citySlug: "agra", name: "Demo Parent One", mobile: "9000000001", locality: "Demo Locality", classSought: "Class 1–5", schoolType: "Day school", preferredDay: "Day 1 – Saturday", consent: { event: true, shareWithExhibitors: true, marketing: false, recordedAt: now }, attribution: { utm_source: "demo_facebook" }, checkedInAt: undefined },
-    { ...demo, id: "DEMO-REG-0002", eventId: E, citySlug: "agra", name: "Demo Parent Two", mobile: "9000000002", locality: "Demo Locality", classSought: "Playgroup / Nursery", schoolType: "Play school / Preschool", preferredDay: "Day 2 – Sunday", consent: { event: true, shareWithExhibitors: false, marketing: true, recordedAt: now }, attribution: { utm_source: "demo_google" } },
+    { ...demo, id: "DEMO-REG-0002", eventId: E, citySlug: "agra", name: "Demo Parent Two", mobile: "9000000002", locality: "Demo Locality", classSought: "Play Group / Nursery", schoolType: "Play school / Preschool", preferredDay: "Day 2 – Sunday", consent: { event: true, shareWithExhibitors: false, marketing: true, recordedAt: now }, attribution: { utm_source: "demo_google" } },
     { ...demo, id: "DEMO-REG-0003", eventId: E, citySlug: "agra", name: "Demo Parent Three", mobile: "9000000003", locality: "Demo Locality", classSought: "Class 9–10", schoolType: "Boarding school", preferredDay: "Either day", consent: { event: true, shareWithExhibitors: true, marketing: true, recordedAt: now }, attribution: { utm_source: "demo_facebook" } },
   ],
   consentRecords: [],

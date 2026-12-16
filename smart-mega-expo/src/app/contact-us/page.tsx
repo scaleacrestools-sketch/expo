@@ -6,7 +6,7 @@ import { eventPath, getFeaturedEvent } from "@/data/events";
 import { site, whatsappLink } from "@/data/site";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
-export const metadata = pageMeta("Contact Us", "Contact Smart Vision – Event & Promotions about the Smart Mega School Admission Expo: visitor registration, stall booking and sponsorship. Call +91 70171 69216.", "/contact-us");
+export const metadata = pageMeta("Contact Us", "Contact Smart Vision – Event & Promotions about the Smart Mega School Admission Expo: visitor registration, stall booking and sponsorship. Call +91 96502 47210.", "/contact-us");
 
 export default function Page() {
   const ev = getFeaturedEvent();
@@ -27,7 +27,7 @@ export default function Page() {
         <div className="container-site mt-14">
           <SectionHeading center eyebrow="Or go straight to" title="The Right" accent="Form" />
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
-            {[{ i: Ticket, t: "Parents", d: "Free family registration for the Agra edition.", h: eventPath(ev, "register"), c: "Register for Free" }, { i: School, t: "Schools", d: "Stall enquiries and bookings.", h: eventPath(ev, "book-stall"), c: "Enquire for a Stall" }, { i: Handshake, t: "Sponsors", d: "Partnership and sponsorship enquiries.", h: "/sponsorship#enquire", c: "Become a Partner" }].map((x) => (
+            {[{ i: Ticket, t: "Parents", d: "Free family registration for the Agra edition.", h: eventPath(ev, "register"), c: "Visitor Registration" }, { i: School, t: "Schools", d: "Stall enquiries and bookings.", h: eventPath(ev, "book-stall"), c: "Enquire for a Stall" }, { i: Handshake, t: "Sponsors", d: "Partnership and sponsorship enquiries.", h: "/sponsorship#enquire", c: "Become a Partner" }].map((x) => (
               <li key={x.t} className="card p-6"><x.i className="text-plum" aria-hidden /><h3 className="mt-3 text-2xl">{x.t}</h3><p className="mt-1 text-sm text-ink-2">{x.d}</p><Link href={x.h} className="btn btn-outline btn-sm mt-4">{x.c}</Link></li>
             ))}
           </ul>

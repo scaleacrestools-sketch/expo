@@ -36,15 +36,22 @@ export type StallStatus =
   | "sponsor-reserved";
 
 export interface StallPackage {
-  id: StallCategory;
+  /** "corner" is the Premium Stall (two sides open). "double" and "custom" are packages without their own floor-plan category. */
+  id: StallCategory | "double" | "custom";
   name: string;
-  priceInr: number;
+  /** Total including GST. null = price on request */
+  priceInr: number | null;
+  /** Price before 18% GST, as printed in the brochure. */
+  basePriceInr: number | null;
   gstNote: string;
+  /** Line printed under the price in the brochure, e.g. the pre-GST amount. */
+  priceNote: string;
   size: string;
   height: string;
   openSides: string;
-  bookingAmountInr: number;
-  balanceInr: number;
+  limited?: boolean;
+  bookingAmountInr: number | null;
+  balanceInr: number | null;
 }
 
 export interface Stall {
@@ -65,6 +72,8 @@ export interface ScheduleDay {
   dateLabel: string;
   theme: string;
   items: string[];
+  /** Brochure timings for the day: [session, time]. */
+  timings?: [string, string][];
 }
 
 export interface School {
@@ -113,6 +122,9 @@ export interface EventEdition {
   stallInclusions: string[];
   chargeableExtras: string[];
   bookingPolicy: string[];
+  /** Included for every exhibiting school, beyond the stall itself. */
+  schoolInclusions: string[];
+  tokenAmountInr: number;
   balanceDeadlineLabel: string;
   sponsorshipPackages: SponsorshipPackage[];
   schedule: ScheduleDay[];

@@ -2,12 +2,12 @@ import type { ImageKey } from "@/lib/types";
 
 export const parentBenefits = [
   { title: "Meet schools face to face", text: "Speak directly with school representatives instead of relying on brochures and websites." },
-  { title: "Explore different school types", text: "Day schools, boarding schools, preschools and student hostels in one visit." },
+  { title: "Explore different school types", text: "Day schools, boarding schools, play schools and student hostels in one visit." },
   { title: "Compare educational approaches", text: "Ask each school how it teaches, assesses and supports children." },
   { title: "Understand admission requirements", text: "Learn what each school asks for, and when, for the coming session." },
   { title: "Discover school facilities", text: "See what each campus offers for academics, sport and the arts." },
-  { title: "Playgroup to Class 12", text: "Options for every stage, from a first preschool to senior secondary." },
-  { title: "A free family carnival", text: "Games, activities and shows keep children happy while you explore." },
+  { title: "Play Group to Class 12", text: "Options for every stage, from a first preschool to senior secondary." },
+  { title: "A free family carnival", text: "Games, rides and activities keep children happy while you explore." },
 ];
 
 export const schoolCategories: { slug: string; title: string; text: string; image: ImageKey }[] = [
@@ -25,14 +25,24 @@ export const boards = [
   { code: "State", name: "State Boards", text: "Boards run by individual states, with a curriculum and examinations set at state level, often with regional-language options." },
 ];
 
+// Source: exhibitor brochure, page 2 ("Why Should Schools Exhibit?").
 export const exhibitorBenefits = [
-  { title: "Face-to-face parent interaction", text: "Meet families who have come specifically to explore admissions." },
-  { title: "Admission enquiries", text: "Collect enquiries at your stall across both days." },
-  { title: "On-the-spot registrations", text: "Take registrations for your own admission process at the stall." },
-  { title: "School brand visibility", text: "Be seen in the event brochure listing and parent-facing promotion." },
-  { title: "Registered parent database", text: "Receive registered parent details, shared only where parents have consented." },
-  { title: "Networking opportunities", text: "Join the Principals' Networking Lunch with school leaders." },
-  { title: "Awards nomination", text: "Participating schools can be nominated for the School Excellence Awards." },
+  { title: "Direct parent interaction", text: "Talk to parents face to face, answer their questions on the spot and build trust that an ad can't." },
+  { title: "On-the-spot registrations", text: "Take admission enquiries and registration forms at your stall while interest is at its highest." },
+  { title: "Verified parent database", text: "After the event you get the list of registered parents: name, phone, area and child's class." },
+  { title: "Premium brand visibility", text: "Your school's name on the stall, in the event brochure, in our parent ads and on social media." },
+  { title: "The School Passport trail", text: "Parents collect a stamp at each stall, so they walk the whole hall, not just the stalls near the door." },
+  { title: "Perfect timing", text: "Most parents choose a school for the new session between January and March. The expo opens that window." },
+  { title: "One weekend, one hall", text: "Parents come to you in one hall, ready to compare and register." },
+];
+
+// Source: exhibitor brochure, page 2 ("Who Should Exhibit?").
+export const whoShouldExhibit = [
+  { title: "Day Schools", text: "Agra, Mathura, Firozabad and nearby cities" },
+  { title: "Boarding Schools", text: "Jaipur, Noida, Ghaziabad, Meerut, Gwalior and more" },
+  { title: "Student Hostels", text: "Safe stays for students studying away from home" },
+  { title: "Play Schools & Pre-Schools", text: "Placed right next to the Kids Carnival" },
+  { title: "School Product & Service Companies", text: "Books, uniforms, shoes, toys, furniture, education accessories, school software and marketing agencies" },
 ];
 
 export const sponsorAudiences = [
@@ -40,31 +50,33 @@ export const sponsorAudiences = [
   "School technology providers", "Uniform suppliers", "Children's learning brands", "Educational service providers", "Family-oriented businesses",
 ];
 
+// Source: exhibitor brochure, page 3 ("Our Parent Marketing").
 export const footfallPlan = [
-  "Facebook and Instagram campaigns", "Online parent registrations", "WhatsApp reminders", "Free Kids Carnival",
-  "Posters across Agra", "Outdoor hoardings", "Local Hindi newspapers",
+  "Meta ads to parents in Agra, Mathura and Firozabad", "Free pre-registration: online form and QR code, with WhatsApp reminders", "Free Kids Carnival: games, rides and activities",
+  "BTL activities at housing societies, play schools, children's clinics and coaching centres", "Outdoor media at key market locations in Agra", "Print and digital media coverage",
+  "Google ads, SEO, WhatsApp, SMS, email and AI voice calls to registered parents",
 ];
 
 export const carnivalHighlights: { title: string; text: string; image: ImageKey }[] = [
-  { title: "Fun games", text: "Classic carnival games for children of all ages.", image: "carnivalGames" },
-  { title: "Talent shows", text: "A stage for young performers on Day 1.", image: "talentShow" },
-  { title: "Drawing competitions", text: "With the finals held on Day 2.", image: "drawing" },
-  { title: "Rides and activities", text: "Hands-on creative corners and activities.", image: "creative" },
+  { title: "Fun games", text: "Carnival games for children of all ages.", image: "carnivalGames" },
+  { title: "Rides", text: "Rides that give the whole family a reason to come.", image: "familyFun" },
+  { title: "Activities", text: "Hands-on creative corners and activities.", image: "creative" },
+  { title: "Free for families", text: "Open 10 AM to 6 PM on both days.", image: "drawing" },
 ];
 
 export interface Faq { q: string; a: string; group: "parents" | "schools" | "sponsors" | "general" }
 export const faqs: Faq[] = [
   { group: "parents", q: "Is entry free for parents?", a: "Yes. Entry to the Agra edition is free for visiting families, and so is the Kids Carnival." },
   { group: "parents", q: "Do I need to register before visiting?", a: "Registering online is recommended. It takes about a minute, and you receive an entry pass that speeds up check-in at the venue." },
-  { group: "parents", q: "Which classes does the exhibition cover?", a: "The Agra edition covers admissions for the 2027–28 session from Playgroup to Class 12." },
-  { group: "parents", q: "What is the Kids Carnival?", a: "A free carnival that runs alongside the exhibition from 10 AM to 6 PM on both days, with games, activities, a talent show and a drawing competition." },
-  { group: "parents", q: "How does the School Passport work?", a: "You receive a School Passport at registration. Visit school stalls to collect stamps; five stamps enter you into the grand lucky draw on Day 2. Entering the draw does not guarantee a prize." },
+  { group: "parents", q: "Which classes does the exhibition cover?", a: "The Agra edition covers admissions for the 2027–28 session from Play Group to Class 12." },
+  { group: "parents", q: "What is the Kids Carnival?", a: "A free carnival that runs alongside the exhibition from 10 AM to 6 PM on both days, with games, rides and activities." },
+  { group: "parents", q: "How does the School Passport work?", a: "Every parent gets a passport card at entry. Visit school stalls and collect a stamp at each; 5 stamps mean entry into the grand lucky draw on Day 2. The lucky draw is open to parents with a school-going child who collect stamps from at least 5 school stalls. Entering the draw does not guarantee a prize." },
   { group: "parents", q: "Does visiting guarantee admission?", a: "No. The exhibition helps you meet schools and understand their admission process. Admission decisions are made by each school." },
-  { group: "schools", q: "Which institutions can participate?", a: "Day schools, boarding schools, play schools and preschools, and student hostels. Education brands can take part as sponsors." },
-  { group: "schools", q: "How do I book a stall?", a: "Send an exhibitor enquiry or call the organiser. An initial payment of ₹20,000 confirms the booking; the final stall position is allocated on full payment." },
-  { group: "schools", q: "What does a stall cost?", a: "For the Agra edition a Basic Stall is ₹40,000 and a Corner Stall is ₹45,000, both including 18% GST. The balance is due by 20 January 2027." },
-  { group: "schools", q: "What is included in a stall?", a: "An Octanorm stall (2 m × 2 m, 2.5 m high), one table, two chairs, one power point, one dustbin, two exhibitor passes, and lunch and tea for two staff on both days. Fascia and backdrop branding are chargeable extras." },
-  { group: "schools", q: "Are payments refundable?", a: "Under the brochure's stated terms, payments are non-refundable. A stall may be transferred to another school with the organiser's approval." },
+  { group: "schools", q: "Which institutions can participate?", a: "Day schools, boarding schools, student hostels, play schools and pre-schools, and school product and service companies such as books, uniforms, furniture and school software." },
+  { group: "schools", q: "How do I book a stall?", a: "Fill the booking form on this website, then pay ₹5,000 as token money. Your stall is held for 7 days once the token is received. Pay the balance within 7 days, or pay in full at booking. Stall numbers are allotted on full payment, first come, first served." },
+  { group: "schools", q: "What does a stall cost?", a: "Basic Stall ₹33,898 + 18% GST (total ₹40,000), Premium Stall with two sides open ₹38,136 + 18% GST (total ₹45,000) and Double Stall of 4 m × 2 m ₹67,796 + 18% GST (total ₹80,000). A Customised Stall is priced on request. Every payment must be complete by 15 January 2027." },
+  { group: "schools", q: "What is included in a stall?", a: "A 2 m × 2 m Octanorm stall, a fascia name board with your school name, 1 table and 4 chairs, 2 spotlights, 1 power socket, 1 dustbin, and morning tea, lunch and evening tea with cookies for 2 staff on both days, plus access to the shared meeting area. Every school also gets a brochure listing, 2 exhibitor passes and visitor lead data in Excel within 2 working days after the event. Backdrop branding, TV, extra power and fabrication are chargeable extras." },
+  { group: "schools", q: "Are payments refundable?", a: "All payments are non-refundable. Payment is by bank transfer or UPI only; cash is not accepted. A GST invoice is provided." },
   { group: "sponsors", q: "How can a brand sponsor the exhibition?", a: "Send a sponsorship enquiry. The organiser will share the available options for the edition you are interested in." },
-  { group: "general", q: "Who organises the exhibition?", a: "Smart Vision – Event & Promotions. For the Agra edition you can reach Mohit Sharma on +91 70171 69216." },
+  { group: "general", q: "Who organises the exhibition?", a: "Smart Vision – Event & Promotions. For the Agra edition you can reach Mohit Sharma on +91 96502 47210." },
 ];

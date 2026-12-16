@@ -27,7 +27,7 @@ export function ScheduleTabs({ days }: { days: ScheduleDay[] }) {
             <div className="p-5">
               <p className="font-[family-name:var(--font-head)] text-xl font-bold text-plum">{d.theme}</p>
               <ul className="mt-3 space-y-2.5">
-                {d.items.map((it) => <li key={it} className="flex items-start gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-magenta" aria-hidden />{it}</li>)}
+                {(d.timings ?? d.items.map((x) => [x, ""] as [string, string])).map(([it, when]) => <li key={it} className="flex items-start gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-magenta" aria-hidden /><span className="flex-1">{it}</span><b className="whitespace-nowrap text-indigo">{when}</b></li>)}
               </ul>
             </div>
           </article>

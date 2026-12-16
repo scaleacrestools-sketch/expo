@@ -46,13 +46,13 @@ export function EventHero({ ev, cityName }: { ev: EventEdition; cityName: string
             <li><Ticket aria-hidden /><span><small>Kids Carnival included</small><b>Free Entry for Families</b></span></li>
           </ul>
           <div className="mt-6 flex flex-wrap gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-2.5">
-            <ButtonLink href="#hero-form" size="lg" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Register for Free</ButtonLink>
+            <ButtonLink href="#hero-form" size="lg" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Visitor Registration</ButtonLink>
             <ButtonLink href={eventPath(ev, "book-stall")} size="lg" variant="glass" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Book Your School Stall</ButtonLink>
           </div>
         </div>
         <aside aria-label="Register for free entry" className="qform" id="hero-form">
           <div>
-            <p className="qform-title">Register for Free Entry</p>
+            <p className="qform-title">Visitor Registration</p>
             <p className="qform-sub">Discover the right educational opportunities for your child.</p>
           </div>
           <ParentRegistrationForm variant="hero" eventId={ev.id} eventName={ev.name} days={ev.schedule.map((d) => d.label)} />

@@ -4,7 +4,7 @@ import {
   MessageCircle, MessagesSquare, PenLine, Phone, School, Ticket, Trophy, Users,
 } from "lucide-react";
 import type { EventEdition } from "@/lib/types";
-import { cities, eventPath, events, formatInr, getEventsForCity } from "@/data/events";
+import { cities, eventPath, events, basePlusGst, formatInr, getEventsForCity } from "@/data/events";
 import { boards, carnivalHighlights, exhibitorBenefits, faqs as allFaqs, footfallPlan, parentBenefits, schoolCategories, sponsorAudiences, type Faq } from "@/data/content";
 import { site, whatsappLink } from "@/data/site";
 import { ButtonLink, CheckList, ConceptNote, Eyebrow, Photo, SectionHeading } from "./ui";
@@ -36,12 +36,12 @@ export function NationalHero({ ev }: { ev: EventEdition }) {
           </p>
           <p className="hero-chip mt-4"><b>Free Entry</b><span>for families</span><em>10 AM – 6 PM · {ev.classes}</em></p>
           <div className="mt-6 flex flex-wrap gap-3 max-md:grid max-md:grid-cols-2 max-md:gap-2.5">
-            <ButtonLink href="#hero-form" size="lg" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Register for Free</ButtonLink>
+            <ButtonLink href="#hero-form" size="lg" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Visitor Registration</ButtonLink>
             <ButtonLink href={eventPath(ev, "book-stall")} size="lg" variant="glass" className="max-md:!min-h-[48px] max-md:!px-2 max-md:!text-base">Book Your School Stall</ButtonLink>
           </div>
         </div>
         <div className="qform scroll-mt-28" id="hero-form">
-          <h2 className="qform-title">Register for Free Entry</h2>
+          <h2 className="qform-title">Visitor Registration</h2>
           <p className="qform-sub">Discover the right educational opportunities for your child.</p>
           <ParentRegistrationForm variant="hero" eventId={ev.id} eventName={ev.name} days={eventDays(ev)} />
         </div>
@@ -81,7 +81,7 @@ export function StatsBand({ stats, note, marks }: { stats: { value: string; labe
 export function UpcomingExhibition({ ev }: { ev: EventEdition }) {
   const meta = [
     { icon: CalendarDays, k: ev.daysLabel, v: ev.dateLabel },
-    { icon: MapPin, k: ev.venue.name, v: "MG Road, Sanjay Place" },
+    { icon: MapPin, k: ev.venue.name, v: "MG Road, near Hari Parwat Crossing" },
     { icon: Clock, k: "Both days", v: "10 AM – 6 PM" },
   ];
   return (
@@ -102,7 +102,7 @@ export function UpcomingExhibition({ ev }: { ev: EventEdition }) {
           </ul>
           <div className="mt-5"><Countdown startsAt={ev.startsAt} endsAt={ev.endsAt} /></div>
           <div className="mt-6 flex flex-wrap gap-2.5 max-sm:grid max-sm:grid-cols-2">
-            <ButtonLink href={eventPath(ev, "register")} className="max-sm:col-span-2">Register for Free</ButtonLink>
+            <ButtonLink href={eventPath(ev, "register")} className="max-sm:col-span-2">Visitor Registration</ButtonLink>
             <ButtonLink href={eventPath(ev)} variant="outline">View Agra Event</ButtonLink>
             <ButtonLink href={eventPath(ev, "book-stall")} variant="outline">Book a Stall</ButtonLink>
           </div>
@@ -195,7 +195,7 @@ export function CitiesGrid({ heading = true }: { heading?: boolean }) {
 
 export function Audiences({ ev }: { ev: EventEdition }) {
   const items = [
-    { icon: Users, k: "For Parents", t: "Discover schools, explore admissions and register for free.", cta: "Register for Free", href: eventPath(ev, "register") },
+    { icon: Users, k: "For Parents", t: "Discover schools, explore admissions and register for free.", cta: "Visitor Registration", href: eventPath(ev, "register") },
     { icon: School, k: "For Schools", t: "Showcase your institution and connect with prospective parents.", cta: "Exhibit With Us", href: "/exhibit-with-us" },
     { icon: Handshake, k: "For Sponsors", t: "Build meaningful connections with families and education professionals.", cta: "Become a Partner", href: "/sponsorship" },
   ];
@@ -242,7 +242,7 @@ export function WhyParents({ ev }: { ev: EventEdition }) {
               {parentBenefits.map((b) => <Reveal as="li" key={b.title}><b>{b.title}</b><span>{b.text}</span></Reveal>)}
             </ol>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <ButtonLink href={eventPath(ev, "register")}>Register for Free</ButtonLink>
+              <ButtonLink href={eventPath(ev, "register")}>Visitor Registration</ButtonLink>
               <p className="note max-w-[22rem]">Visiting helps you compare schools. Admission decisions rest with each school.</p>
             </div>
           </div>
@@ -255,7 +255,7 @@ export function WhyParents({ ev }: { ev: EventEdition }) {
 /* ─────────────────── School categories (full-bleed split) ─────────────────── */
 
 export function SchoolCategories() {
-  const stages = ["Playgroup & Nursery", "LKG & UKG", "Primary · Class 1–5", "Middle · Class 6–8", "Secondary · Class 9–10", "Senior Secondary · Class 11–12"];
+  const stages = ["Play Group & Nursery", "LKG & UKG", "Primary · Class 1–5", "Middle · Class 6–8", "Secondary · Class 9–10", "Senior Secondary · Class 11–12"];
   const cats = [...schoolCategories.map((c) => ({ label: c.title, href: `/participating-schools?type=${c.slug}` })), ...stages.map((s) => ({ label: s, href: "" }))];
   return (
     <section className="opp" id="categories">
@@ -263,7 +263,7 @@ export function SchoolCategories() {
         <Photo name="daySchool" sizes="(min-width:1000px) 50vw, 100vw" className="-z-10" />
         <Eyebrow light>School Categories</Eyebrow>
         <h2 className="mt-2">Four Kinds of Schools. <span>One Exhibition Floor.</span></h2>
-        <p className="mt-3 max-w-[30rem] text-white/95">Day schools, boarding schools, play schools and preschools, and student hostels — for admissions from Playgroup to Class 12.</p>
+        <p className="mt-3 max-w-[30rem] text-white/95">Day schools, boarding schools, play schools and preschools, and student hostels — for admissions from Play Group to Class 12.</p>
         <div className="mt-5 flex flex-wrap gap-2.5">
           <ButtonLink href="/participating-schools">Participating Schools</ButtonLink>
           <ButtonLink href="/for-parents" variant="glass">For Parents</ButtonLink>
@@ -314,7 +314,7 @@ export function KidsCarnival({ ev, more = true }: { ev: EventEdition; more?: boo
   return (
     <section className="section section-tint" id="carnival">
       <div className="container-site">
-        <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Kids Carnival · Where Learning Meets Fun" title="An Exciting Weekend" accent="for the Entire Family" lead="While you speak with schools, children have a carnival of their own: games, activities, a talent show and a drawing competition." /></Reveal>
+        <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Kids Carnival · Where Learning Meets Fun" title="An Exciting Weekend" accent="for the Entire Family" lead="While you speak with schools, children have a carnival of their own: games, rides and activities, free for visiting families." /></Reveal>
         <div className="collage min-[900px]:!grid-cols-[2fr_1fr] min-[900px]:!grid-rows-[230px_230px]">
           <figure><Photo name="heroCarnival" sizes="(min-width:900px) 66vw, 100vw" className="object-[50%_55%]" /></figure>
           <figure><Photo name="familyFun" sizes="(min-width:900px) 33vw, 50vw" /></figure>
@@ -332,7 +332,7 @@ export function KidsCarnival({ ev, more = true }: { ev: EventEdition; more?: boo
         <p className="swipe-hint">Swipe for more</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-center">
           <p className={`${head} inline-flex items-center gap-2 rounded-md border-l-[3px] border-gold bg-white px-4 py-2 text-[1.15rem] font-bold text-indigo shadow-[var(--shadow-card)]`}><Ticket size={18} aria-hidden className="text-orange" /> Free for visiting families · {ev.timingLabel}</p>
-          <ButtonLink href={eventPath(ev, "register")}>Register for Free</ButtonLink>
+          <ButtonLink href={eventPath(ev, "register")}>Visitor Registration</ButtonLink>
           {more && <ButtonLink href="/kids-carnival" variant="outline">About the Carnival</ButtonLink>}
         </div>
         <ConceptNote className="mt-4 text-center" />
@@ -417,7 +417,7 @@ export function ForSchools({ ev }: { ev: EventEdition }) {
           ); })}
           <li className="flex flex-col justify-center rounded-2xl p-5 text-white" style={{ background: "var(--grad-panel)" }}>
             <p className={`${head} text-[1.35rem] font-bold leading-tight`}>{ev.totalStalls} stalls. Two days in Agra.</p>
-            <p className="mt-1 text-[0.9rem] text-white/85">From {formatInr(40000)} including GST.</p>
+            <p className="mt-1 text-[0.9rem] text-white/85">From {basePlusGst(33898)}, total {formatInr(40000)}.</p>
             <ButtonLink href="/exhibit-with-us" size="sm" className="mt-3 self-start">Exhibit With Us</ButtonLink>
           </li>
         </ul>
@@ -428,31 +428,34 @@ export function ForSchools({ ev }: { ev: EventEdition }) {
 
 /* ─────────────────── Stall packages ─────────────────── */
 
+const priceText = (n: number | null) => (n === null ? "On request" : formatInr(n));
+
 /** Reference-style rate card: headline price, one row per package, inclusions and a CTA strip. */
 export function StallPricing({ ev }: { ev: EventEdition }) {
-  const from = Math.min(...ev.stallPackages.map((p) => p.priceInr));
+  const from = Math.min(...ev.stallPackages.flatMap((p) => (p.priceInr === null ? [] : [p.priceInr])));
   return (
     <section className="section section-tint" id="stall-pricing">
       <div className="container-site">
-        <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Stall Packages · Agra 2027" title="Two Stall Options," accent="GST Included" /></Reveal>
+        <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Stall Packages · Agra 2027" title="Stall Types." accent="Clear Prices." /></Reveal>
         <div className="price">
           <div className="price-main">
             <p className={`${head} text-[1rem] font-bold uppercase tracking-[0.14em] text-indigo`}>Exhibition stall · 2 m × 2 m</p>
-            <p className="price-amount mt-2">{formatInr(from)}</p>
-            <p className="font-bold text-orange-text">including 18% GST</p>
-            <p className="note mt-3">Basic Stall price. Octanorm structure, 2.5 m high.</p>
+            <p className="price-amount mt-2 !text-[clamp(2.4rem,1.6rem+3vw,3.6rem)]">{formatInr(33898)}</p>
+            <p className={`${head} text-[1.35rem] font-bold text-orange-text`}>+ 18% GST</p>
+            <p className={`${head} mt-1 text-[1.5rem] font-bold text-indigo`}>Total {formatInr(from)}</p>
+            <p className="note mt-3">Basic Stall price. Hold your stall with a {formatInr(ev.tokenAmountInr)} token.</p>
           </div>
           <div className="grid content-start gap-2.5">
             {ev.stallPackages.map((p) => (
               <Reveal key={p.id} className="stall-row">
-                <b>{p.name}<small className="block">{p.size} · {p.openSides.toLowerCase()}</small></b>
-                <span className="text-[0.9rem] text-ink-2">Book with {formatInr(p.bookingAmountInr)}</span>
-                <strong>{formatInr(p.priceInr)} <small>incl. GST</small></strong>
+                <b>{p.name}{p.limited && <span className="ml-2 rounded bg-plum px-1.5 py-0.5 align-middle text-[0.68rem] font-bold uppercase tracking-wider text-white">Limited</span>}<small className="block">{p.size} · {p.openSides.toLowerCase()}</small></b>
+                <span className="text-[0.95rem] font-bold text-plum">{p.basePriceInr === null ? p.priceNote : basePlusGst(p.basePriceInr)}</span>
+                <strong>{p.priceInr === null ? priceText(p.priceInr) : <><small>Total</small> {formatInr(p.priceInr)}</>}</strong>
               </Reveal>
             ))}
             <div className="mt-2">
-              <p className={`${head} mb-2 text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Every stall includes</p>
-              <CheckList items={ev.stallInclusions.slice(0, 8)} />
+              <p className={`${head} mb-2 text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Included in every stall</p>
+              <CheckList items={ev.stallInclusions} />
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pt-4 min-[900px]:col-span-2">
@@ -460,7 +463,7 @@ export function StallPricing({ ev }: { ev: EventEdition }) {
               <ButtonLink href={eventPath(ev, "book-stall")}>Book Your School Stall</ButtonLink>
               <ButtonLink href={eventPath(ev, "floor-plan")} variant="outline">View Floor Plan</ButtonLink>
             </div>
-            <p className="note max-w-[30rem] min-[900px]:text-right">Reserve with {formatInr(20000)}. Balance due by {ev.balanceDeadlineLabel}. {ev.totalStalls} stalls in total; fascia and backdrop branding are chargeable extras.</p>
+            <p className="note max-w-[30rem] min-[900px]:text-right">Hold a stall for 7 days with a {formatInr(ev.tokenAmountInr)} token. Every payment must be complete by {ev.balanceDeadlineLabel}. Only {ev.totalStalls} stalls in total, first come, first served.</p>
           </div>
         </div>
       </div>
@@ -475,16 +478,21 @@ export function StallPackages({ ev }: { ev: EventEdition }) {
         {ev.stallPackages.map((p) => (
           <Reveal key={p.id} className="overflow-hidden rounded-xl border-t-[5px] border-orange bg-white shadow-[var(--shadow-lg)]">
             <div className="grid sm:grid-cols-[1fr_1.1fr]">
-              <div className="p-4" style={{ background: "linear-gradient(160deg,#fff6f1,#f8eef5)" }}><StallIllustration type={p.id} /></div>
+              <div className="grid place-items-center p-4" style={{ background: "linear-gradient(160deg,#fff6f1,#f8eef5)" }}>
+                {p.id === "basic" || p.id === "corner" ? <StallIllustration type={p.id} /> : (
+                  <p className={`${head} px-3 text-center text-[1.5rem] font-bold uppercase leading-tight tracking-[0.04em] text-plum`}>{p.id === "double" ? <>4 m × 2 m<span className="mt-1 block text-[0.95rem] tracking-[0.1em] text-indigo">Two basic stalls joined</span></> : <>Your size.<span className="block">Your design.</span></>}</p>
+                )}
+              </div>
               <div className="p-6">
-                <p className={`${head} text-[0.9rem] font-bold uppercase tracking-[0.14em] text-orange-text`}>{p.openSides}</p>
+                <p className={`${head} text-[0.9rem] font-bold uppercase tracking-[0.14em] text-orange-text`}>{p.openSides}{p.limited ? " · Limited" : ""}</p>
                 <h3 className="text-3xl">{p.name}</h3>
-                <p className={`${head} mt-2 text-5xl font-bold leading-none text-plum`}>{formatInr(p.priceInr)}</p>
-                <p className="text-sm font-bold text-orange-text">{p.gstNote}</p>
+                <p className={`${head} mt-2 text-[2.5rem] font-bold leading-none text-plum max-sm:text-4xl`}>{p.basePriceInr === null ? "Price on request" : formatInr(p.basePriceInr)}{p.basePriceInr !== null && <span className="ml-2 text-[1.25rem] text-orange-text">+ 18% GST</span>}</p>
+                <p className={`${head} mt-1 text-[1.2rem] font-bold text-indigo`}>{p.priceInr === null ? p.priceNote : `Total ${formatInr(p.priceInr)}`}</p>
                 <dl className="mt-4 space-y-1.5 text-sm">
-                  <div className="flex justify-between gap-3 border-b border-line pb-1.5"><dt className="text-ink-2">Size</dt><dd className="font-semibold text-indigo">{p.size} · {p.height} high</dd></div>
-                  <div className="flex justify-between gap-3 border-b border-line pb-1.5"><dt className="text-ink-2">Booking amount</dt><dd className="font-semibold text-indigo">{formatInr(p.bookingAmountInr)}</dd></div>
-                  <div className="flex justify-between gap-3"><dt className="text-ink-2">Balance by {ev.balanceDeadlineLabel}</dt><dd className="font-semibold text-indigo">{formatInr(p.balanceInr)}</dd></div>
+                  <div className="flex justify-between gap-3 border-b border-line pb-1.5"><dt className="text-ink-2">Size</dt><dd className="font-semibold text-indigo">{p.size}</dd></div>
+                  {p.bookingAmountInr !== null && <div className="flex justify-between gap-3 border-b border-line pb-1.5"><dt className="text-ink-2">Token to hold the stall</dt><dd className="font-semibold text-indigo">{formatInr(p.bookingAmountInr)}</dd></div>}
+                  {p.balanceInr !== null ? <div className="flex justify-between gap-3"><dt className="text-ink-2">Balance within 7 days</dt><dd className="font-semibold text-indigo">{formatInr(p.balanceInr)}</dd></div>
+                    : <div className="flex justify-between gap-3"><dt className="text-ink-2">Quotation</dt><dd className="font-semibold text-indigo">From the organiser</dd></div>}
                 </dl>
                 <ButtonLink href={`${eventPath(ev, "book-stall")}?package=${p.id}`} block className="mt-5">Enquire for a {p.name}</ButtonLink>
               </div>
@@ -492,22 +500,26 @@ export function StallPackages({ ev }: { ev: EventEdition }) {
           </Reveal>
         ))}
       </div>
-      <p className="note mt-3 text-center">Diagrams show the stall structure, one table and two chairs. Fascia and backdrop branding are chargeable extras and are not shown.</p>
+      <p className="note mt-3 text-center">Diagrams are illustrative. The inside of the stall is customised and fabricated by the exhibitor; the organiser provides the fascia name board.</p>
     </div>
   );
 }
 
 export function StallInclusions({ ev }: { ev: EventEdition }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+    <div className="grid gap-6 lg:grid-cols-3">
       <div className="card p-6 md:p-8">
-        <h3 className={`${head} text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Every stall includes</h3>
+        <h3 className={`${head} text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Included in every stall</h3>
         <div className="mt-4"><CheckList items={ev.stallInclusions} /></div>
       </div>
+      <div className="card p-6 md:p-8">
+        <h3 className={`${head} text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Also included for every school</h3>
+        <div className="mt-4"><CheckList items={ev.schoolInclusions} /></div>
+      </div>
       <div className="dash-box !p-6 md:!p-8">
-        <h3 className={`${head} text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Chargeable extras</h3>
+        <h3 className={`${head} text-[1rem] font-bold uppercase tracking-[0.12em] text-indigo`}>Chargeable extras on demand</h3>
         <ul className="dots mt-4 grid gap-2">{ev.chargeableExtras.map((x) => <li key={x}>{x}</li>)}</ul>
-        <p className="note mt-4">Ask the organiser for a quote for any extras when you enquire.</p>
+        <p className="note mt-4">Charged as per requirement. Quote on request.</p>
       </div>
     </div>
   );
@@ -520,18 +532,18 @@ export function Awards({ more = true }: { more?: boolean }) {
   const day2 = ev.schedule[1]?.dateLabel ?? "Day 2";
   const gold = { background: "linear-gradient(135deg,#f3e2a9 0%,#c6a14b 55%,#a9842f 100%)" };
   const steps: [string, string][] = [
-    ["Exhibit at the expo", "Every stall booking includes a School Excellence Awards nomination."],
-    ["Your school is nominated", "Participating schools can be nominated for the awards."],
-    ["Awards on Day 2", `Presented on the exhibition stage on ${day2}.`],
+    ["Awards", "Presented on the exhibition stage on Day 2."],
+    ["Prizes", "Given out during the closing ceremony."],
+    ["Grand lucky draw", "For parents who collected 5 School Passport stamps."],
   ];
   return (
     <section className="on-dark relative isolate overflow-hidden text-white" id="awards" style={{ background: "radial-gradient(55% 70% at 82% 40%, rgba(198,161,75,.30), transparent 62%), radial-gradient(40% 55% at 0% 100%, rgba(143,29,109,.45), transparent 65%), linear-gradient(135deg,#17122b 0%,#231b47 55%,#3a1a4a 100%)" }}>
       <span aria-hidden className="gold-hair absolute inset-x-0 top-0 block" />
       <div className="container-site grid items-center gap-10 py-[clamp(3rem,2.2rem+3.6vw,5.5rem)] min-[980px]:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] min-[980px]:gap-14">
         <div>
-          <p className={`${head} inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.9rem] font-bold uppercase tracking-[0.14em] text-[#2a2140]`} style={gold}><Trophy size={15} aria-hidden />School Excellence Awards {ev.year}</p>
-          <h2 className="mt-4 text-[clamp(2.2rem,1.6rem+3vw,4rem)] uppercase leading-[0.96] !text-white">Honouring Schools <span className="block bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#f3e2a9,#d9b866 45%,#f07a3f)" }}>That Shape Tomorrow.</span></h2>
-          <p className="mt-4 max-w-[36rem] text-[clamp(1rem,.95rem+.3vw,1.15rem)] text-white/90">On Day 2, the exhibition stage becomes an awards ceremony. The School Excellence Awards recognise educational institutions taking part in the Agra edition.</p>
+          <p className={`${head} inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[0.9rem] font-bold uppercase tracking-[0.14em] text-[#2a2140]`} style={gold}><Trophy size={15} aria-hidden />Day 2 Closing Ceremony</p>
+          <h2 className="mt-4 text-[clamp(2.2rem,1.6rem+3vw,4rem)] uppercase leading-[0.96] !text-white">Awards, Prizes <span className="block bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg,#f3e2a9,#d9b866 45%,#f07a3f)" }}>&amp; Lucky Draw.</span></h2>
+          <p className="mt-4 max-w-[36rem] text-[clamp(1rem,.95rem+.3vw,1.15rem)] text-white/90">The expo closes on Sunday evening with awards, prizes and the grand lucky draw, from 5:30 PM to 7:00 PM on the exhibition stage.</p>
           <ol className="mt-7 grid gap-3 sm:grid-cols-3">
             {steps.map(([t, d], i) => (
               <Reveal as="li" key={t} className="relative rounded-xl bg-white/[0.06] p-4 shadow-[inset_0_0_0_1px_rgba(232,212,156,.28)] backdrop-blur-sm">
@@ -542,10 +554,10 @@ export function Awards({ more = true }: { more?: boolean }) {
             ))}
           </ol>
           <div className="mt-7 flex flex-wrap gap-2.5">
-            <ButtonLink href="/exhibit-with-us#enquire" size="lg">Nominate Your School</ButtonLink>
-            {more && <ButtonLink href="/school-excellence-awards" size="lg" variant="glass">About the Awards</ButtonLink>}
+            <ButtonLink href="/exhibit-with-us#enquire" size="lg">Book Your School Stall</ButtonLink>
+            {more && <ButtonLink href="/school-excellence-awards" size="lg" variant="glass">About the Ceremony</ButtonLink>}
           </div>
-          <p className="mt-4 max-w-[36rem] text-[0.8125rem] text-white/70">Award categories and the selection process will be published by the organiser. A nomination does not guarantee an award.</p>
+          <p className="mt-4 max-w-[36rem] text-[0.8125rem] text-white/70">Award categories, prizes and the selection process will be announced by the organiser. Entering the lucky draw does not guarantee a prize.</p>
         </div>
         <Reveal className="relative mx-auto w-full max-w-[420px] max-[979px]:max-w-[340px]">
           <span aria-hidden className="absolute -inset-6 -z-10 rounded-full bg-[#c6a14b]/25 blur-3xl" />
@@ -554,51 +566,16 @@ export function Awards({ more = true }: { more?: boolean }) {
               <Photo name="awards" sizes="(min-width:980px) 420px, 340px" className="object-[50%_35%]" />
               <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/5" style={{ background: "linear-gradient(0deg, rgba(15,12,34,.92), transparent)" }} />
               <p className="absolute inset-x-0 bottom-0 p-5 text-center">
-                <span className={`${head} block text-[0.85rem] font-bold uppercase tracking-[0.2em] text-gold-lt`}>Awards Ceremony</span>
+                <span className={`${head} block text-[0.85rem] font-bold uppercase tracking-[0.2em] text-gold-lt`}>5:30 PM – 7:00 PM</span>
                 <span className={`${head} mt-0.5 block text-[1.5rem] font-bold leading-tight text-white`}>{day2}</span>
                 <span className="block text-[0.875rem] text-white/80">{ev.venue.name}</span>
               </p>
             </div>
           </div>
-          <p className="absolute -left-3 top-6 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[0.8125rem] font-bold leading-tight text-indigo shadow-[var(--shadow-lg)] max-sm:left-2"><Award size={18} aria-hidden className="text-orange" /><span>Nomination included<br />with every stall</span></p>
           <p className="mt-2.5 text-center text-[0.72rem] text-white/60">Concept visual, not the actual trophy</p>
         </Reveal>
       </div>
       <span aria-hidden className="gold-hair absolute inset-x-0 bottom-0 block" />
-    </section>
-  );
-}
-
-/* ─────────────────── Principals' Networking Lunch ─────────────────── */
-
-export function Networking() {
-  const points = [
-    ["Meet school leaders", "School owners and principals from participating institutions."],
-    ["Exchange ideas", "Conversations with institutional leaders over lunch."],
-    ["Included with every stall", "Each exhibiting school receives an invitation."],
-    ["Day 1 of the exhibition", "Saturday, 30 January 2027, at the venue."],
-  ];
-  return (
-    <section className="section" id="networking">
-      <div className="container-site grid items-center gap-9 min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[960px]:gap-14">
-        <Reveal className="frame">
-          <div className="photo aspect-[4/3]"><Photo name="networking" /></div>
-          <div className="badge"><b>Day 1</b><span>Principals&rsquo;<br />Networking Lunch</span></div>
-        </Reveal>
-        <div>
-          <SectionHeading eyebrow="Principals' Networking Lunch" title="Meaningful Conversations." accent="Stronger Education Networks." />
-          <p className="lede mt-3">The Principals&rsquo; Networking Lunch on Day 1 brings together school owners, principals and institutional leaders.</p>
-          <ul className="mb-6 mt-5 grid gap-x-5 gap-y-3.5 sm:grid-cols-2">
-            {points.map(([t, d]) => (
-              <li key={t} className="flex items-start gap-2.5">
-                <Check aria-hidden className="mt-0.5 h-7 w-7 shrink-0 rounded-full bg-orange p-1.5 text-white" />
-                <p><b className={`${head} block text-[1.15rem] leading-tight text-indigo`}>{t}</b><span className="text-[0.9rem] text-ink-2">{d}</span></p>
-              </li>
-            ))}
-          </ul>
-          <ButtonLink href="/exhibit-with-us">Exhibit With Us</ButtonLink>
-        </div>
-      </div>
     </section>
   );
 }
@@ -638,21 +615,28 @@ export function Programme({ ev, heading = true }: { ev: EventEdition; heading?: 
   return (
     <section className="section section-tint" id="schedule">
       <div className="container-site">
-        {heading && <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Event Schedule" title="Two Days," accent="One Full Programme" /></Reveal>}
+        {heading && <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Event Schedule" title="Two Days," accent="One Hall" /></Reveal>}
         <ul className="swipe grid gap-4 md:grid-cols-3">
           {ev.schedule.map((d) => (
             <Reveal as="li" key={d.id} className="day">
               <p className="day-head"><span className="text-[1.3rem] uppercase tracking-[0.04em]">{d.label}</span><span className="text-[0.95rem] font-semibold">{d.dateLabel}</span></p>
-              <div className="p-[1.1rem]"><p className="day-theme">{d.theme}</p><ul className="dots mt-2.5 grid gap-1.5">{d.items.map((x) => <li key={x}>{x}</li>)}</ul></div>
+              <div className="p-[1.1rem]">
+                <p className="day-theme">{d.theme}</p>
+                <dl className="mt-2.5 grid gap-1.5 text-[0.95rem]">
+                  {(d.timings ?? d.items.map((x) => [x, ""] as [string, string])).map(([what, when]) => (
+                    <div key={what} className="flex items-baseline justify-between gap-3 border-b border-line/70 pb-1.5 last:border-0"><dt className="text-ink">{what}</dt><dd className="shrink-0 whitespace-nowrap font-bold text-indigo">{when}</dd></div>
+                  ))}
+                </dl>
+              </div>
             </Reveal>
           ))}
           <Reveal as="li" className="day">
             <p className="day-head"><span className="text-[1.3rem] uppercase tracking-[0.04em]">Both Days</span><span className="text-[0.95rem] font-semibold">10 AM – 6 PM</span></p>
-            <div className="p-[1.1rem]"><p className="day-theme">Explore &amp; Enjoy</p><ul className="dots mt-2.5 grid gap-1.5"><li>School stalls open for admission enquiries</li><li>Free Kids Carnival</li><li>School Passport stamp collection</li></ul></div>
+            <div className="p-[1.1rem]"><p className="day-theme">Explore &amp; Enjoy</p><ul className="dots mt-2.5 grid gap-1.5"><li>School stalls open for admission enquiries</li><li>Free Kids Carnival: games, rides and activities</li><li>School Passport stamp collection</li></ul></div>
           </Reveal>
         </ul>
         <p className="swipe-hint">Swipe for more</p>
-        <p className="note mt-5 text-center">Kids Carnival: {ev.timingLabel}. Indicative programme; session timings will be announced by the organiser.</p>
+        <p className="note mt-5 text-center">Kids Carnival: open 10 AM to 6 PM both days, free for visiting families. Timings are as per the event brochure and may change.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2.5">
           <ButtonLink href={eventPath(ev, "schedule")} variant="outline">Full Schedule</ButtonLink>
           <a href={`/api/calendar?event=${ev.id}`} className="btn btn-outline">Add to Calendar</a>
@@ -741,7 +725,7 @@ export function FaqSection({ groups, limit, title = "Questions,", accent = "Answ
 
 export function FinalCta({ ev }: { ev: EventEdition }) {
   const paths = [
-    { icon: Ticket, t: "Register for Free", d: "Free entry for families, both days.", href: eventPath(ev, "register") },
+    { icon: Ticket, t: "Visitor Registration", d: "Free entry for families, both days.", href: eventPath(ev, "register") },
     { icon: LayoutGrid, t: "Book Your School Stall", d: `From ${formatInr(40000)} including GST.`, href: eventPath(ev, "book-stall") },
     { icon: Handshake, t: "Become a Sponsorship Partner", d: "Options shared on request.", href: "/sponsorship" },
   ];
@@ -785,7 +769,7 @@ export function FootfallPlan() {
     <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
       <div>
         <SectionHeading eyebrow="Parent Footfall Strategy" title="How We Plan to" accent="Bring Parents In" />
-        <p className="lede mt-3">The organiser&rsquo;s marketing plan for the Agra edition combines online registration campaigns with on-ground visibility across the city. The target is 2,000+ family registrations.</p>
+        <p className="lede mt-3">The organiser&rsquo;s marketing plan for the Agra edition combines online registration campaigns with on-ground visibility across the city. The target is approximately 1,000+ registered families across the two days. Every visitor registers free at entry.</p>
         <p className="trust mt-4 text-[0.875rem]">These are planned activities and a registration target, not completed campaigns or guaranteed footfall.</p>
       </div>
       <ol className="dash-box reasons">

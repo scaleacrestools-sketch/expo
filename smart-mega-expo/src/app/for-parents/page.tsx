@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <>
       <PageHero eyebrow="For Parents" title="Meet the Schools." accent="Then Decide." lead="One visit, many schools, and a free carnival for the children. Entry is free for visiting families." image="counselling" crumbs={[{ label: "For Parents" }]}>
-        <ButtonLink href={eventPath(ev, "register")} size="lg">Register for Free</ButtonLink>
+        <ButtonLink href={eventPath(ev, "register")} size="lg">Visitor Registration</ButtonLink>
         <ButtonLink href="/participating-schools" size="lg" variant="glass">Participating Schools</ButtonLink>
       </PageHero>
       <WhyParents ev={ev} />

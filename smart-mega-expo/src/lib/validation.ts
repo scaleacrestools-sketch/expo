@@ -9,7 +9,7 @@ const attribution = z.record(z.string(), z.string().max(300)).optional();
 /** Honeypot: real users leave it empty. */
 const hp = z.string().max(0).optional();
 
-export const CLASS_OPTIONS = ["Playgroup / Nursery", "LKG / UKG", "Class 1–5", "Class 6–8", "Class 9–10", "Class 11–12"] as const;
+export const CLASS_OPTIONS = ["Play Group / Nursery", "LKG / UKG", "Class 1–5", "Class 6–8", "Class 9–10", "Class 11–12"] as const;
 export const SCHOOL_TYPE_OPTIONS = ["Day school", "Boarding school", "Play school / Preschool", "Student hostel", "Not sure yet"] as const;
 export const INSTITUTION_TYPES = ["Day school", "Boarding school", "Play school / Preschool", "Student hostel", "Other education institution"] as const;
 export const SPONSOR_CATEGORIES = ["EdTech", "Interactive smart boards", "School furniture", "Education publishing", "School technology", "Uniforms", "Children's learning brand", "Educational services", "Family-oriented business", "Other"] as const;
@@ -45,7 +45,7 @@ export const exhibitorLeadSchema = z.object({
   institutionType: z.enum(INSTITUTION_TYPES, { message: "Please choose an institution type." }),
   city: text(80).min(2, "Please enter your city."),
   preferredCity: text(40).min(2, "Please choose an exhibition city."),
-  stallPackage: z.enum(["basic", "corner", "guidance"], { message: "Please choose a stall option." }),
+  stallPackage: z.enum(["basic", "corner", "double", "custom", "guidance"], { message: "Please choose a stall option." }),
   stallCount: z.coerce.number().int().min(1).max(10).default(1),
   preferredStall: z.coerce.number().int().min(1).max(500).optional().or(z.literal("").transform(() => undefined)),
   requirements: text(1000).optional(),

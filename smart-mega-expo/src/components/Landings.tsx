@@ -1,7 +1,7 @@
 import { Download, MessageCircle, Phone } from "lucide-react";
 import type { EventEdition } from "@/lib/types";
 import { eventPath, formatInr, stallLayouts } from "@/data/events";
-import { exhibitorBenefits, faqs, sponsorAudiences } from "@/data/content";
+import { exhibitorBenefits, whoShouldExhibit, faqs, sponsorAudiences } from "@/data/content";
 import { whatsappLink } from "@/data/site";
 import { ButtonLink, CheckList, Eyebrow, Photo, SectionHeading } from "./ui";
 import { Reveal } from "./Reveal";
@@ -9,29 +9,29 @@ import { FloorPlan } from "./FloorPlan";
 import { TrackedLink } from "./TrackedLink";
 import { ExhibitorLeadForm } from "./forms/ExhibitorLeadForm";
 import { SponsorForm } from "./forms/SponsorForm";
-import { Awards, FaqList, FootfallPlan, Networking, Passport, StallInclusions, StallPackages, StatsBand } from "./sections";
+import { Awards, FaqList, FootfallPlan, Passport, StallInclusions, StallPackages, StatsBand } from "./sections";
 
 const WA_STALL = "Hello, I would like to enquire about booking a stall at the Smart Mega School Admission Expo 2027, Agra.";
 
-export function ExhibitorLeadSection({ ev, defaultStall, defaultPackage }: { ev: EventEdition; defaultStall?: number; defaultPackage?: "basic" | "corner" }) {
+export function ExhibitorLeadSection({ ev, defaultStall, defaultPackage }: { ev: EventEdition; defaultStall?: number; defaultPackage?: "basic" | "corner" | "double" | "custom" }) {
   return (
     <section className="vr" id="enquire">
       <div className="container-site vr-grid">
         <div className="vr-intro max-md:!min-h-[280px]">
           <Photo name="exhibitorStall" sizes="(min-width:960px) 50vw, 100vw" className="object-[40%_35%]" />
           <div className="vr-copy">
-            <Eyebrow light>Exhibitor Enquiry</Eyebrow>
-            <h2 className="vr-title">Enquire for a Stall</h2>
-            <p className="max-w-[34rem] text-white/95">Every stall includes an Octanorm structure, one table, two chairs, a power point and two exhibitor passes.</p>
-            <p className="mt-3 flex items-baseline gap-2.5"><b className="font-[family-name:var(--font-head)] text-[clamp(2rem,1.6rem+1.4vw,2.6rem)] leading-none">{formatInr(40000)}</b><span className="text-[0.9rem] text-white/85">Basic Stall · incl. GST</span></p>
+            <Eyebrow light>For Schools</Eyebrow>
+            <h2 className="vr-title">School Exhibitor Booking Form</h2>
+            <p className="max-w-[34rem] text-white/95">Every stall includes a 2 m × 2 m Octanorm structure, a fascia name board with your school name, 1 table, 4 chairs, 2 spotlights and a power socket.</p>
+            <p className="mt-3 flex items-baseline gap-2.5"><b className="font-[family-name:var(--font-head)] text-[clamp(1.8rem,1.5rem+1.2vw,2.4rem)] leading-none">{formatInr(33898)}</b><span className="text-[0.9rem] text-white/90">+ 18% GST · Total {formatInr(40000)} · Basic Stall</span></p>
             <ul className="mt-4 flex flex-wrap gap-1.5">
-              <li className="chip chip-hl">Reserve with {formatInr(20000)}</li><li className="chip">{ev.dateLabel}</li><li className="chip">{ev.venue.name}</li>
+              <li className="chip chip-hl">Hold with a {formatInr(ev.tokenAmountInr)} token</li><li className="chip">{ev.dateLabel}</li><li className="chip">{ev.venue.name}</li>
             </ul>
             <TrackedLink href={`tel:${ev.contact.phoneE164}`} event="phone_clicked" placement="exhibitor_form" className="mt-4 inline-flex items-center gap-2 text-[0.95rem] font-semibold hover:text-[#ffc3a3]"><Phone size={16} aria-hidden />{ev.contact.phoneDisplay} · {ev.contact.person}</TrackedLink>
           </div>
         </div>
         <div className="form-card">
-          <h3 className="text-[1.6rem]">Exhibitor Stall Enquiry</h3>
+          <h3 className="text-[1.6rem]">School Exhibitor Booking Form</h3>
           <p className="mb-4 mt-0.5 text-[0.9375rem] text-ink-2">Share your details and the organiser&rsquo;s team will call you back with availability.</p>
           <ExhibitorLeadForm eventId={ev.id} defaultStall={defaultStall} defaultPackage={defaultPackage} />
         </div>
@@ -43,15 +43,15 @@ export function ExhibitorLeadSection({ ev, defaultStall, defaultPackage }: { ev:
 /** Sections 2–17 of the exhibitor landing page; the hero is supplied by the page. */
 export function ExhibitorLanding({ ev }: { ev: EventEdition }) {
   const steps = [
-    ["Enquire", "Send the form, call or WhatsApp. The team confirms availability."],
-    ["Reserve", `Pay the ${formatInr(20000)} booking amount to confirm your booking.`],
-    ["Complete", `Pay the balance by ${ev.balanceDeadlineLabel}. Your final stall position is allocated on full payment.`],
-    ["Exhibit", `Set up and meet families on ${ev.dateLabel}.`],
+    ["Fill the booking form", "Fill out the form on this website to book your stall."],
+    [`Pay ${formatInr(ev.tokenAmountInr)} as token money`, "Your stall is held for 7 days once the token amount is received."],
+    ["Pay the balance within 7 days", `Or pay the full amount at booking. Every payment must be complete by ${ev.balanceDeadlineLabel}.`],
+    ["Get your stall number and exhibitor kit", "Stall numbers are allotted on full payment, first come, first served."],
   ];
   return (
     <>
-      <StatsBand note="The family figure is the organiser's registration target, not confirmed attendance. 50 is the total number of stalls, not confirmed exhibitors."
-        stats={[{ value: ev.familyRegistrationTarget, label: "Family registration target" }, { value: String(ev.totalStalls), label: "Total exhibition stalls" }, { value: "2 days", label: ev.daysLabel }, { value: formatInr(40000), label: "Stalls from, incl. GST" }]} />
+      <StatsBand note="The family figure is the organiser's approximate registration target across the two days, not confirmed attendance. 50 is the total number of stalls, not confirmed exhibitors."
+        stats={[{ value: ev.familyRegistrationTarget, label: "Registered families target" }, { value: String(ev.totalStalls), label: "Total exhibition stalls" }, { value: "2 days", label: ev.daysLabel }, { value: formatInr(33898), label: "Stalls from, + 18% GST (total ₹40,000)" }]} />
 
       <section className="section section-tint">
         <div className="container-site">
@@ -62,7 +62,7 @@ export function ExhibitorLanding({ ev }: { ev: EventEdition }) {
               <ol className="reasons">
                 {exhibitorBenefits.map((b) => <Reveal as="li" key={b.title}><b>{b.title}</b><span>{b.text}</span></Reveal>)}
               </ol>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><ButtonLink href="#enquire">Enquire for a Stall</ButtonLink><p className="note">{formatInr(40000)} Basic · {formatInr(45000)} Corner, GST included</p></div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><ButtonLink href="#enquire">Enquire for a Stall</ButtonLink><p className="note">Basic {formatInr(33898)} + 18% GST (total {formatInr(40000)}) · Premium {formatInr(38136)} + 18% GST (total {formatInr(45000)})</p></div>
             </div>
           </div>
         </div>
@@ -99,19 +99,28 @@ export function ExhibitorLanding({ ev }: { ev: EventEdition }) {
         </div>
       </section>
 
+      <section className="section" id="who-should-exhibit">
+        <div className="container-site">
+          <Reveal className="mb-[clamp(1.6rem,1.3rem+1.2vw,2.4rem)]"><SectionHeading center eyebrow="Exhibitor Categories" title="Who Should" accent="Exhibit?" /></Reveal>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {whoShouldExhibit.map((w) => <Reveal as="li" key={w.title} className="icard"><h3 className="!mt-0">{w.title}</h3><p>{w.text}</p></Reveal>)}
+          </ul>
+          <p className="trust mx-auto mt-6 max-w-3xl text-center text-[0.9rem]"><b className="text-indigo">Perfect timing.</b> Most parents choose a school for the new session between January and March. The expo opens that window.</p>
+        </div>
+      </section>
+
       <section className="section" id="floor-plan">
         <div className="container-site">
-          <SectionHeading eyebrow="Layout Plan" title="Interactive" accent="Floor Plan" lead="An indicative layout of the 50 stalls, zones, stage and Kids Carnival exit. Final positions are confirmed by the organiser." />
+          <SectionHeading eyebrow="Layout Plan" title="Interactive" accent="Floor Plan" lead="Basic and Premium stalls of 2 m × 2 m, the stage and common meeting area, the gaming zone and the registration desk. Stall numbers are allotted on full payment, first come, first served." />
           <div className="mt-8"><FloorPlan eventId={ev.id} stalls={stallLayouts[ev.id] ?? []} packages={ev.stallPackages} enquireHref={eventPath(ev, "book-stall")} approved={ev.floorPlanApproved} /></div>
         </div>
       </section>
 
-      <Networking />
       <Awards />
 
       <section className="section section-tint" id="booking">
         <div className="container-site">
-          <SectionHeading center eyebrow="Booking Procedure" title="From Enquiry to" accent="Exhibition Day" />
+          <SectionHeading center eyebrow="Book Your Stall" title="4 Simple" accent="Steps" />
           <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(([t, d], i) => (
               <Reveal as="li" key={t} className="icard">
@@ -155,8 +164,8 @@ export function SponsorshipLanding({ ev, cityName }: { ev: EventEdition; cityNam
           <Reveal>
             <SectionHeading eyebrow="Why Partner" title="Two Audiences," accent="One Room" />
             <p className="lede mt-3">The exhibition brings together families making schooling decisions and the school owners and principals who serve them. For an education brand that is two audiences in one weekend: the people who use your product, and the people who buy it.</p>
-            <div className="mt-5"><CheckList columns={1} items={["A dedicated sponsor zone on the exhibition floor", "School leaders at the Principals' Networking Lunch", "Families visiting across both days, with a free Kids Carnival"]} /></div>
-            <p className="mt-4 text-sm text-ink-2">The {cityName} edition targets {ev.familyRegistrationTarget} family registrations. This is a target, not guaranteed footfall.</p>
+            <div className="mt-5"><CheckList columns={1} items={["School owners and principals exhibiting in the same hall", "Families visiting across both days, with a free Kids Carnival", "A stage and common meeting area on the exhibition floor"]} /></div>
+            <p className="mt-4 text-sm text-ink-2">The {cityName} edition targets approximately {ev.familyRegistrationTarget} registered families. This is a target, not guaranteed footfall.</p>
           </Reveal>
         </div>
       </section>

@@ -2,8 +2,8 @@
 
 /**
  * Isometric stall drawing built from the brochure spec: 2 m × 2 m footprint, 2.5 m high,
- * one table, two chairs. Basic = one open front; corner = two open sides.
- * No fascia or backdrop branding is drawn because those are chargeable extras.
+ * one table, chairs. Basic = one open front; corner = two open sides.
+ * Backdrop branding is not drawn because it is a chargeable extra.
  */
 export function StallIllustration({ type }: { type: "basic" | "corner" }) {
   // isometric projection helpers (unit = 1 m)
@@ -12,7 +12,7 @@ export function StallIllustration({ type }: { type: "basic" | "corner" }) {
   const poly = (pts: [number, number, number][]) => pts.map((q) => p(...q)).join(" ");
   const H = 2.5;
   return (
-    <svg viewBox="0 0 400 380" role="img" aria-label={type === "basic" ? "Diagram of a basic stall: 2 metres by 2 metres, 2.5 metres high, open at the front, with one table and two chairs" : "Diagram of a corner stall: 2 metres by 2 metres, 2.5 metres high, open on two sides, with one table and two chairs"} className="h-auto w-full">
+    <svg viewBox="0 0 400 380" role="img" aria-label={type === "basic" ? "Diagram of a basic stall: 2 metres by 2 metres, 2.5 metres high, open at the front, with one table and chairs" : "Diagram of a premium stall: 2 metres by 2 metres, 2.5 metres high, open on two sides, with one table and chairs"} className="h-auto w-full">
       {/* floor */}
       <polygon points={poly([[0, 0, 0], [2, 0, 0], [2, 2, 0], [0, 2, 0]])} fill="#dfe5f3" stroke="#36315f" strokeWidth="1.5" />
       {/* back wall (x=0 plane) */}
@@ -35,7 +35,7 @@ export function StallIllustration({ type }: { type: "basic" | "corner" }) {
       <polygon points={poly([[0.9, 0.5, 0.75], [1.5, 0.5, 0.75], [1.5, 1.5, 0.75], [0.9, 1.5, 0.75]])} fill="#f07a3f" stroke="#36315f" strokeWidth="1.2" />
       <polygon points={poly([[1.5, 0.5, 0.75], [1.5, 1.5, 0.75], [1.5, 1.5, 0], [1.5, 0.5, 0]])} fill="#f2c100" stroke="#36315f" strokeWidth="1.2" />
       <polygon points={poly([[0.9, 1.5, 0.75], [1.5, 1.5, 0.75], [1.5, 1.5, 0], [0.9, 1.5, 0]])} fill="#e0b300" stroke="#36315f" strokeWidth="1.2" />
-      {/* two chairs behind the table */}
+      {/* chairs behind the table */}
       {[0.62, 1.38].map((y) => (
         <g key={y} fill="#8f1d6d" stroke="#4b325f" strokeWidth="1">
           <polygon points={poly([[0.35, y - 0.2, 0.45], [0.7, y - 0.2, 0.45], [0.7, y + 0.2, 0.45], [0.35, y + 0.2, 0.45]])} />
