@@ -83,8 +83,9 @@ export default function Home() {
             <div className="h-intro__link"><ArrowLink href="/about-us">About Smart Vision</ArrowLink></div>
           </div>
         </div>
-        <figure className="h-intro__image" data-reveal="image-soft">
-          <Picture image={team} sizes="100vw" />
+        <figure className="h-wrap h-intro__image" data-reveal="image-soft">
+          <Picture image={team} sizes="(min-width: 900px) 58vw, 100vw" />
+          <figcaption>The Smart Vision team</figcaption>
         </figure>
       </section>
 

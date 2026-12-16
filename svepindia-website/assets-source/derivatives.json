@@ -1,200 +1,228 @@
 {
-  "hero/conference-stage": {
-    "w": 4317,
-    "h": 1475,
-    "widths": [
-      768,
-      1280,
-      1920,
-      2560
-    ]
-  },
-  "hero/smart-vision-team": {
-    "w": 5834,
-    "h": 1750,
-    "widths": [
-      768,
-      1280,
-      1920,
-      2560
-    ]
-  },
-  "services/wedding-mandap": {
-    "w": 4668,
-    "h": 1400,
-    "widths": [
-      768,
-      1280,
-      1920
-    ]
-  },
-  "events/smart-franchise-expo-noida-2024": {
-    "w": 1728,
-    "h": 527,
-    "widths": [
-      768,
-      1280,
-      1728
-    ]
-  },
-  "gallery/awards-ceremony-smart-vision": {
-    "w": 1600,
-    "h": 1066,
-    "widths": [
-      480,
-      960,
-      1600
-    ]
-  },
-  "gallery/audience-seminar": {
-    "w": 1600,
-    "h": 1066,
-    "widths": [
-      480,
-      960,
-      1600
-    ]
-  },
-  "gallery/business-meet-banquet": {
-    "w": 1024,
-    "h": 683,
-    "widths": [
-      480,
-      960,
-      1024
-    ]
-  },
-  "gallery/mp-products-lamp-lighting": {
-    "w": 1024,
-    "h": 683,
-    "widths": [
-      480,
-      960,
-      1024
-    ]
-  },
-  "gallery/district-training-camp": {
-    "w": 1040,
-    "h": 692,
-    "widths": [
-      480,
-      960,
-      1040
-    ]
-  },
-  "gallery/busy-partner-connect-stage": {
-    "w": 1280,
-    "h": 853,
-    "widths": [
-      480,
-      960,
-      1280
-    ]
-  },
-  "gallery/busy-partner-connect-group": {
-    "w": 1280,
-    "h": 853,
-    "widths": [
-      480,
-      960,
-      1280
-    ]
-  },
-  "gallery/smart-vision-team-awards": {
-    "w": 1600,
-    "h": 1082,
-    "widths": [
-      480,
-      960,
-      1600
-    ]
-  },
-  "gallery/womens-meet-audience": {
-    "w": 425,
-    "h": 283,
-    "widths": [
-      425
-    ]
-  },
-  "gallery/womens-meet-stage": {
-    "w": 340,
-    "h": 227,
-    "widths": [
-      340
-    ]
-  },
-  "gallery/rotary-district-3012-ceremony": {
-    "w": 2806,
-    "h": 2210,
-    "widths": [
-      480,
-      960,
-      1600
-    ]
-  },
-  "gallery/venue-exhibition-floor": {
-    "w": 1080,
-    "h": 1080,
-    "widths": [
-      480,
-      960,
-      1080
-    ]
-  },
-  "gallery/venue-stage-setup": {
-    "w": 1080,
-    "h": 1080,
-    "widths": [
-      480,
-      960,
-      1080
-    ]
-  },
-  "gallery/destination-wedding-collage": {
-    "w": 692,
-    "h": 492,
-    "widths": [
-      480,
-      692
-    ]
-  },
-  "gallery/wedding-decor-collage": {
-    "w": 694,
-    "h": 440,
-    "widths": [
-      480,
-      694
-    ]
-  },
-  "brand/logo": {
-    "w": 1200,
-    "h": 192
-  },
-  "events/school-expo-hall": {
-    "w": 1920,
-    "h": 1074,
-    "widths": [
-      768,
-      1280,
-      1920
-    ]
-  },
-  "events/school-expo-consult": {
-    "w": 1920,
-    "h": 1074,
-    "widths": [
-      768,
-      1280,
-      1920
-    ]
-  },
-  "events/school-expo-carnival": {
-    "w": 1920,
-    "h": 1074,
-    "widths": [
-      768,
-      1280,
-      1920
-    ]
-  }
+ "hero/conference-stage": {
+  "w": 4317,
+  "h": 1475,
+  "widths": [
+   768,
+   1280,
+   1920,
+   2560
+  ]
+ },
+ "hero/smart-vision-team": {
+  "w": 5834,
+  "h": 1750,
+  "widths": [
+   768,
+   1280,
+   1920,
+   2560
+  ]
+ },
+ "services/wedding-mandap": {
+  "w": 4668,
+  "h": 1400,
+  "widths": [
+   768,
+   1280,
+   1920
+  ]
+ },
+ "events/smart-franchise-expo-noida-2024": {
+  "w": 1728,
+  "h": 527,
+  "widths": [
+   768,
+   1280,
+   1728
+  ]
+ },
+ "gallery/awards-ceremony-smart-vision": {
+  "w": 1600,
+  "h": 1066,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "gallery/audience-seminar": {
+  "w": 1600,
+  "h": 1066,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "gallery/business-meet-banquet": {
+  "w": 1024,
+  "h": 683,
+  "widths": [
+   480,
+   960,
+   1024
+  ]
+ },
+ "gallery/mp-products-lamp-lighting": {
+  "w": 1024,
+  "h": 683,
+  "widths": [
+   480,
+   960,
+   1024
+  ]
+ },
+ "gallery/district-training-camp": {
+  "w": 1040,
+  "h": 692,
+  "widths": [
+   480,
+   960,
+   1040
+  ]
+ },
+ "gallery/busy-partner-connect-stage": {
+  "w": 1280,
+  "h": 853,
+  "widths": [
+   480,
+   960,
+   1280
+  ]
+ },
+ "gallery/busy-partner-connect-group": {
+  "w": 1280,
+  "h": 853,
+  "widths": [
+   480,
+   960,
+   1280
+  ]
+ },
+ "gallery/smart-vision-team-awards": {
+  "w": 1600,
+  "h": 1082,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "gallery/womens-meet-audience": {
+  "w": 425,
+  "h": 283,
+  "widths": [
+   425
+  ]
+ },
+ "gallery/womens-meet-stage": {
+  "w": 340,
+  "h": 227,
+  "widths": [
+   340
+  ]
+ },
+ "gallery/rotary-district-3012-ceremony": {
+  "w": 2806,
+  "h": 2210,
+  "widths": [
+   480,
+   960,
+   1600
+  ]
+ },
+ "gallery/venue-exhibition-floor": {
+  "w": 1080,
+  "h": 1080,
+  "widths": [
+   480,
+   960,
+   1080
+  ]
+ },
+ "gallery/venue-stage-setup": {
+  "w": 1080,
+  "h": 1080,
+  "widths": [
+   480,
+   960,
+   1080
+  ]
+ },
+ "gallery/destination-wedding-collage": {
+  "w": 692,
+  "h": 492,
+  "widths": [
+   480,
+   692
+  ]
+ },
+ "gallery/wedding-decor-collage": {
+  "w": 694,
+  "h": 440,
+  "widths": [
+   480,
+   694
+  ]
+ },
+ "brand/logo": {
+  "w": 1200,
+  "h": 192
+ },
+ "events/school-expo-hall": {
+  "w": 1920,
+  "h": 1074,
+  "widths": [
+   768,
+   1280,
+   1920
+  ]
+ },
+ "events/school-expo-consult": {
+  "w": 1920,
+  "h": 1074,
+  "widths": [
+   768,
+   1280,
+   1920
+  ]
+ },
+ "events/school-expo-carnival": {
+  "w": 1920,
+  "h": 1074,
+  "widths": [
+   768,
+   1280,
+   1920
+  ]
+ },
+ "enhanced/fmc-surge-stage": {
+  "w": 4317,
+  "h": 1475,
+  "widths": [
+   768,
+   1280,
+   1920,
+   2560
+  ]
+ },
+ "enhanced/busy-partner-connect-stage": {
+  "w": 1280,
+  "h": 785,
+  "widths": [
+   768,
+   1280
+  ]
+ },
+ "enhanced/district-3012-ceremony": {
+  "w": 2806,
+  "h": 1989,
+  "widths": [
+   768,
+   1280,
+   1920,
+   2560
+  ]
+ }
 }
