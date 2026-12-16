@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Finsckool design tokens
+   Palette extracted from the live finsckool.com CSS (Dec 2026):
+   gold #EFB701 / #FBBD0D / #EBD673 / #B88A00, ink #0A0A0A / #141414,
+   cream #FBFAF6 / #F6F3EA. Tonal steps added for contrast (WCAG AA).
+   ------------------------------------------------------------------ */
+@theme {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), ui-serif, Georgia, serif;
+
+  --color-ink-950: #0a0a0a;
+  --color-ink-900: #141414;
+  --color-ink-850: #1a1a1a;
+  --color-ink-800: #222222;
+  --color-ink-700: #2e2e2e;
+  --color-ink-600: #4b4b4b; /* body text on light — 8.6:1 on cream */
+  --color-ink-500: #5f5f5f; /* muted text on light — 6.3:1 on cream */
+  --color-ink-400: #8a8a8a; /* decorative / large only */
+  --color-ink-300: #b5b5b5;
+
+  --color-gold-50: #fffaeb;
+  --color-gold-100: #fff3cc;
+  --color-gold-200: #ffe7a3;
+  --color-gold-300: #ebd673; /* brand pale gold */
+  --color-gold-400: #fbbd0d; /* brand bright gold */
+  --color-gold-500: #efb701; /* brand primary gold */
+  --color-gold-600: #b88a00; /* brand deep gold — borders, icons */
+  --color-gold-700: #8a6a00; /* gold text on light — 4.9:1 on cream */
+  --color-gold-800: #6b4f00;
+
+  --color-cream-50: #fffdf7;
+  --color-cream-100: #fbfaf6;
+  --color-cream-200: #f6f3ea;
+  --color-cream-300: #efe9d8;
+  --color-line: #e8dfc2;
+  --color-line-soft: #f0ead8;
+
+  --color-success-50: #ecfaf3;
+  --color-success-600: #0f7a4f;
+  --color-danger-50: #fef3f2;
+  --color-danger-600: #b42318;
+  --color-whatsapp: #128c4b; /* darker than #25D366 for white-text contrast */
+  --color-linkedin: #0a66c2;
+
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
+
+  --shadow-card: 0 1px 2px rgb(20 20 20 / 0.04), 0 12px 32px -12px rgb(20 20 20 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(20 20 20 / 0.05), 0 24px 48px -16px rgb(120 90 0 / 0.22);
+  --shadow-gold: 0 10px 30px -10px rgb(239 183 1 / 0.55);
+
+  --breakpoint-xs: 22.5rem;
+
+  --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-sheet: sheet 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes sheet {
+    from { opacity: 0; transform: translateY(24px) scale(0.99); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    @apply bg-cream-100 font-sans text-ink-900 antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--color-gold-300);
+    color: var(--color-ink-950);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-600);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-gold-400);
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+  }
+  /* italic serif accent used across the brand ("ulta hai", "Apply.") */
+  .accent {
+    @apply font-serif font-medium italic;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-700;
+  }
+  .on-dark .eyebrow {
+    @apply text-gold-300;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* spreadsheet grid — a quiet nod to financial models */
+  .bg-ledger {
+    background-image:
+      linear-gradient(to right, rgb(184 138 0 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(184 138 0 / 0.07) 1px, transparent 1px);
+    background-size: 56px 32px;
+  }
+  .bg-ledger-dark {
+    background-image:
+      linear-gradient(to right, rgb(235 214 115 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(235 214 115 / 0.05) 1px, transparent 1px);
+    background-size: 56px 32px;
+  }
+}
+
+/* Scroll-reveal: only hide when JS has marked the document ready */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
