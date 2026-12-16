@@ -60,6 +60,7 @@ export function PageHero({ label, title, lead, crumbs, image, mark, children }: 
         {lead && <p className="lead">{lead}</p>}
         {children && <div style={{ marginTop: 32 }}>{children}</div>}
       </div>
+      {image?.concept && <p className="concept-tag concept-tag--hero">Concept visual</p>}
     </header>
   );
 }

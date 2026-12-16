@@ -1,4 +1,4 @@
-import { img } from "@/lib/images";
+import { img, concept } from "@/lib/images";
 import type { Service } from "./types";
 
 /**
@@ -33,7 +33,7 @@ export const services: Service[] = [
       "Every corporate event is planned around your business goals, then delivered by a team that stays on site from set-up to close.",
     ],
     capabilities: corporateCapabilities,
-    image: img("gallery/busy-partner-connect-stage", "A presenter on a lit stage addressing a seated corporate audience"),
+    image: concept("corporate-conference", "Concept visual: a corporate conference in a hotel ballroom with a wide LED stage and seated guests"),
     related: ["seminars-and-conferences", "mice", "brand-promotion"],
     projects: ["busy-partner-connect-2020", "fmc-surge-conference", "mp-products-ceremony"],
     enquiryType: "Corporate event",
@@ -47,7 +47,7 @@ export const services: Service[] = [
       "Stage, screens, sound, speakers and seating: we coordinate the programme and the production so the content lands with the room.",
     ],
     capabilities: corporateCapabilities.slice(1, 5),
-    image: img("hero/conference-stage", "A conference stage with large LED screens and a presenter, viewed from the audience"),
+    image: img("enhanced/fmc-surge-stage", "The FMC Surge conference stage with large LED screens and a presenter, viewed from the audience"),
     related: ["corporate-event-management", "mice", "virtual-shows"],
     projects: ["fmc-surge-conference", "busy-partner-connect-2020"],
     enquiryType: "Seminar or conference",
@@ -75,7 +75,7 @@ export const services: Service[] = [
       "We organise our own exhibitions as well as managing them for clients: Smart Franchise Expo in Noida, and the Smart Mega School Admission Expo & Kids Carnival, which opens in Agra in January 2027.",
     ],
     capabilities: [{ title: "Exhibition concept & floor planning" }, { title: "Exhibitor and stall bookings" }, { title: "Visitor promotion" }, { title: "Venue & on-site operations" }],
-    image: img("gallery/venue-exhibition-floor", "An exhibition floor with stalls and visitors seen from a mezzanine"),
+    image: concept("exhibition", "Concept visual: business visitors among modern exhibition booths in a large hall"),
     related: ["mice", "brand-promotion", "corporate-event-management"],
     projects: ["smart-franchise-expo-noida-2024"],
     enquiryType: "Exhibition",
@@ -89,7 +89,7 @@ export const services: Service[] = [
       "Launches, activations and ceremonies that put your brand in front of the people who matter, with the stage, talent and hospitality handled for you.",
     ],
     capabilities: [{ title: "Product launches" }, { title: "Brand activations" }, { title: "Theme events" }, { title: "Stage & talent" }],
-    image: img("gallery/mp-products-lamp-lighting", "Guests lighting a ceremonial lamp at a branded corporate event"),
+    image: concept("event-entrance", "Concept visual: guests walking through an illuminated LED brand-experience entrance"),
     related: ["corporate-event-management", "bollywood-artists-and-entertainment", "exhibition-management"],
     projects: ["mp-products-ceremony"],
     enquiryType: "Brand promotion",

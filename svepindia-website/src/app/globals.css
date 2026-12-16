@@ -488,3 +488,7 @@ body.menu-open { overflow: hidden; }
   .js [data-reveal] { opacity: 1 !important; transform: none !important; }
   .js [data-reveal="image"]::after { display: none; }
 }
+
+/* Label for AI-generated concept visuals (never presented as real SVEP events) */
+.concept-tag { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.concept-tag--hero { position: absolute; right: var(--gutter); bottom: 18px; margin: 0; color: rgba(255, 255, 255, .72); }

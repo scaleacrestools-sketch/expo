@@ -41,6 +41,7 @@ export function ServicesShowcase({ items }: { items: Item[] }) {
               <div id={`svc-${s.slug}`} className="h-svc__detail" hidden={!isOpen}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={s.image.src} srcSet={s.image.srcSet} sizes="100vw" width={s.image.width} height={s.image.height} alt={s.image.alt} loading="lazy" decoding="async" />
+                {s.image.concept && <p className="concept-tag">Concept visual</p>}
                 <p>{s.short}</p>
                 <Link className="h-link" href={`/services/${s.slug}`}>Explore {s.title}</Link>
               </div>
@@ -58,7 +59,7 @@ export function ServicesShowcase({ items }: { items: Item[] }) {
         </div>
         <div className="h-svc__meta">
           <span className="h-svc__count"><b>{String(active + 1).padStart(2, "0")}</b> / {String(items.length).padStart(2, "0")}</span>
-          <p key={active}>{items[active].short}</p>
+          <p key={active}>{items[active].short}{items[active].image.concept && <span className="concept-tag h-svc__concept">Concept visual</span>}</p>
         </div>
       </div>
     </div>

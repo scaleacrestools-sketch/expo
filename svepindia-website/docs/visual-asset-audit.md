@@ -84,3 +84,25 @@ The bare minimum (one candidate each) is **about 300 credits**.
 | SOURCE REQUIRED | 4 | Filmed footage, FMC original files, Franchise Expo photographs, exhibition venue name |
 
 `scripts/enhance-photos.py` re-creates every edit from the untouched originals.
+
+## Update, 16 December 2026: SVEP Premium Media Pack
+
+The client supplied six AI-generated concept images (1672×941 each, see `assets-source/concepts/asset-manifest.json`). They were placed as the manifest specifies. Each one is labelled **"Concept visual"** on the page, and none is described as a past SVEP event. `visual-direction.jpg` (contact sheet) was used as art direction only.
+
+**Before / after**
+
+| Place | Before | After | Status |
+|---|---|---|---|
+| Hero poster | Frame from the 3-clip loop | `concepts/event-entrance`, native 1672×941 (no upscale); mobile poster is a 529×941 native crop | KEEP (concept, labelled until video plays) |
+| Introduction image | `hero/smart-vision-team` (group photo) | `concepts/production-team`, full width, captioned "Event production · Concept visual" | REPLACE done. Not presented as the SVEP team |
+| School Expo stage | `events/school-expo-hall` | `concepts/school-expo` | REPLACE done (concept, labelled) |
+| Contact image | `gallery/venue-stage-setup` (soft, dark) | `concepts/awards` | REPLACE done (concept, labelled) |
+| Service: Corporate Event Management | reused conference photo | `concepts/corporate-conference` | REPLACE done |
+| Service: Exhibition Management | reused photo | `concepts/exhibition` | REPLACE done |
+| Service: Brand Promotion | reused conference photo | `concepts/event-entrance` | REPLACE done |
+| Service: Seminars & Conferences | generic | `enhanced/fmc-surge-stage` (genuine SVEP photo) | ENHANCE |
+| Featured projects 1–4, gallery | genuine SVEP photos | unchanged | KEEP (authentic evidence preserved) |
+
+**Still GENERATE (blocked, 0.56 Higgsfield credits on 16 December 2026):** service images for MICE, Bollywood Artists & Entertainment, Fashion Shows, Virtual Shows, Government Projects, Weddings & Celebrations; the two insight covers; and the 30–35 s image-to-video showreel from the six concept images (6 shots × 5 s at 35 credits each = about 210 credits, about 420 with a second candidate per shot).
+
+**Browser verification** (Playwright Chromium, local production build): every `/assets/concepts/*` request returned 200 at 1440 and 390; hero `currentSrc` was `svep-hero-desktop.webm` / `svep-hero-mobile.webm`, muted, looping and advancing; posters were the new event-entrance files; no broken images, no console errors, no horizontal overflow.

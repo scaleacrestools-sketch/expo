@@ -88,14 +88,14 @@
 .h-intro__facts dt { font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--h-muted); }
 .h-intro__facts dd { margin: 6px 0 0; font-size: clamp(1.375rem, 1rem + 1vw, 2rem); font-weight: 300; color: var(--navy); }
 .h-intro__image { margin-top: clamp(56px, 7vw, 120px); }
-.h-intro__image img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 40%; }
+.h-intro__image img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 30% 50%; }
 .h-intro__image figcaption { margin-top: 12px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--h-muted); }
 @media (min-width: 900px) {
   .h-intro__cols { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) auto; align-items: start; }
   .h-intro__link { justify-self: end; }
   .h-intro__image { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 56px); }
-  .h-intro__image img, .h-intro__image figcaption { grid-column: 6 / span 7; }
-  .h-intro__image img { aspect-ratio: 16 / 9; }
+  .h-intro__image img, .h-intro__image figcaption { grid-column: 1 / -1; }
+  .h-intro__image img { aspect-ratio: 16 / 7; object-position: 50% 58%; }
 }
 
 /* ---------- 03 Featured work ---------- */
@@ -168,6 +168,7 @@
   .h-svc__meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; margin-top: 20px; color: var(--h-muted); }
   .h-svc__count { font-size: 0.875rem; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
   .h-svc__count b { color: var(--coral-ink); font-weight: 600; }
+  .h-svc__concept { display: block; margin-top: 8px; }
 }
 
 /* ---------- 05 Upcoming event ---------- */
@@ -295,7 +296,8 @@
 /* ---------- 11 Contact: navy panel with a photograph on the right ---------- */
 .h-cta { position: relative; display: grid; color: #fff; background: var(--navy); overflow: hidden; isolation: isolate; }
 .h-cta__media { position: relative; min-height: 56svh; }
-.h-cta__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.h-cta__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 56% 40%; }
+.h-cta__concept { position: absolute; z-index: 2; right: 16px; bottom: 14px; padding: 4px 8px; background: rgba(0, 0, 61, .55); color: rgba(255, 255, 255, .85); }
 .h-cta__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(1, 1, 98, 0) 55%, rgba(1, 1, 98, .9) 100%); }
 .h-cta__inner { padding-block: clamp(56px, 8vw, 160px); }
 .h-cta .h-eyebrow { color: #fff; }

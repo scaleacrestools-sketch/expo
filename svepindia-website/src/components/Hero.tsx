@@ -24,6 +24,8 @@ export function Hero() {
   const section = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  /** False while the poster (a concept visual) is showing, before the first frame of footage plays. */
+  const [started, setStarted] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [announce, setAnnounce] = useState("");
   const pausedByUser = useRef(false);
@@ -94,6 +96,7 @@ export function Hero() {
           poster={showreel.desktop.poster}
           onTimeUpdate={(e) => { const i = sceneAt(e.currentTarget.currentTime); if (i !== index) setIndex(i); }}
           onPlay={() => setPlaying(true)}
+          onPlaying={() => setStarted(true)}
           onPause={() => setPlaying(false)}
         />
       </div>
@@ -107,8 +110,14 @@ export function Hero() {
 
       <div className="h-hero__bar">
         <p className="h-hero__caption" aria-hidden="true">
-          <span className="h-hero__scene">{scene.title}</span>
-          <span className="h-hero__note">{scene.motion === "ai" ? "SVEP event photograph, motion added with AI" : "SVEP event photograph"}</span>
+          {started ? (
+            <>
+              <span className="h-hero__scene">{scene.title}</span>
+              <span className="h-hero__note">{scene.motion === "ai" ? "SVEP event photograph, motion added with AI" : "SVEP event photograph"}</span>
+            </>
+          ) : (
+            <span className="h-hero__note">Concept visual</span>
+          )}
         </p>
         <div className="h-hero__controls" role="group" aria-label="Showreel controls" onKeyDown={onKey}>
           <button type="button" className="h-hero__btn" onClick={() => go(-1)} aria-label="Previous scene">

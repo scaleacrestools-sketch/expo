@@ -75,3 +75,18 @@ No image-generation tool was used: authentic photographs covered every layout sl
 | Gallery | awards ceremony, M.P. Products, district training, BUSY group, exhibition floor, seminar audience | No longer repeats the team photo or a featured-project cover |
 | Insights | `services/wedding-mandap`, `gallery/wedding-decor-collage` | The Goa post now uses a single photograph instead of a collage |
 | Contact | `gallery/venue-stage-setup` | Unique on the homepage; shown at half width because the source is only 1080 px |
+
+## Concept images from the SVEP Premium Media Pack (16 December 2026)
+
+AI-generated conceptual illustrations supplied by the client. Not documentation of real SVEP events; always shown with a "Concept visual" label.
+
+| Key | Original | Derivatives | Used for |
+|---|---|---|---|
+| `concepts/event-entrance` | 1672×941 PNG | 768 / 1280 / 1672 WebP q88 | Hero poster, Brand Promotion service |
+| `concepts/corporate-conference` | 1672×941 | same | Corporate Event Management service |
+| `concepts/exhibition` | 1672×941 | same | Exhibition Management service |
+| `concepts/school-expo` | 1672×941 | same | School Expo featured section |
+| `concepts/awards` | 1672×941 | same | Contact section |
+| `concepts/production-team` | 1672×941 | same | Introduction (event production) |
+
+Originals, the manifest and the implementation notes are in `assets-source/concepts/`.

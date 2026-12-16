@@ -224,5 +224,59 @@
    1920,
    2560
   ]
+ },
+ "concepts/event-entrance": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
+ },
+ "concepts/corporate-conference": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
+ },
+ "concepts/exhibition": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
+ },
+ "concepts/school-expo": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
+ },
+ "concepts/awards": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
+ },
+ "concepts/production-team": {
+  "w": 1672,
+  "h": 941,
+  "widths": [
+   768,
+   1280,
+   1672
+  ]
  }
 }

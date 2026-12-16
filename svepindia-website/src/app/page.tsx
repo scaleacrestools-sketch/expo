@@ -6,7 +6,7 @@ import { projects } from "@/content/projects";
 import { upcomingEvents } from "@/content/events";
 import { gallery } from "@/content/gallery";
 import { insights } from "@/content/insights";
-import { img } from "@/lib/images";
+import { img, concept } from "@/lib/images";
 import { pageMeta } from "@/lib/seo";
 import { Picture } from "@/components/Picture";
 import { Hero } from "@/components/Hero";
@@ -34,13 +34,14 @@ const galleryPicks = [
 const EXPO_SLUG = "smart-mega-school-admission-expo-agra-2027";
 /** School Expo concept visuals (AI-generated for the event's own website, labelled as concepts wherever shown). */
 const expoImages = {
-  hall: img("events/school-expo-hall", "Concept visual: families and school representatives at exhibition stalls in a hotel ballroom"),
+  hall: concept("school-expo", "Concept visual: parents and children meeting school representatives at premium exhibition booths"),
   consult: img("events/school-expo-consult", "Concept visual: a school representative talking with parents and their daughter at a stall"),
   carnival: img("events/school-expo-carnival", "Concept visual: children playing ring-toss games at a family carnival"),
 };
 
-const team = img("hero/smart-vision-team", "The Smart Vision team in black uniforms gathered around a colleague holding an award plaque");
-const ctaImage = img("gallery/venue-stage-setup", "A lit concert stage and rows of empty chairs before a show");
+/** Introduction: an illustration of event production (concept, labelled), not a team portrait. */
+const production = concept("production-team", "Concept visual: an event production crew preparing a lit stage set with LED screens and lighting rigs");
+const ctaImage = concept("awards", "Concept visual: an award presented on an elegant stage with navy and coral lighting");
 
 function ArrowLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -84,8 +85,8 @@ export default function Home() {
           </div>
         </div>
         <figure className="h-wrap h-intro__image" data-reveal="image-soft">
-          <Picture image={team} sizes="(min-width: 900px) 58vw, 100vw" />
-          <figcaption>The Smart Vision team</figcaption>
+          <Picture image={production} sizes="(min-width: 1700px) 1680px, 100vw" />
+          <figcaption>Event production · Concept visual</figcaption>
         </figure>
       </section>
 
@@ -296,7 +297,7 @@ export default function Home() {
 
       {/* 11 — Contact */}
       <section className="h-cta" aria-labelledby="cta-title">
-        <div className="h-cta__media" aria-hidden="true"><Picture image={ctaImage} sizes="(min-width: 1000px) 50vw, 100vw" /></div>
+        <div className="h-cta__media"><Picture image={ctaImage} alt="" sizes="(min-width: 1000px) 50vw, 100vw" /><span className="concept-tag h-cta__concept">Concept visual</span></div>
         <div className="h-wrap h-cta__inner">
           <Eyebrow n="08">Contact</Eyebrow>
           <h2 id="cta-title" className="h-cta__title" data-reveal="up">Let&rsquo;s create something <em>extraordinary.</em></h2>
