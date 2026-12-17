@@ -19,11 +19,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="fonts/rajdhani-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/manrope-var.woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="preload" as="image" href="img/site/hero-hall.webp" media="(min-width: 768px)" fetchpriority="high">
 <link rel="preload" as="image" href="img/site/hero-hall-sm.webp" media="(max-width: 767px)" fetchpriority="high">
@@ -383,8 +381,8 @@
   <div class="container">
     <p class="eyebrow">Floor plan</p>
     <h2 class="h-section" id="floor-title">Floor plan <span class="accent">Holiday Inn Agra</span></h2>
-    <!-- Redrawn from the floor plan on schoolexpo.svepindia.com ("as per the exhibitor brochure"). Check against brochure page 5. -->
-    <p class="lede">50 stalls of 2 m × 2 m: 45 numbered on the plan and 5 held in reserve. The hall also has a stage and common meeting area, a gaming zone, a registration desk and two entry/exit points. Use the stall numbers for "Preferred Stall Number" in the booking form.</p>
+    <!-- TODO(brochure p5): layout redrawn from the plan on schoolexpo.svepindia.com; brochure PDF not supplied. Check against brochure page 5 before going live. -->
+    <p class="lede">Only 50 stalls, first come, first served. Stalls are 2 m × 2 m; a Double Stall is two basic stalls joined (4 m × 2 m). The hall also has a stage and common meeting area, a gaming zone, a registration desk and two entry/exit points. Use the stall numbers for "Preferred Stall Number" in the booking form.</p>
     <div class="legend" aria-hidden="true">
       <span><i class="sw sw-basic"></i> Basic stall (one side open)</span>
       <span><i class="sw sw-premium"></i> Premium stall (two sides open)</span>
@@ -392,7 +390,7 @@
     <div class="floor-wrap">
 <svg class="floor-svg" viewBox="0 0 1134 777" role="img" aria-labelledby="fp-svg-title fp-svg-desc" xmlns="http://www.w3.org/2000/svg">
 <title id="fp-svg-title">Floor plan, Holiday Inn Agra hall</title>
-<desc id="fp-svg-desc">45 numbered stalls of 2 m by 2 m. Premium stalls (two sides open) are 7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45; all others are Basic (one side open). Stage and common meeting area on the left, gaming zone at the bottom centre, registration desk and two entry/exit points at the bottom.</desc>
+<desc id="fp-svg-desc">Stalls of 2 m by 2 m. Premium stalls (two sides open) are 7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45; all others are Basic (one side open). Stage and common meeting area on the left, gaming zone at the bottom centre, registration desk and two entry/exit points at the bottom.</desc>
 <rect x="15" y="23" width="1103" height="740" rx="18" fill="#fdf6fb" stroke="#8f1d6d" stroke-width="4"/>
 <rect x="61" y="194" width="106" height="179" rx="8" fill="#9ad3f5"/>
 <text x="114" y="252" class="fp-lbl" fill="#36315f">STAGE &amp;</text>
@@ -528,7 +526,7 @@
 <g class="fp-stall"><title>Stall 45: Premium, 2 m × 2 m</title><rect x="782" y="612" width="68" height="62" rx="6" fill="#d1134f"/><text x="816" y="632" class="fp-size" fill="#fff">2 × 2 m</text><text x="816" y="662" class="fp-num" fill="#fff">45</text></g>
 </svg>
     </div>
-    <p class="note">Floor plan as per the exhibitor brochure. Not to scale; the organiser may change the layout where needed. Premium stalls: 7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45. The 5 reserve stalls are not shown. Double Stalls use two adjacent units. Stall numbers are allotted on full payment, first come, first served.</p>
+    <p class="note">Indicative plan, not to scale. Premium stalls: 7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45. Stall numbers are allotted on full payment, first come, first served.</p>
   </div>
 </section>
 
