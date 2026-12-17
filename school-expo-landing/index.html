@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="preload" as="image" href="img/site/hero-hall.webp" media="(min-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="img/site/hero-hall-sm.webp" media="(max-width: 767px)" fetchpriority="high">
 
 <script type="application/ld+json">
 {
@@ -69,17 +71,37 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M2 9l10-5 10 5-10 5z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 21h18M5 21V10l7-5 7 5v11M10 21v-5h4v5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" d="M14 6v12"/></symbol>
+  <symbol id="i-balloon" viewBox="0 0 24 24"><ellipse cx="12" cy="9" rx="6" ry="7" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 16l-1 2h2zM12 18c0 2-2 2-2 4"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M9 3h6v5l-1 4h4a2 2 0 0 1 2 2v3H4v-3a2 2 0 0 1 2-2h4L9 8zM5 21h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 8 4s0 3 4 3zm0 0s2-4 4-3 0 3-4 3z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+</svg>
+
+<!-- ============ 0. TOP INFO BAR ============ -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <p class="tb-left"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><strong>30–31 January 2027</strong><span class="tb-sep tb-hide-sm" aria-hidden="true">|</span><span class="tb-hide-sm">Holiday Inn, MG Road, Agra</span></p>
+    <p class="tb-right"><span class="tb-hide-sm">Free entry for families</span><a href="tel:+919650247210"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>+91 96502 47210</a></p>
+  </div>
+</div>
+
 <!-- ============ 1. STICKY HEADER ============ -->
 <header class="site-header" id="top">
   <div class="container header-inner">
-    <a class="brand" href="#top" aria-label="Smart Vision Event &amp; Promotions – back to top">
-      <img src="img/smart-vision-logo-white.webp" width="160" height="26" alt="Smart Vision Event &amp; Promotions">
-      <span class="brand-event">School Admission Expo 2027</span>
+    <a class="brand" href="#top" aria-label="Smart Mega School Admission Expo – back to top">
+      <img src="img/site/logo-header.webp" width="142" height="54" alt="Smart Mega School Admission Expo &amp; Kids Carnival">
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      <span class="nav-toggle-bar" aria-hidden="true"></span>
-      <span class="sr-only">Menu</span>
-    </button>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         <li><a href="#about-expo">About Expo</a></li>
@@ -90,47 +112,69 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
       <div class="nav-ctas">
-        <a class="btn btn-school" href="#book-a-stall">Book a Stall</a>
-        <a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a>
+        <a class="btn btn-outline btn-sm" href="#book-a-stall">Book a Stall</a>
+        <a class="btn btn-primary btn-sm" href="#visitor-registration">Visitor Registration</a>
       </div>
     </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      <span class="sr-only">Menu</span>
+    </button>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ============ 2. HERO ============ -->
+<!-- ============ 2. HERO (photo slider) ============ -->
 <section class="hero" aria-labelledby="hero-title">
-  <div class="container hero-grid">
+  <div class="hero-media" aria-hidden="true">
+    <picture class="hero-slide is-active">
+      <source media="(max-width: 767px)" srcset="img/site/hero-hall-sm.webp">
+      <img src="img/site/hero-hall.webp" width="1600" height="895" alt="" fetchpriority="high">
+    </picture>
+    <picture class="hero-slide" data-lazy>
+      <source media="(max-width: 767px)" data-srcset="img/site/hero-consult-sm.webp">
+      <img data-src="img/site/hero-consult.webp" width="1600" height="895" alt="">
+    </picture>
+    <picture class="hero-slide" data-lazy>
+      <source media="(max-width: 767px)" data-srcset="img/site/hero-carnival-sm.webp">
+      <img data-src="img/site/hero-carnival.webp" width="1600" height="895" alt="">
+    </picture>
+    <div class="hero-shade"></div>
+  </div>
+  <p class="hero-credit">Concept visuals created for this exhibition, not photographs of a past event.</p>
+  <div class="hero-dots" role="group" aria-label="Hero images">
+    <button type="button" aria-label="Image 1 of 3" aria-pressed="true"></button>
+    <button type="button" aria-label="Image 2 of 3" aria-pressed="false"></button>
+    <button type="button" aria-label="Image 3 of 3" aria-pressed="false"></button>
+  </div>
+
+  <div class="container hero-inner">
     <div class="hero-head">
-      <p class="eyebrow">Admission session 2027–28 · Play Group to Class 12</p>
-      <h1 id="hero-title">Smart Mega School Admission Expo <span>&amp; Kids Carnival 2027</span></h1>
-      <p class="hero-meta">
-        <strong>Sat–Sun, 30–31 January 2027 · 10:00 AM – 6:00 PM</strong><br>
-        Holiday Inn Agra, MG Road (near Hari Parwat Crossing), Agra
-      </p>
+      <p class="hero-eyebrow"><i><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></i><span>Smart Mega School Admission Expo &amp; Kids Carnival 2027</span></p>
+      <h1 id="hero-title">Find the Right School. <span>Shape a Brighter Future.</span></h1>
     </div>
 
-    <div class="hero-form card" id="visitor-registration" tabindex="-1">
-      <h2 class="form-title">Visitor Registration</h2>
-      <p class="form-sub">Free entry for parents. Register once for both days.</p>
+    <div class="hero-form qform" id="visitor-registration" tabindex="-1">
+      <h2 class="qform-title">Visitor Registration Form</h2>
+      <p class="qform-sub">Free entry for parents. Register once for both days, 30–31 January 2027.</p>
       <form name="visitor-registration" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="lead-form" novalidate data-success="Thank you! Your visitor registration is received. Entry is free — see you on 30–31 January 2027 at Holiday Inn Agra." data-lead-type="visitor">
         <input type="hidden" name="form-name" value="visitor-registration">
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign">
 
         <div class="field">
-          <label for="v-name">Parent's Full Name <span aria-hidden="true">*</span></label>
+          <label for="v-name">Parent's Full Name <span class="req" aria-hidden="true">*</span></label>
           <input id="v-name" name="name" type="text" autocomplete="name" required data-validate="name" aria-describedby="v-name-err">
           <p class="field-error" id="v-name-err" aria-live="polite"></p>
         </div>
         <div class="field">
-          <label for="v-mobile">Mobile Number (10-digit) <span aria-hidden="true">*</span></label>
-          <input id="v-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" required data-validate="mobile" aria-describedby="v-mobile-err">
+          <label for="v-mobile">Mobile Number <span class="req" aria-hidden="true">*</span></label>
+          <input id="v-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required data-validate="mobile" aria-describedby="v-mobile-err">
           <p class="field-error" id="v-mobile-err" aria-live="polite"></p>
         </div>
         <div class="field">
-          <label for="v-class">Admission Sought For <span aria-hidden="true">*</span></label>
+          <label for="v-class">Admission Sought For <span class="req" aria-hidden="true">*</span></label>
           <select id="v-class" name="admission_sought_for" required data-validate="select" aria-describedby="v-class-err">
             <option value="">Select class</option>
             <option>Play Group / Nursery</option>
@@ -144,16 +188,55 @@
         </div>
         <div class="field consent">
           <input id="v-consent" name="consent" type="checkbox" value="yes" required data-validate="consent" aria-describedby="v-consent-err">
-          <label for="v-consent">I have read the <a href="#privacy" data-modal="privacy">Privacy Policy</a> and <a href="#terms" data-modal="terms">Terms &amp; Conditions</a> and I agree to them.</label>
+          <label for="v-consent">I have read the <a href="#privacy" data-modal="privacy">Privacy Policy</a> and <a href="#terms" data-modal="terms">Terms &amp; Conditions</a> and I agree to them. <span class="req" aria-hidden="true">*</span></label>
           <p class="field-error" id="v-consent-err" aria-live="polite"></p>
         </div>
         <button class="btn btn-primary btn-block" type="submit" aria-disabled="true">Submit Visitor Registration</button>
+        <p class="qform-foot">Free Entry <span aria-hidden="true">|</span> 30–31 January 2027</p>
         <div class="form-status" role="status" aria-live="polite"></div>
       </form>
     </div>
 
     <div class="hero-extra">
-      <p class="chip">Free entry for parents · Kids Carnival</p>
+      <p class="hero-lede">Meet leading educational institutions, explore admission opportunities and enjoy a fun-filled Kids Carnival — all under one roof.</p>
+      <p class="hero-when">30–31 January 2027 <span aria-hidden="true">|</span> Holiday Inn, MG Road, Agra</p>
+      <p class="hero-chip"><b>Free Entry</b> <span>for families</span> <em>10:00 AM – 6:00 PM · Play Group to Class 12</em></p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="#visitor-registration">Visitor Registration</a>
+        <a class="btn btn-glass btn-lg" href="#book-a-stall">Book a Stall</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. STATS BAND ============ -->
+<section class="stats" aria-label="Event at a glance">
+  <div class="container">
+    <ul class="stats-band">
+      <li class="stat"><b>50</b><span>Exhibition stalls</span></li>
+      <li class="stat"><b>2</b><span>Days in Agra</span></li>
+      <li class="stat"><b>PG–12</b><span>Classes covered</span></li>
+      <li class="stat"><b>Free</b><span>Family entry</span></li>
+    </ul>
+    <p class="stats-note">Figures as stated in the official event brochure. 50 is the number of stalls, not confirmed schools.</p>
+    <ul class="kind-chips" aria-label="Who exhibits">
+      <li>Day Schools</li><li>Boarding Schools</li><li>Play Schools &amp; Preschools</li><li>Student Hostels</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4. ABOUT EXPO (with countdown) ============ -->
+<section class="section section-tint" id="about-expo" aria-labelledby="about-expo-title">
+  <div class="container split-media">
+    <div>
+      <p class="eyebrow">Upcoming exhibition · Agra edition</p>
+      <h2 class="h-section" id="about-expo-title">School Admission Expo <span class="accent">Agra 2027</span></h2>
+      <p class="lede">Schools, parents and a free Kids Carnival, together under one roof for admissions to the 2027–28 session, Play Group to Class 12. Only 50 stalls, first come, first served. Target: approx. 1,000+ registered families.</p>
+      <ul class="facts">
+        <li><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span><span><small>Saturday–Sunday</small><b>30–31 January 2027</b></span></li>
+        <li><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><span><small>Holiday Inn Agra</small><b>MG Road (near Hari Parwat Crossing)</b></span></li>
+        <li><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span><small>Both days</small><b>10:00 AM – 6:00 PM</b></span></li>
+      </ul>
       <div class="countdown" aria-label="Time left until the expo opens">
         <p class="countdown-label">Expo opens in</p>
         <div class="countdown-grid" id="countdown" data-target="2027-01-30T10:00:00+05:30">
@@ -163,125 +246,116 @@
           <div><span data-unit="s">--</span><small>Seconds</small></div>
         </div>
       </div>
-      <div class="hero-ctas">
-        <a class="btn btn-school" href="#book-a-stall">Book a Stall</a>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a>
+        <a class="btn btn-outline" href="#book-a-stall">Book a Stall</a>
       </div>
+    </div>
+    <figure class="media-card">
+      <img src="img/site/agra-hero.webp" width="900" height="504" loading="lazy" decoding="async" alt="Concept visual of a family walking through the exhibition hall">
+      <figcaption>Concept visual</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 5. FOR PARENTS ============ -->
+<section class="section bg-geo" id="for-parents" aria-labelledby="parents-title">
+  <div class="container split-media media-left">
+    <figure class="media-card tall">
+      <img src="img/site/family-aisle.webp" width="900" height="1125" loading="lazy" decoding="async" alt="Concept visual of a family walking through an exhibition aisle">
+      <figcaption>Concept visual</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">For parents</p>
+      <h2 class="h-section" id="parents-title">Why visit <span class="accent">the expo</span></h2>
+      <div class="icards">
+        <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg></span><div><h3>Many schools, one place</h3><p>Meet schools for Play Group to Class 12 under one roof and compare them face to face for the 2027–28 session.</p></div></article>
+        <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></span><div><h3>Free entry</h3><p>Entry is free for parents with Visitor Registration. Open 10 AM – 6 PM on both days.</p></div></article>
+        <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-balloon"/></svg></span><div><h3>Kids Carnival</h3><p>The Kids Carnival runs 10 AM – 6 PM on both days and is free for visiting families.</p></div></article>
+        <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-stamp"/></svg></span><div><h3>School Passport lucky draw</h3><p>Collect a stamp at each stall you visit. 5 stamps = entry into the grand lucky draw.</p></div></article>
+      </div>
+      <div class="cta-row"><a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a></div>
     </div>
   </div>
 </section>
 
-<!-- ============ 3. TRUST STRIP ============ -->
-<section class="trust" aria-label="Event at a glance">
-  <ul class="container trust-list">
-    <li><strong>30–31 Jan 2027</strong><span>10 AM – 6 PM</span></li>
-    <li><strong>Holiday Inn Agra</strong><span>MG Road</span></li>
-    <li><strong>Only 50 stalls</strong><span>First come, first served</span></li>
-    <li><strong>Target 1,000+ families</strong><span>Target: approx. 1,000+ registered families</span></li>
-    <li><strong>Play Group to Class 12</strong><span>Session 2027–28</span></li>
-  </ul>
-</section>
-
-<!-- ============ 4. FOR PARENTS ============ -->
-<section class="section" id="about-expo" aria-labelledby="parents-title">
-  <div class="container">
-    <p class="eyebrow">For parents</p>
-    <h2 id="parents-title">Why visit the expo</h2>
-    <div class="grid-4">
-      <article class="feature">
-        <h3>Many schools, one place</h3>
-        <p>Meet schools for Play Group to Class 12 under one roof and compare them face to face for the 2027–28 session.</p>
-      </article>
-      <article class="feature">
-        <h3>Free entry</h3>
-        <p>Entry is free for parents with Visitor Registration. Open 10 AM – 6 PM on both days.</p>
-      </article>
-      <article class="feature">
-        <h3>Kids Carnival</h3>
-        <p>The Kids Carnival runs 10 AM – 6 PM on both days and is free for visiting families.</p>
-      </article>
-      <article class="feature">
-        <h3>School Passport lucky draw</h3>
-        <p>Collect a stamp at each stall you visit. 5 stamps = entry into the grand lucky draw.</p>
-      </article>
+<!-- ============ 6. FOR SCHOOLS (split colour block) ============ -->
+<section class="split-block" id="for-schools" aria-labelledby="schools-title">
+  <div class="split-left">
+    <div class="split-pad">
+      <p class="eyebrow eyebrow-light">For schools</p>
+      <h2 class="h-section" id="schools-title">Why exhibit. <span class="accent-light">One exhibition floor.</span></h2>
+      <!-- TODO(brochure p2): replace/extend with the brochure's own "benefits for exhibitors" wording. Only facts given in the brief are used below. -->
+      <ul class="ticks ticks-light">
+        <li>Meet parents looking for admission for the 2027–28 session, Play Group to Class 12, face to face over two days.</li>
+        <li>Target: approx. 1,000+ registered families.</li>
+        <li>A listing in the event brochure.</li>
+        <li>A feature in parent ads and on social media.</li>
+        <li>A place in the School Passport trail, which brings parents to your stall.</li>
+        <li>Visitor lead data in Excel, emailed within 2 working days after the event.</li>
+        <li>Only 50 stalls, first come, first served.</li>
+      </ul>
+      <div class="cta-row"><a class="btn btn-primary" href="#book-a-stall">Book a Stall</a></div>
     </div>
-    <div class="section-cta"><a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a></div>
+  </div>
+  <div class="split-right">
+    <div class="split-pad">
+      <h3>Who should exhibit</h3>
+      <ol class="num-list">
+        <li>Day schools</li>
+        <li>Boarding schools</li>
+        <li>Play schools / preschools</li>
+        <li>Student hostels</li>
+        <li>Other education institutions</li>
+      </ol>
+      <div class="split-photos">
+        <img src="img/site/day-school.webp" width="900" height="678" loading="lazy" decoding="async" alt="Concept visual of a day school campus">
+        <img src="img/site/preschool.webp" width="900" height="678" loading="lazy" decoding="async" alt="Concept visual of a preschool classroom">
+      </div>
+      <p class="split-note">Concept visuals of each category, not specific participating schools.</p>
+    </div>
   </div>
 </section>
-
-<!-- ============ 5. FOR SCHOOLS ============ -->
-<section class="section tint" id="for-schools" aria-labelledby="schools-title">
-  <div class="container">
-    <p class="eyebrow">For schools</p>
-    <h2 id="schools-title">Why exhibit</h2>
-    <!-- TODO(brochure p2): replace/extend with the brochure's own "benefits for exhibitors" wording. Only facts given in the brief are used below. -->
-    <div class="two-col">
-      <div>
-        <h3>What your school gets</h3>
-        <ul class="ticks">
-          <li>Meet parents looking for admission for the 2027–28 session, Play Group to Class 12, face to face over two days.</li>
-          <li>Target: approx. 1,000+ registered families.</li>
-          <li>A listing in the event brochure.</li>
-          <li>A feature in parent ads and on social media.</li>
-          <li>A place in the School Passport trail, which brings parents to your stall.</li>
-          <li>Visitor lead data in Excel, emailed within 2 working days after the event.</li>
-          <li>Only 50 stalls, first come, first served.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Who should exhibit</h3>
-        <ul class="ticks">
-          <li>Day schools</li>
-          <li>Boarding schools</li>
-          <li>Play schools / preschools</li>
-          <li>Student hostels</li>
-          <li>Other education institutions</li>
-        </ul>
-      </div>
-    </div>
-    <div class="section-cta"><a class="btn btn-school" href="#book-a-stall">Book a Stall</a></div>
-  </div>
-</section>
-
 <!-- ============ 6. STALL PACKAGES ============ -->
 <section class="section" id="stalls" aria-labelledby="stalls-title">
   <div class="container">
     <p class="eyebrow">Stall packages</p>
-    <h2 id="stalls-title">Stall packages and pricing</h2>
-    <p class="lead">Only 50 stalls, first come, first served. Token ₹5,000 holds your stall for 7 days.</p>
+    <h2 class="h-section" id="stalls-title">Stall packages <span class="accent">and pricing</span></h2>
+    <p class="lede">Only 50 stalls, first come, first served. Token ₹5,000 holds your stall for 7 days.</p>
     <div class="packages">
       <article class="package">
         <h3>Basic Stall</h3>
         <p class="pkg-size">2 m × 2 m, one side open</p>
         <p class="price"><span class="price-base">₹33,898 + 18% GST =</span> <strong>₹40,000</strong></p>
         <dl class="pkg-pay"><div><dt>Token</dt><dd>₹5,000</dd></div><div><dt>Balance</dt><dd>₹35,000</dd></div></dl>
-        <a class="btn btn-school btn-block" href="#book-a-stall" data-stall="Basic">Book a Stall</a>
+        <a class="btn btn-outline btn-block" href="#book-a-stall" data-stall="Basic">Book a Stall</a>
       </article>
       <article class="package featured">
         <h3>Premium Stall <span class="tag">Limited</span></h3>
         <p class="pkg-size">2 m × 2 m, two sides open</p>
         <p class="price"><span class="price-base">₹38,136 + 18% GST =</span> <strong>₹45,000</strong></p>
         <dl class="pkg-pay"><div><dt>Token</dt><dd>₹5,000</dd></div><div><dt>Balance</dt><dd>₹40,000</dd></div></dl>
-        <a class="btn btn-school btn-block" href="#book-a-stall" data-stall="Premium">Book a Stall</a>
+        <a class="btn btn-primary btn-block" href="#book-a-stall" data-stall="Premium">Book a Stall</a>
       </article>
       <article class="package">
         <h3>Double Stall <span class="tag">Limited</span></h3>
         <p class="pkg-size">4 m × 2 m (two basic stalls joined)</p>
         <p class="price"><span class="price-base">₹67,796 + 18% GST =</span> <strong>₹80,000</strong></p>
         <dl class="pkg-pay"><div><dt>Token</dt><dd>₹5,000</dd></div><div><dt>Balance</dt><dd>₹75,000</dd></div></dl>
-        <a class="btn btn-school btn-block" href="#book-a-stall" data-stall="Double">Book a Stall</a>
+        <a class="btn btn-outline btn-block" href="#book-a-stall" data-stall="Double">Book a Stall</a>
       </article>
       <article class="package">
         <h3>Customised Stall</h3>
         <p class="pkg-size">Your size / design</p>
         <p class="price"><strong>Price on request</strong></p>
         <dl class="pkg-pay"><div><dt>Token</dt><dd>—</dd></div><div><dt>Balance</dt><dd>—</dd></div></dl>
-        <a class="btn btn-school btn-block" href="#book-a-stall" data-stall="Customised">Book a Stall</a>
+        <a class="btn btn-outline btn-block" href="#book-a-stall" data-stall="Customised">Book a Stall</a>
       </article>
     </div>
 
     <div class="two-col inclusions">
       <div class="card">
-        <h3>What every stall includes</h3>
+        <h3><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span>What every stall includes</h3>
         <ul class="ticks">
           <li>2 m × 2 m Octanorm stall and a fascia name board with your school name.</li>
           <li>1 table, 4 chairs, 2 spotlights, 1 power socket and 1 dustbin.</li>
@@ -292,7 +366,7 @@
         </ul>
       </div>
       <div class="card">
-        <h3>Charged extra (quote on request)</h3>
+        <h3><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>Charged extra (quote on request)</h3>
         <ul class="dashes">
           <li>Backdrop branding.</li>
           <li>TV with stand, extra electrical items and extra power load.</li>
@@ -305,12 +379,12 @@
 </section>
 
 <!-- ============ 7. FLOOR PLAN ============ -->
-<section class="section tint" id="floor-plan" aria-labelledby="floor-title">
+<section class="section bg-geo" id="floor-plan" aria-labelledby="floor-title">
   <div class="container">
     <p class="eyebrow">Floor plan</p>
-    <h2 id="floor-title">Floor plan</h2>
+    <h2 class="h-section" id="floor-title">Floor plan <span class="accent">50 stalls</span></h2>
     <!-- TODO(brochure p5): place the brochure page-5 floor plan here as img/floor-plan.webp (or a redrawn SVG). The hall layout is not drawn here because the brochure was not supplied. -->
-    <p class="lead">The plan has 50 stalls, a stage and meeting area, a gaming zone, a registration desk and the entry/exit points. Basic stalls are yellow and Premium stalls are red. Use the stall numbers below for "Preferred Stall Number" in the booking form.</p>
+    <p class="lede">The plan has 50 stalls, a stage and meeting area, a gaming zone, a registration desk and the entry/exit points. Basic stalls are yellow and Premium stalls are red. Use the stall numbers below for "Preferred Stall Number" in the booking form.</p>
     <div class="legend" aria-hidden="true">
       <span><i class="sw sw-basic"></i> Basic stall</span>
       <span><i class="sw sw-premium"></i> Premium stall</span>
@@ -321,10 +395,10 @@
 </section>
 
 <!-- ============ 8. HOW TO BOOK + PAYMENT ============ -->
-<section class="section" id="how-to-book" aria-labelledby="howto-title">
+<section class="section section-tint" id="how-to-book" aria-labelledby="howto-title">
   <div class="container">
     <p class="eyebrow">How to book</p>
-    <h2 id="howto-title">Book your stall in 4 steps</h2>
+    <h2 class="h-section" id="howto-title">Book your stall <span class="accent">in 4 steps</span></h2>
     <ol class="steps">
       <li><h3>Fill the form</h3><p>Fill the School Exhibitor Booking Form below.</p></li>
       <li><h3>Pay ₹5,000 token</h3><p>The stall is held for 7 days once the token is received.</p></li>
@@ -363,10 +437,16 @@
 </section>
 
 <!-- ============ 9. BOOKING FORM ============ -->
-<section class="section tint" aria-labelledby="booking-title">
-  <div class="container narrow">
-    <div class="card form-card" id="book-a-stall" tabindex="-1">
-      <h2 id="booking-title">School Exhibitor Booking Form</h2>
+<section class="section" aria-labelledby="booking-title">
+  <div class="container booking-wrap">
+    <aside class="booking-aside">
+      <p class="eyebrow">For schools</p>
+      <h2 class="h-section" id="booking-title">School Exhibitor <span class="accent">Booking Form</span></h2>
+      <figure class="media-card"><img src="img/site/exhibitor-stall.webp" width="900" height="678" loading="lazy" decoding="async" alt="Concept visual of school representatives greeting a family at an exhibition stall"><figcaption>Concept visual</figcaption></figure>
+      <p class="small muted">Need help choosing? Call or WhatsApp Mohit Sharma, <a href="tel:+919650247210">+91 96502 47210</a>.</p>
+    </aside>
+    <div class="form-card" id="book-a-stall" tabindex="-1">
+      <h3 class="qform-title">School Exhibitor Booking Form</h3>
       <p class="form-sub">Our team will call you to confirm availability. Filling this form does not reserve a stall — the ₹5,000 token does.</p>
       <form name="book-a-stall" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="lead-form" novalidate data-success="Thank you! Your booking form is received. Our team will call you to confirm availability. To hold your stall, pay the ₹5,000 token using the payment details above — the stall is held for 7 days once the token is received." data-lead-type="exhibitor">
         <input type="hidden" name="form-name" value="book-a-stall">
@@ -453,7 +533,7 @@
           <label for="b-consent">I have read the <a href="#privacy" data-modal="privacy">Privacy Policy</a> and <a href="#terms" data-modal="terms">Terms &amp; Conditions</a> and I agree to them.</label>
           <p class="field-error" id="b-consent-err" aria-live="polite"></p>
         </div>
-        <button class="btn btn-school btn-block" type="submit" aria-disabled="true">Submit Booking Form</button>
+        <button class="btn btn-primary btn-block" type="submit" aria-disabled="true">Submit Booking Form</button>
         <div class="form-status" role="status" aria-live="polite"></div>
       </form>
     </div>
@@ -461,10 +541,10 @@
 </section>
 
 <!-- ============ 10. PROGRAMME ============ -->
-<section class="section" id="programme" aria-labelledby="programme-title">
+<section class="section bg-geo" id="programme" aria-labelledby="programme-title">
   <div class="container narrow">
     <p class="eyebrow">Programme</p>
-    <h2 id="programme-title">Programme / schedule</h2>
+    <h2 class="h-section" id="programme-title">Programme <span class="accent">30–31 January 2027</span></h2>
     <div class="tabs" role="tablist" aria-label="Programme days">
       <button type="button" role="tab" id="tab-day1" aria-controls="panel-day1" aria-selected="true">Day 1 · Sat 30 Jan</button>
       <button type="button" role="tab" id="tab-day2" aria-controls="panel-day2" aria-selected="false" tabindex="-1">Day 2 · Sun 31 Jan</button>
@@ -499,16 +579,23 @@
 </section>
 
 <!-- ============ 11. KIDS CARNIVAL + PASSPORT ============ -->
-<section class="section tint" id="kids-carnival" aria-labelledby="carnival-title">
+<section class="section section-tint" id="kids-carnival" aria-labelledby="carnival-title">
   <div class="container two-col">
     <div>
-      <p class="eyebrow">Kids Carnival</p>
-      <h2 id="carnival-title">Kids Carnival</h2>
+      <p class="eyebrow">Kids Carnival · free for visiting families</p>
+      <h2 class="h-section" id="carnival-title">A fun day out <span class="accent">for the whole family</span></h2>
+      <div class="carnival-photos">
+        <img src="img/site/carnival-games.webp" width="900" height="678" loading="lazy" decoding="async" alt="Concept visual of children playing a ring-toss game at the carnival">
+        <img src="img/site/creative-activities.webp" width="900" height="678" loading="lazy" decoding="async" alt="Concept visual of children doing paper craft and clay activities">
+        <img src="img/site/family-entertainment.webp" width="900" height="504" loading="lazy" decoding="async" alt="Concept visual of a family watching a juggler at the carnival">
+      </div>
+      <p class="small muted">Concept visuals created for this exhibition, not photographs of a past event.</p>
       <p>Bring the children along. The Kids Carnival runs 10 AM – 6 PM on both days, 30–31 January 2027, and is free for visiting families.</p>
       <a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a>
     </div>
-    <div class="card passport">
-      <h3>School Passport</h3>
+    <div class="passport-panel">
+      <p class="eyebrow eyebrow-light">School Passport · free for every family</p>
+      <h3 class="h-section">Collect 5 stamps. <span class="accent-light">Enter the grand lucky draw.</span></h3>
       <ol class="passport-steps">
         <li>Collect your School Passport.</li>
         <li>Visit school stalls. Get a stamp at each stall you visit.</li>
@@ -523,32 +610,32 @@
 <section class="section" id="marketing" aria-labelledby="marketing-title">
   <div class="container">
     <p class="eyebrow">Marketing plan</p>
-    <h2 id="marketing-title">How we bring parents</h2>
+    <h2 class="h-section" id="marketing-title">How we bring <span class="accent">parents</span></h2>
     <!-- TODO(brochure p3): add the brochure's marketing channels here. Only channels named in the brief are listed. -->
     <div class="grid-3">
-      <article class="feature"><h3>Parent ads</h3><p>Every exhibiting school is featured in parent ads.</p></article>
-      <article class="feature"><h3>Social media</h3><p>Every exhibiting school is featured on social media.</p></article>
-      <article class="feature"><h3>Reasons to come</h3><p>Free entry with Visitor Registration, the Kids Carnival and the School Passport lucky draw.</p></article>
+      <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg></span><div><h3>Parent ads</h3><p>Every exhibiting school is featured in parent ads.</p></div></article>
+      <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span><div><h3>Social media</h3><p>Every exhibiting school is featured on social media.</p></div></article>
+      <article class="icard"><span class="ic-circle"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></span><div><h3>Reasons to come</h3><p>Free entry with Visitor Registration, the Kids Carnival and the School Passport lucky draw.</p></div></article>
     </div>
     <p class="note">Target: approx. 1,000+ registered families. This is a target, not a promise.</p>
     <div class="section-cta cta-row">
-      <a class="btn btn-school" href="#book-a-stall">Book a Stall</a>
-      <a class="btn btn-secondary" href="#become-a-sponsor">Become a Sponsor</a>
+      <a class="btn btn-primary" href="#book-a-stall">Book a Stall</a>
+      <a class="btn btn-outline" href="#become-a-sponsor">Become a Sponsor</a>
     </div>
   </div>
 </section>
 
 <!-- ============ 13. BECOME A SPONSOR ============ -->
-<section class="section tint" aria-labelledby="sponsor-title">
+<section class="section panel" aria-labelledby="sponsor-title">
   <div class="container two-col sponsor">
     <div>
-      <p class="eyebrow">Sponsors</p>
-      <h2 id="sponsor-title">Become a Sponsor</h2>
+      <p class="eyebrow eyebrow-light">Sponsors &amp; partners</p>
+      <h2 class="h-section" id="sponsor-title">Become a Sponsor. <span class="accent-light">Meet parents and schools.</span></h2>
       <p>Put your brand in front of parents and schools at the expo. Suited to EdTech, interactive smart boards, school furniture, education publishing, school technology, uniforms, children's learning brands, educational services and family-oriented businesses.</p>
       <p><strong>Packages shared on request by our team.</strong></p>
     </div>
-    <div class="card form-card" id="become-a-sponsor" tabindex="-1">
-      <h3 class="form-title">Become a Sponsor</h3>
+    <div class="form-card" id="become-a-sponsor" tabindex="-1">
+      <h3 class="qform-title">Become a Sponsor</h3>
       <form name="become-a-sponsor" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="lead-form" novalidate data-success="Thank you! Our team will share sponsorship options with you shortly." data-lead-type="sponsor">
         <input type="hidden" name="form-name" value="become-a-sponsor">
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -610,7 +697,7 @@
           <label for="s-consent">I have read the <a href="#privacy" data-modal="privacy">Privacy Policy</a> and <a href="#terms" data-modal="terms">Terms &amp; Conditions</a> and I agree to them.</label>
           <p class="field-error" id="s-consent-err" aria-live="polite"></p>
         </div>
-        <button class="btn btn-secondary btn-block" type="submit" aria-disabled="true">Submit Sponsor Enquiry</button>
+        <button class="btn btn-primary btn-block" type="submit" aria-disabled="true">Submit Sponsor Enquiry</button>
         <div class="form-status" role="status" aria-live="polite"></div>
       </form>
     </div>
@@ -618,17 +705,18 @@
 </section>
 
 <!-- ============ 14. ABOUT SMART VISION ============ -->
-<section class="section dark" id="about-smart-vision" aria-labelledby="about-title">
+<section class="section bg-geo about-sv" id="about-smart-vision" aria-labelledby="about-title">
   <div class="container">
+    <p class="sv-logo-plate"><img src="img/smart-vision-logo-white.webp" width="220" height="35" loading="lazy" alt="Smart Vision Event &amp; Promotions"></p>
     <p class="eyebrow">The organiser</p>
-    <h2 id="about-title">About Smart Vision</h2>
+    <h2 class="h-section" id="about-title">About <span class="accent">Smart Vision</span></h2>
     <div class="two-col about">
       <div>
         <p class="tagline">“Work Smart In Silence, Let the Success Be Your Noise.”</p>
         <p>Smart Vision Event &amp; Promotions, Agra, brings 27+ years of experience in events, advertising and promotions. The team handles ATL, BTL and TTL activities, plus printing, branding and events. It has run indoor and outdoor exhibitions, conferences, corporate events and dealer meets, award shows, product launches and school promotions, along with celebrity management, wedding planning and theme parties. Smart Vision works in 20 states with a network of 130+ vendors across India, in urban and rural markets. Because the team has already run exhibitions, conferences, award shows and school promotions, it knows how to plan the stalls, bring in parents and run both days of this expo smoothly.</p>
         <p class="small">Advertisement · Activation · Branding · Events · Promotions</p>
       </div>
-      <ul class="stats" aria-label="Smart Vision in numbers">
+      <ul class="sv-stats" aria-label="Smart Vision in numbers">
         <li><strong data-count="27">27</strong><span class="plus">+</span><span>years of experience</span></li>
         <li><strong data-count="1200">1200</strong><span class="plus">+</span><span>events</span></li>
         <li><strong data-count="20">20</strong><span>states</span></li>
@@ -644,7 +732,7 @@
 <section class="section" id="successful-events" aria-labelledby="gallery-title">
   <div class="container">
     <p class="eyebrow">Gallery</p>
-    <h2 id="gallery-title">Our Successful Events</h2>
+    <h2 class="h-section" id="gallery-title">Our Successful <span class="accent">Events</span></h2>
     <!-- TODO(experience.pdf): add the cropped photos for each named event in the PDF and tag them with data-cat. Photos below are from svepindia.com. -->
     <div class="filters" role="group" aria-label="Filter events">
       <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
@@ -666,10 +754,10 @@
 </section>
 
 <!-- ============ 16. FAQ ============ -->
-<section class="section tint" id="faq" aria-labelledby="faq-title">
+<section class="section section-tint" id="faq" aria-labelledby="faq-title">
   <div class="container narrow">
     <p class="eyebrow">FAQ</p>
-    <h2 id="faq-title">Frequently asked questions</h2>
+    <h2 class="h-section" id="faq-title">Frequently asked <span class="accent">questions</span></h2>
     <div class="faq">
       <details><summary>When and where is the expo?</summary><p>Saturday–Sunday, 30–31 January 2027, 10:00 AM – 6:00 PM, at Holiday Inn Agra, MG Road (near Hari Parwat Crossing), Agra.</p></details>
       <details><summary>Is entry free for parents?</summary><p>Yes. Parent entry is free with Visitor Registration, and the Kids Carnival is free for visiting families.</p></details>
@@ -686,11 +774,11 @@
 </section>
 
 <!-- ============ 17. CONTACT ============ -->
-<section class="section" id="contact" aria-labelledby="contact-title">
+<section class="section bg-geo" id="contact" aria-labelledby="contact-title">
   <div class="container two-col">
     <div>
       <p class="eyebrow">Contact</p>
-      <h2 id="contact-title">Contact us</h2>
+      <h2 class="h-section" id="contact-title">Holiday Inn Agra, <span class="accent">MG Road, Agra</span></h2>
       <div class="card contact-card">
         <h3>For the expo</h3>
         <p><strong>Mohit Sharma</strong><br>+91 96502 47210 (call / WhatsApp)</p>
@@ -737,7 +825,7 @@
 <!-- Mobile sticky bottom bar -->
 <div class="mobile-bar" aria-label="Quick actions">
   <a class="btn btn-primary" href="#visitor-registration">Visitor Registration</a>
-  <a class="btn btn-school" href="#book-a-stall">Book a Stall</a>
+  <a class="btn btn-outline" href="#book-a-stall">Book a Stall</a>
 </div>
 
 <!-- ============ POLICY MODALS ============ -->
@@ -758,7 +846,7 @@
     <h3>Your requests</h3>
     <p>To see, correct or delete your data, call or WhatsApp +91 96502 47210.</p>
   </div>
-  <form method="dialog" class="modal-foot"><button class="btn btn-secondary" type="submit">Close</button></form>
+  <form method="dialog" class="modal-foot"><button class="btn btn-outline" type="submit">Close</button></form>
 </dialog>
 
 <dialog class="modal" id="modal-terms" aria-labelledby="terms-h">
@@ -778,7 +866,7 @@
       <li>All payments are non-refundable.</li>
     </ol>
   </div>
-  <form method="dialog" class="modal-foot"><button class="btn btn-secondary" type="submit">Close</button></form>
+  <form method="dialog" class="modal-foot"><button class="btn btn-outline" type="submit">Close</button></form>
 </dialog>
 
 <dialog class="modal" id="modal-refund" aria-labelledby="refund-h">
@@ -786,7 +874,7 @@
     <h2 id="refund-h">Cancellation &amp; Refund Policy</h2>
     <p>All payments are non-refundable. Event payment plans are subject to approval and applicable terms.</p>
   </div>
-  <form method="dialog" class="modal-foot"><button class="btn btn-secondary" type="submit">Close</button></form>
+  <form method="dialog" class="modal-foot"><button class="btn btn-outline" type="submit">Close</button></form>
 </dialog>
 
 <!-- Lightbox -->
