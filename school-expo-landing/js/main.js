@@ -97,18 +97,6 @@
     var timer = setInterval(tick, 1000); tick();
   }
 
-  /* ---------- Stall index (floor plan) ---------- */
-  var PREMIUM = [7, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 35, 36, 43, 44, 45];
-  var idx = document.getElementById('stall-index');
-  if (idx) {
-    var html = '';
-    for (var i = 1; i <= 50; i++) {
-      var p = PREMIUM.indexOf(i) > -1;
-      html += '<li class="' + (p ? 'premium' : 'basic') + '"><span class="sr-only">Stall </span>' + i + '<span class="sr-only">: ' + (p ? 'Premium' : 'Basic') + '</span></li>';
-    }
-    idx.innerHTML = html;
-  }
-
   /* ---------- Package buttons pre-select stall option ---------- */
   document.querySelectorAll('[data-stall]').forEach(function (a) {
     a.addEventListener('click', function () {

@@ -466,3 +466,13 @@ dialog::backdrop { background: rgba(20, 15, 40, .65); }
 .about-sv .tagline { color: var(--plum) !important; }
 .about-sv .sv-stats li { background: var(--grad-panel); border: 0; box-shadow: var(--shadow-card); }
 .about-sv .small { color: var(--grey); }
+
+/* Floor plan SVG */
+.floor-wrap { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 12px; overflow-x: auto; margin-bottom: 14px; }
+.floor-svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.floor-svg text { font-family: var(--head); font-weight: 700; text-anchor: middle; }
+.floor-svg .fp-num { font-size: 26px; }
+.floor-svg .fp-size { font-size: 13px; font-weight: 600; }
+.floor-svg .fp-lbl { font-size: 15px; }
+.floor-svg .fp-sm { font-size: 13px; }
+.floor-svg .fp-zone { font-size: 26px; fill: #5d2868; letter-spacing: .04em; }
