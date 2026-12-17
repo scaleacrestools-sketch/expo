@@ -50,6 +50,4 @@ after Netlify confirms a submission was stored.
 
 ## Adding the brochure content
 
-Search `index.html` for `TODO(` to find the four places waiting for brochure / experience.pdf content:
-floor plan (brochure page 5), exhibitor benefits (page 2), marketing plan (page 3), and the
-gallery photos from experience.pdf.
+Search `index.html` for `TODO(` to find the one place still waiting: the gallery photos from experience.pdf.

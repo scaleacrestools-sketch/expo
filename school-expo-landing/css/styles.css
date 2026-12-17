@@ -476,3 +476,12 @@ dialog::backdrop { background: rgba(20, 15, 40, .65); }
 .floor-svg .fp-lbl { font-size: 15px; }
 .floor-svg .fp-sm { font-size: 13px; }
 .floor-svg .fp-zone { font-size: 26px; fill: #5d2868; letter-spacing: .04em; }
+
+/* brochure p2 additions */
+.split-lede { color: #f1ecf6; margin: 0 0 1rem; }
+.num-list li { align-items: flex-start; }
+.num-list li > span { display: block; }
+.nl-sub { display: block; font-weight: 500; font-size: .92em; color: #fff3ec; line-height: 1.45; margin-top: .15rem; }
+.passport-note { color: #f1ecf6; font-size: .92rem; margin: .4rem 0 1rem; }
+.inclusions .note { margin-top: 1rem; }
+#marketing .grid-3 + .note { margin-top: 1.1rem; }
