@@ -258,7 +258,7 @@ Success message: "Thank you! Our team will share sponsorship options with you sh
 Use ONLY the facts below. Their sources are the attached `COMPANY_PROFILE.pdf`, the attached `experience.pdf` and svepindia.com.
 
 ### About (write 80–120 words from these facts)
-- **Name:** Smart Vision Event & Promotions. Working since **2004** (the company profile says "2004 – 2026").
+- **Name:** Smart Vision Event & Promotions, with **27+ years of experience** in events, advertising and promotions.
 - **Tagline:** "Work Smart In Silence, Let the Success Be Your Noise."
 - **What they do:** Advertisement · Activation · Branding · Events · Promotions. They handle ATL, BTL and TTL activities, plus printing, branding and events.
 - **Event services:**
@@ -278,11 +278,11 @@ Use ONLY the facts below. Their sources are the attached `COMPANY_PROFILE.pdf`, 
   - The **expo** contact stays Mohit Sharma, +91 96502 47210.
 - Explain clearly that the team has run exhibitions, conferences, award shows and school promotions, so it can run this expo well.
 - **Stat counters (4):**
-  - Since 2004;
+  - 27+ years of experience;
   - 1200+ events;
   - 20 states;
   - 130+ vendors.
-- **Years of experience:** ASK ME which number to show. The profile says since 2004 (about 22 years) and svepindia.com says "22+", but our sales team says "27+".
+- **Years of experience (confirmed by me): 27+ years.** Use "27+ years" everywhere on the page. Do not show "Since 2004", "22+" or "20+ years" anywhere.
 
 ### "Our Successful Events" (gallery with real event names)
 Build a filterable gallery from the photos in the attached `experience.pdf`. Each page of that PDF is one event, with its name at the top. Crop the photos out of each page. Do not use certificates, letters or newspaper scans as the main images; a "Certificates & Media" tab is fine.
@@ -364,13 +364,12 @@ Write simple, honest policy texts:
 - Smooth-scroll anchors; the header must not cover section headings.
 
 ## 10. Confirm with me before going live
-1. Years of experience: "Since 2004" / 22+ (as in the profile and website), or 27+?
-2. The Smart Vision logo file, and any extra event photos.
-3. Do we show the stall prices publicly, or only in the booking form? (The default is to show them.)
-4. A Google Sheet or webhook URL, if I want leads there as well as in Netlify Forms.
-5. Meta Pixel and GA4 IDs.
-6. The domain to use (e.g. schoolexpo.svepindia.com or a new subdomain).
-7. Check the bank account number, IFSC and UPI ID digit by digit against the brochure.
+1. The Smart Vision logo file, and any extra event photos.
+2. Do we show the stall prices publicly, or only in the booking form? (The default is to show them.)
+3. A Google Sheet or webhook URL, if I want leads there as well as in Netlify Forms.
+4. Meta Pixel and GA4 IDs.
+5. The domain to use (e.g. schoolexpo.svepindia.com or a new subdomain).
+6. Check the bank account number, IFSC and UPI ID digit by digit against the brochure.
 
 ## 11. Verification checklist (fill it in when you finish)
 
@@ -392,7 +391,7 @@ Give me this table with ✅ or ❌ for each row and proof: a screenshot, a file 
 | 12 | Package "Book a Stall" buttons pre-select the right stall in the form | | |
 | 13 | Payment details box matches the brochure, and the copy buttons work | | |
 | 14 | Floor plan matches brochure page 5, with the premium stall numbers correct | | |
-| 15 | About Smart Vision uses only facts from the profile PDF and svepindia.com, with the years number I confirmed | | |
+| 15 | About Smart Vision uses only facts from the profile PDF and svepindia.com, with "27+ years" (no "Since 2004" or "22+" anywhere) | | |
 | 16 | Gallery shows real photos from experience.pdf and svepindia.com, with the event names exactly as in the PDF, stored locally, no client logos | | |
 | 17 | Mobile screenshots at 360 and 390 px, plus desktop at 1440 px | | |
 | 18 | Lighthouse mobile scores (screenshot) | | |
