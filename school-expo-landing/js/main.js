@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var CFG = window.EXPO_CONFIG || {};
-  var WA = '+91 96502 47210';
+  var WA = '+91 70171 69215';
   var FAIL_MSG = 'Something went wrong. Please call or WhatsApp ' + WA + '.';
   var CONSENT_MSG = 'Please confirm you have read and agree to the Privacy Policy and Terms & Conditions.';
 
@@ -334,7 +334,7 @@
         })
         .catch(function () {
           status.className = 'form-status err';
-          status.innerHTML = 'Something went wrong. Please call or <a href="https://wa.me/919650247210">WhatsApp ' + WA + '</a>.';
+          status.innerHTML = 'Something went wrong. Please call or <a href="https://wa.me/917017169215">WhatsApp ' + WA + '</a>.';
           status.setAttribute('data-msg', FAIL_MSG);
         })
         .then(function () {

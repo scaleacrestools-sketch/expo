@@ -47,8 +47,8 @@ brochure was in the upload), so rows that need them stay ❌.
 - Kids Carnival (p3): passport card at entry, and "lucky draw open to parents with a school-going child who collect stamps from at least 5 school stalls".
 - Marketing (p3): the 6 channels and the "Also" line replace the placeholder.
 
-## Phone number: not changed
-You asked to keep +91 70171 69215 because it is in the brochure. **It is not in the brochure.** All 7 pages print
-**+91 96502 47210 (Mohit Sharma)**, including the "Exhibitor Enquiries" box on p6. The page keeps +91 96502 47210
-(brochure and master prompt) until you confirm which number to use.
-
+## Phone number: switched on your instruction
+On 17 Dec 2026 you confirmed **+91 70171 69215**. It now replaces +91 96502 47210 everywhere: top bar, contact,
+call and WhatsApp links, payment-screenshot line, privacy policy, form failure message and JSON-LD. Note: the brochure
+itself prints +91 96502 47210 on all 7 pages; the page now differs from the printed brochure on purpose. The contact
+name is still "Mohit Sharma"; change it if this number belongs to someone else.
