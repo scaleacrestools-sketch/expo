@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email signature – Smart Vision Event &amp; Promotions</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#f4f1f6;margin:0;padding:32px;color:#333}
+  .box{background:#fff;max-width:720px;margin:0 auto 24px;padding:28px;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  h1{font-size:18px;color:#36315f;margin:0 0 6px}
+  p.help{font-size:14px;color:#5b5866;line-height:1.6;margin:0}
+  button{background:#f07a3f;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-weight:bold;cursor:pointer;margin-top:12px}
+  .ok{color:#1f9d55;font-size:13px;margin-left:10px}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>Email signature preview</h1>
+  <p class="help">Before copying, edit the 3 yellow fields (designation, mobile, email): click on them and type. Then press <b>Copy signature</b> and paste it in Gmail → Settings → See all settings → General → Signature (Ctrl+V). Save at the bottom of the page.</p>
+  <button onclick="copySig()">Copy signature</button><span id="ok" class="ok"></span>
+</div>
+
+<div class="box" id="sig" contenteditable="true">
+<!-- SIGNATURE START -->
+<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;color:#333333;border-collapse:collapse;">
+  <tr>
+    <td style="padding:0 16px 0 0;border-right:3px solid #f07a3f;vertical-align:top;">
+      <div style="font-size:18px;font-weight:bold;color:#36315f;line-height:22px;">Shiva Gautam</div>
+      <div style="font-size:13px;color:#8f1d6d;font-weight:bold;line-height:18px;"><span style="background:#fff3b0;">[Designation]</span></div>
+      <div style="font-size:13px;color:#5b5866;line-height:18px;">Smart Vision Event &amp; Promotions</div>
+      <div style="font-size:12px;color:#c6a14b;line-height:18px;font-weight:bold;">27+ Years in Events, Branding &amp; Promotions</div>
+    </td>
+    <td style="padding:0 0 0 16px;vertical-align:top;font-size:13px;line-height:20px;">
+      <div><span style="color:#f07a3f;font-weight:bold;">M:</span> <span style="background:#fff3b0;">[+91 XXXXX XXXXX]</span></div>
+      <div><span style="color:#f07a3f;font-weight:bold;">E:</span> <span style="background:#fff3b0;">[your email]</span></div>
+      <div><span style="color:#f07a3f;font-weight:bold;">W:</span> <a href="https://svepindia.com/" style="color:#36315f;text-decoration:none;">svepindia.com</a></div>
+      <div style="color:#5b5866;font-size:12px;">S-6, 2nd Floor, Vimal Tower, Sanjay Place, Agra (UP) 282002</div>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding-top:12px;">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          <td style="background:#36315f;border-radius:6px;padding:9px 14px;font-size:12px;line-height:18px;color:#ffffff;">
+            <b style="color:#ffb27a;">Smart Mega School Admission Expo &amp; Kids Carnival 2027</b><br>
+            30–31 January 2027 &nbsp;|&nbsp; Holiday Inn, MG Road, Agra &nbsp;|&nbsp;
+            <a href="https://schoolexpo.svepindia.com/" style="color:#ffffff;font-weight:bold;">Book a Stall</a> &nbsp;·&nbsp;
+            <a href="https://schoolexpo.svepindia.com/" style="color:#ffffff;font-weight:bold;">Visitor Registration</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding-top:8px;font-size:11px;color:#8a8794;font-style:italic;">“Work Smart In Silence, Let the Success Be Your Noise.”</td>
+  </tr>
+</table>
+<!-- SIGNATURE END -->
+</div>
+
+<script>
+function copySig(){
+  var el=document.getElementById('sig');
+  el.querySelectorAll('span[style*="fff3b0"]').forEach(function(s){s.style.background='transparent';});
+  var r=document.createRange();r.selectNodeContents(el);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+  document.execCommand('copy');sel.removeAllRanges();
+  document.getElementById('ok').textContent='Copied! Now paste it in Gmail signature.';
+}
+</script>
+</body>
+</html>
