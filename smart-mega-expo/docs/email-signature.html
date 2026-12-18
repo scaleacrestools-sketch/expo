@@ -16,7 +16,7 @@
 
 <div class="box">
   <h1>Email signature preview</h1>
-  <p class="help">Before copying, edit the 3 yellow fields (designation, mobile, email): click on them and type. Then press <b>Copy signature</b> and paste it in Gmail → Settings → See all settings → General → Signature (Ctrl+V). Save at the bottom of the page.</p>
+  <p class="help"><b>Step 1:</b> Press the orange <b>Copy signature</b> button below.<br><b>Step 2:</b> Open Gmail on your computer → click the ⚙️ gear (top right) → <b>See all settings</b> → stay on the <b>General</b> tab → scroll down to <b>Signature</b> → click <b>+ Create new</b> → type the name "Expo" → <b>Create</b>.<br><b>Step 3:</b> Click inside the big white box and press <b>Ctrl + V</b> (paste).<br><b>Step 4:</b> Just below, under <b>Signature defaults</b>, choose "Expo" for <b>For new emails use</b> and <b>On reply/forward use</b>.<br><b>Step 5:</b> Scroll to the very bottom of the page and click <b>Save Changes</b>. Done!<br><br>Want to change any text? Click on it in the signature below, type, then press Copy again.</p>
   <button onclick="copySig()">Copy signature</button><span id="ok" class="ok"></span>
 </div>
 
@@ -26,13 +26,13 @@
   <tr>
     <td style="padding:0 16px 0 0;border-right:3px solid #f07a3f;vertical-align:top;">
       <div style="font-size:18px;font-weight:bold;color:#36315f;line-height:22px;">Shiva Gautam</div>
-      <div style="font-size:13px;color:#8f1d6d;font-weight:bold;line-height:18px;"><span style="background:#fff3b0;">[Designation]</span></div>
+      <div style="font-size:13px;color:#8f1d6d;font-weight:bold;line-height:18px;">Senior Sales Executive</div>
       <div style="font-size:13px;color:#5b5866;line-height:18px;">Smart Vision Event &amp; Promotions</div>
       <div style="font-size:12px;color:#c6a14b;line-height:18px;font-weight:bold;">27+ Years in Events, Branding &amp; Promotions</div>
     </td>
     <td style="padding:0 0 0 16px;vertical-align:top;font-size:13px;line-height:20px;">
-      <div><span style="color:#f07a3f;font-weight:bold;">M:</span> <span style="background:#fff3b0;">[+91 XXXXX XXXXX]</span></div>
-      <div><span style="color:#f07a3f;font-weight:bold;">E:</span> <span style="background:#fff3b0;">[your email]</span></div>
+      <div><span style="color:#f07a3f;font-weight:bold;">M:</span> <a href="tel:+917017169215" style="color:#333333;text-decoration:none;">+91 70171 69215</a></div>
+      <div><span style="color:#f07a3f;font-weight:bold;">E:</span> <a href="mailto:svepindia@gmail.com" style="color:#333333;text-decoration:none;">svepindia@gmail.com</a></div>
       <div><span style="color:#f07a3f;font-weight:bold;">W:</span> <a href="https://svepindia.com/" style="color:#36315f;text-decoration:none;">svepindia.com</a></div>
       <div style="color:#5b5866;font-size:12px;">S-6, 2nd Floor, Vimal Tower, Sanjay Place, Agra (UP) 282002</div>
     </td>
@@ -61,7 +61,6 @@
 <script>
 function copySig(){
   var el=document.getElementById('sig');
-  el.querySelectorAll('span[style*="fff3b0"]').forEach(function(s){s.style.background='transparent';});
   var r=document.createRange();r.selectNodeContents(el);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
   document.execCommand('copy');sel.removeAllRanges();
   document.getElementById('ok').textContent='Copied! Now paste it in Gmail signature.';
