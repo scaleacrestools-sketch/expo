@@ -11,7 +11,7 @@
 <meta property="og:image" content="img/hero-day.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero-day.webp">
+<link rel="preload" as="image" href="img/hero-day.webp" imagesrcset="img/hero-day-sm.webp 1280w, img/hero-day.webp 2560w" imagesizes="100vw">
 <style>
 :root{
   --ivory:#F4EEE7; --ivory2:#EAE1D6; --paper:#FBF8F4; --ink:#1C1814; --muted:#6B6158; --line:#DDD2C4;
@@ -67,15 +67,17 @@ section{padding:120px 0}
 .hero.night .n{opacity:1}.hero.night .d{opacity:0}
 .giant{position:absolute;left:44px;right:0;top:142px;text-align:left;font-family:var(--cond);font-weight:400;font-size:clamp(90px,14vw,230px);line-height:.86;letter-spacing:.01em;color:#fff;z-index:2;user-select:none;text-transform:uppercase}
 .giant-kick{position:absolute;left:50px;top:108px;z-index:5;font-size:12px;letter-spacing:.34em;text-transform:uppercase}
-.shade{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse 50% 45% at 18% 82%,rgba(0,0,0,.5),transparent 70%),linear-gradient(0deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.2) 38%,transparent 55%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%)}
-.hero-copy{position:absolute;left:48px;bottom:56px;z-index:5;max-width:520px}
-.hero-copy .loc{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px}
+.shade{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(8,6,4,.72) 0%,rgba(8,6,4,.45) 26%,rgba(8,6,4,0) 52%),linear-gradient(0deg,rgba(8,6,4,.85) 0%,rgba(8,6,4,.35) 34%,transparent 58%),linear-gradient(180deg,rgba(0,0,0,.45),transparent 20%);transition:opacity 1.4s}
+.hero.night .shade{opacity:.8}
+.hero-copy{position:absolute;left:48px;bottom:56px;z-index:5;max-width:520px;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.hero-copy p{color:#fff}.giant-kick{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.hero-copy .loc{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px}
 .hero-copy h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.1;margin:18px 0 10px}
-.hero-copy h1 em{color:var(--gold2)}
-.hero-copy p{opacity:.85;font-size:16px;max-width:440px}
+.hero-copy h1 em{color:#E8C98E}
+.hero-copy p{opacity:.95;font-size:16px;max-width:440px;font-weight:400}
 .hero-price{display:flex;align-items:baseline;gap:12px;margin:18px 0 24px}
 .hero-price small{font-size:11px;letter-spacing:.26em;text-transform:uppercase;opacity:.7}
-.hero-price b{font-family:var(--serif);font-weight:500;font-size:40px;color:var(--gold2)}
+.hero-price b{font-family:var(--serif);font-weight:500;font-size:40px;color:#E8C98E}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap}
 /* day/night control */
 .dn{position:absolute;right:452px;bottom:56px;z-index:6;display:flex;align-items:center;gap:14px}
@@ -341,6 +343,80 @@ footer li a:hover{color:#fff}
   .mbar a:last-child{background:var(--gold)}
   footer{padding-bottom:90px}
 }
+
+/* lifestyle slider (L&T) */
+.life{position:relative;height:min(86vh,760px);overflow:hidden;padding:0;color:var(--ink)}
+.life img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.2s ease,transform 6s ease}
+.life img.on{opacity:1;transform:scale(1)}
+.life:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 50%)}
+.lcard{position:absolute;left:48px;bottom:56px;z-index:2;background:var(--paper);border-radius:18px;padding:30px;width:380px;box-shadow:0 30px 70px rgba(0,0,0,.25)}
+.lcard h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.12;min-height:72px;transition:opacity .4s}
+.lcard .pin{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:10px 0 18px}
+.lcard .btn{width:100%;justify-content:center}
+.lnav{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.lnav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.dots{display:flex;gap:5px;margin-left:8px}.dots i{width:6px;height:6px;border-radius:6px;background:var(--line);transition:.4s}.dots i.on{width:22px;background:var(--ink)}
+/* amenities upgrade */
+.count{font-size:13px;color:var(--muted);letter-spacing:.1em}
+.slide{flex:0 0 28%;transition:flex-basis .7s cubic-bezier(.2,.7,.2,1)}
+.slide.on{flex-basis:46%}
+.slide p{max-height:0;opacity:0;overflow:hidden;transition:.6s}
+.slide.on p{max-height:80px;opacity:.9}
+/* gallery arrows */
+.gal-main .ga{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);display:grid;place-items:center;font-size:18px}
+.gal-main .ga.l{left:16px}.gal-main .ga.r{right:16px}
+.gal-main .gc{position:absolute;right:20px;bottom:16px;left:auto;background:rgba(0,0,0,.45)}
+/* location numbered */
+.loc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
+.loc-head p{max-width:300px;text-align:right;font-weight:400}
+.loc2{display:grid;grid-template-columns:320px 1fr;gap:50px;margin-top:44px}
+.loc2 .kick2{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.loc2 .loc-tabs button{border-left:0;border-bottom:1px solid var(--line);padding:12px 0;font-size:19px;display:flex;align-items:center;gap:12px}
+.loc2 .loc-tabs button.on{border-left:0;color:var(--ink)}
+.loc2 .loc-tabs button.on:before{content:"";width:26px;height:1px;background:var(--ink)}
+.lhd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.lhd h4{font-family:var(--serif);font-weight:400;font-size:30px}
+.lol{list-style:none;margin:6px 0 22px}
+.lol li{display:flex;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:400}
+.lol li span{font-size:12px;color:var(--muted);min-width:20px}
+.map2{position:relative;border-radius:18px;overflow:hidden;height:340px;background:var(--ivory2);margin-top:22px}
+.map2 iframe{width:100%;height:100%;border:0;filter:grayscale(.5) sepia(.2)}
+.mpin{position:absolute;left:18px;bottom:18px;background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.15);font-size:13px}
+.mpin i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:#fff;font-style:normal}
+.mpin b{display:block;font-family:var(--serif);font-size:17px;font-weight:500;line-height:1}
+/* contact (L&T get in touch) */
+.contact{background:var(--ivory)}
+.cbox{display:grid;grid-template-columns:1fr 1.15fr;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(60,40,20,.12)}
+.cleft{background:#3A312A;color:#fff;padding:52px 46px;position:relative;overflow:hidden}
+.cleft .tagx{display:inline-block;font-size:11px;letter-spacing:.26em;text-transform:uppercase;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px}
+.cleft h2{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.05;margin:22px 0 14px}
+.cleft p{color:rgba(255,255,255,.75);font-size:15px}
+.cinfo{margin-top:34px;display:grid;gap:14px}
+.cinfo a,.cinfo div{display:flex;gap:14px;align-items:center;font-size:16px}
+.cinfo i{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-style:normal;flex:none}
+.cinfo i svg{width:18px;height:18px}
+.cleft .ring{position:absolute;right:-90px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
+.cright{background:#fff;padding:46px}
+.cright .fcard{padding:0;box-shadow:none;border:0}
+.field textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:12px 14px;font:300 15px var(--sans);color:var(--ink);outline:none;resize:vertical}
+.field textarea:focus{border-color:var(--gold)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rera{margin-top:26px;font-size:13px;color:rgba(255,255,255,.6)}
+/* plan tabs pill container */
+.tabs{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px;width:max-content;margin:36px auto 30px}
+.tabs button{border:0}
+@media (max-width:820px){
+  .life{height:640px}.lcard{left:16px;right:16px;bottom:16px;width:auto;padding:22px}.lcard h3{font-size:26px;min-height:60px}
+  .slide,.slide.on{flex-basis:82%}.slide p{max-height:80px;opacity:.9}
+  .loc-head{flex-direction:column;align-items:flex-start}.loc-head p{text-align:left}
+  .loc2{grid-template-columns:1fr;gap:20px}
+  .loc2 .loc-tabs{display:flex;overflow-x:auto;gap:6px}
+  .loc2 .loc-tabs button{border:1px solid var(--line);border-radius:999px;font-family:var(--sans);font-size:13px;padding:8px 14px;white-space:nowrap}
+  .loc2 .loc-tabs button.on{background:var(--ink);color:#fff}.loc2 .loc-tabs button.on:before{display:none}
+  .cbox{grid-template-columns:1fr}.cleft{padding:36px 24px}.cleft h2{font-size:36px}.cright{padding:28px 20px}.frow{grid-template-columns:1fr}
+  .tabs{width:auto;display:flex;overflow-x:auto}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -368,11 +444,11 @@ footer li a:hover{color:#fff}
 <!-- HERO -->
 <section class="hero" id="home" style="padding:0">
   <div class="stage">
-    <img class="layer d" src="img/hero-day.webp" alt="DLF The Virmont towers, Sector 28 Gurugram – day view (artistic impression)" fetchpriority="high">
-    <img class="layer n" src="img/hero-night.webp" alt="DLF The Virmont towers at night (artistic impression)">
+    <img class="layer d" src="img/hero-day.webp" srcset="img/hero-day-sm.webp 1280w, img/hero-day.webp 2560w" sizes="100vw" alt="DLF The Virmont towers, Sector 28 Gurugram – day view (artistic impression)" fetchpriority="high">
+    <img class="layer n" src="img/hero-night.webp" srcset="img/hero-night-sm.webp 1280w, img/hero-night.webp 2560w" sizes="100vw" alt="DLF The Virmont towers at night (artistic impression)">
     <div class="giant" aria-hidden="true">Virmont</div>
-    <img class="layer d" src="img/hero-day-fg.webp" alt="" style="z-index:3">
-    <img class="layer n" src="img/hero-night-fg.webp" alt="" style="z-index:3">
+    <img class="layer d" src="img/hero-day-fg.webp" srcset="img/hero-day-fg-sm.webp 1280w, img/hero-day-fg.webp 2560w" sizes="100vw" alt="" style="z-index:3">
+    <img class="layer n" src="img/hero-night-fg.webp" srcset="img/hero-night-fg-sm.webp 1280w, img/hero-night-fg.webp 2560w" sizes="100vw" alt="" style="z-index:3">
     <div class="shade"></div>
     <div class="giant-kick">DLF Phase IV · Sector 28 · Gurugram</div>
 
@@ -490,6 +566,21 @@ footer li a:hover{color:#fff}
   <div class="center" style="margin-top:40px"><a class="btn btn-dark" data-open="details">Request Project Details</a></div>
 </div></section>
 
+
+<!-- LIFESTYLE SLIDER (L&T) -->
+<section class="life" aria-label="Lifestyle at DLF The Virmont">
+  <img class="on" src="img/gardens.webp" alt="Landscaped gardens at DLF The Virmont" loading="lazy">
+  <img src="img/pool.webp" alt="Resort-style pool at DLF The Virmont" loading="lazy">
+  <img src="img/entrance.webp" alt="Entrance plaza at DLF The Virmont" loading="lazy">
+  <img src="img/clubhouse.webp" alt="Clubhouse at DLF The Virmont" loading="lazy">
+  <div class="lcard">
+    <h3 id="lifeH">Fresh air, open spaces and complete comfort</h3>
+    <div class="pin"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Sector 28, DLF Phase IV, Gurugram</div>
+    <a class="btn btn-dark" data-open="advisor">Connect with Our Advisor</a>
+    <div class="lnav"><button id="lifeP" aria-label="Previous">‹</button><button id="lifeN" aria-label="Next">›</button><span class="dots" id="lifeD"><i class="on"></i><i></i><i></i><i></i></span></div>
+  </div>
+</section>
+
 <!-- WHY (Rentora dark glass) -->
 <section class="why"><img src="img/clubhouse.webp" alt="" loading="lazy"><div class="wrap">
   <div class="center rv"><div class="kicker" style="color:var(--gold2)">Why Choose The Virmont</div><h2 class="h2">A private world, <em>quietly</em> above the city</h2><p class="lead">Built by DLF. Brought to you by Billionrise — with private, end-to-end advisory.</p></div>
@@ -508,13 +599,13 @@ footer li a:hover{color:#fff}
 <section id="amenities"><div class="wrap">
   <div class="am-head rv">
     <div><div class="kicker">Amenities</div><h2 class="h2" style="margin-bottom:0">Where every corner <em>tells a story</em></h2></div>
-    <div class="ctrl"><button id="amPrev" aria-label="Previous">←</button><button id="amNext" aria-label="Next">→</button></div>
+    <div class="ctrl"><span class="count" id="amCount">01 / 04</span><button id="amPrev" aria-label="Previous">←</button><button id="amNext" aria-label="Next">→</button></div>
   </div>
   <div class="track" id="track">
-    <div class="slide"><img src="img/clubhouse.webp" alt="Grand clubhouse with fountains" loading="lazy"><div><h4>Grand Clubhouse</h4><p>A glass-fronted arrival with reflecting fountains.</p></div></div>
-    <div class="slide"><img src="img/pool.webp" alt="Resort-style swimming pool" loading="lazy"><div><h4>Resort-style Pool</h4><p>Sun deck, cabanas and landscaped edges.</p></div></div>
-    <div class="slide"><img src="img/gardens.webp" alt="Landscaped gardens and pavilion" loading="lazy"><div><h4>Landscaped Gardens</h4><p>Shaded walks, lawns and a garden pavilion.</p></div></div>
-    <div class="slide"><img src="img/entrance.webp" alt="Entrance plaza with water features" loading="lazy"><div><h4>Grand Entrance</h4><p>Water features and a landscaped drop-off.</p></div></div>
+    <div class="slide on"><img src="img/clubhouse.webp" alt="Grand clubhouse with fountains" loading="lazy"><div><h4>Grand Clubhouse</h4><p>A glass-fronted clubhouse with elegant lounges and reflecting fountains — the social heart of the community.</p></div></div>
+    <div class="slide"><img src="img/pool.webp" alt="Resort-style swimming pool" loading="lazy"><div><h4>Resort-style Pool</h4><p>A sparkling pool framed by sun loungers and cabanas for a holiday feel every day.</p></div></div>
+    <div class="slide"><img src="img/gardens.webp" alt="Landscaped gardens and pavilion" loading="lazy"><div><h4>Landscaped Greens</h4><p>Manicured lawns, shaded walkways and a garden pavilion to unwind outdoors.</p></div></div>
+    <div class="slide"><img src="img/entrance.webp" alt="Entrance plaza with water features" loading="lazy"><div><h4>Grand Arrival</h4><p>A landscaped drop-off with cascading water features that welcomes you home.</p></div></div>
   </div>
   <div class="icons rv">
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 18c3-2 5 2 8 0s5 2 8 0 3 0 4-1M8 14V4h5"/></svg>Swimming Pool</div>
@@ -559,7 +650,7 @@ footer li a:hover{color:#fff}
 <!-- GALLERY -->
 <section class="ivory" id="gallery"><div class="wrap">
   <div class="center rv"><div class="kicker">Gallery</div><h2 class="h2">Explore your <em>future home</em></h2><p class="lead">A look at the spaces planned for everyday luxury at DLF The Virmont.</p></div>
-  <div class="gal-main rv"><img id="galImg" src="img/towers.webp" alt="DLF The Virmont gallery image"><span>Artistic impression</span></div>
+  <div class="gal-main rv"><img id="galImg" src="img/towers.webp" alt="DLF The Virmont gallery image"><span>Artistic impression</span><span class="gc" id="galC">1 of 5</span><button class="ga l" id="galP" aria-label="Previous image">‹</button><button class="ga r" id="galN" aria-label="Next image">›</button></div>
   <div class="gal-th" id="galTh">
     <button class="on" data-src="img/towers.webp"><img src="img/towers.webp" alt="Towers" loading="lazy"></button>
     <button data-src="img/clubhouse.webp"><img src="img/clubhouse.webp" alt="Clubhouse" loading="lazy"></button>
@@ -571,13 +662,17 @@ footer li a:hover{color:#fff}
 
 <!-- LOCATION -->
 <section id="location"><div class="wrap">
-  <div class="rv"><div class="kicker">Location Advantages</div><h2 class="h2">Prime <em>Location</em></h2><p class="lead">Sector 28, DLF Phase IV — well connected to Gurugram's major roads, business hubs and lifestyle destinations.</p></div>
-  <div class="loc rv">
-    <div class="loc-tabs" id="locTabs">
-      <button class="on" data-k="road">Road Connectivity</button><button data-k="metro">Public Transport</button><button data-k="biz">Business Hubs</button><button data-k="shop">Shopping &amp; Leisure</button><button data-k="air">Air Travel</button>
+  <div class="loc-head rv"><div><div class="kicker">Location Advantages</div><h2 class="h2" style="margin-bottom:0">Prime <em>Location</em></h2></div><p>Well connected to Gurugram's major roads, business hubs and lifestyle destinations.</p></div>
+  <div class="loc2 rv">
+    <div><div class="kick2">Explore the neighbourhood</div><div class="loc-tabs" id="locTabs"></div></div>
+    <div>
+      <div class="lhd"><h4 id="locH">Road Connectivity</h4><span class="count" id="locC">01 / 09</span></div>
+      <ul class="lol" id="locUl"></ul>
+      <a class="btn btn-dark" data-open="location">View Nearby Landmarks</a>
+      <div class="map2"><iframe title="Map of Sector 28, DLF Phase IV, Gurugram" loading="lazy" src="https://maps.google.com/maps?q=Sector%2028%2C%20DLF%20Phase%20IV%2C%20Gurugram&z=14&output=embed"></iframe>
+        <div class="mpin"><i>◉</i><span><b>DLF The Virmont</b>Sector 28, Gurugram</span></div></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Travel times vary with route and traffic.</p>
     </div>
-    <div class="loc-list"><h4 id="locH">Road Connectivity</h4><ul id="locUl"></ul></div>
-    <div class="map"><iframe title="Map of Sector 28, DLF Phase IV, Gurugram" loading="lazy" src="https://maps.google.com/maps?q=Sector%2028%2C%20DLF%20Phase%20IV%2C%20Gurugram&z=14&output=embed"></iframe></div>
   </div>
 </div></section>
 
@@ -594,27 +689,34 @@ footer li a:hover{color:#fff}
   <div class="faq rv" id="faqList"></div>
 </div></section>
 
-<!-- FINAL CTA -->
-<section class="cta" id="contact"><div class="wrap cta-grid">
-  <div class="cta-img rv"><img src="img/pool.webp" alt="DLF The Virmont pool and gardens" loading="lazy"><div class="ov3"><span class="kicker" style="color:var(--gold2)">Private Preview</span><b>Be among the first to own a home at DLF The Virmont.</b></div></div>
-  <div class="rv">
-    <div class="fcard" style="max-width:460px">
-      <h3>Schedule a Site Visit</h3>
-      <p class="sub">Get the brochure, price sheet and floor plans, and book a private visit with a Billionrise advisor. NRI enquiries welcome.</p>
-      <form name="contact-form" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="contact-form"><p hidden><input name="bot-field"></p>
-        <div class="field"><label>Full Name</label><input name="name" required placeholder="Your name" autocomplete="name"></div>
-        <div class="field"><label>Mobile</label><div class="mob"><select name="country-code" aria-label="Country code"><option>🇮🇳 +91</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option><option>🇬🇧 +44</option><option>🇸🇬 +65</option><option>🇸🇦 +966</option><option>Other</option></select><input name="mobile" required inputmode="tel" pattern="[0-9 ]{7,15}" placeholder="Mobile number" autocomplete="tel"></div></div>
-        <div class="field"><label>Email</label><input name="email" type="email" placeholder="you@email.com" autocomplete="email"></div>
-        <div class="field"><label>Interested In</label><select name="configuration"><option>4 BHK – 5,500 sq. ft.</option><option>5 BHK – 8,000 sq. ft.</option><option>Not sure yet</option></select></div>
-        <label class="consent"><input type="checkbox" required checked> I authorise Billionrise to call, SMS, email or WhatsApp me about this project. This overrides DNC/NDNC registration.</label>
-        <button class="submit" type="submit">Submit Now <span>→</span></button>
-        <p class="priv">Your details stay private. No spam.</p>
-      </form>
-      <div class="thanks"><b>Thank you</b>A Billionrise advisor will call you shortly.</div>
+<!-- CONTACT (L&T Get in touch) -->
+<section class="contact" id="contact"><div class="wrap"><div class="cbox rv">
+  <div class="cleft"><span class="ring"></span>
+    <span class="tagx">Contact</span>
+    <h2>Get In Touch<br>With Us</h2>
+    <p>Share your details for launch information, the official price sheet and priority registration updates for DLF The Virmont, Sector 28, Gurugram. 4 &amp; 5 BHK homes starting from ₹25 Cr* onwards.</p>
+    <div class="cinfo">
+      <a href="tel:+91XXXXXXXXXX"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></i>+91 [phone]</a>
+      <a href="https://wa.me/91XXXXXXXXXX"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></i>WhatsApp us</a>
+      <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i>Sector 28, DLF Phase IV, Gurugram</div>
     </div>
+    <p class="rera">Agent RERA No.: [CONFIRM] · Project RERA No.: Coming soon</p>
   </div>
-</div></section>
+  <div class="cright"><div class="fcard light">
+    <h3>Register Your Interest</h3><p class="sub">We will get back to you shortly.</p>
+    <form name="contact-form" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="contact-form"><p hidden><input name="bot-field"></p>
+      <div class="frow"><div class="field"><label>Full Name</label><input name="name" required placeholder="Your name" autocomplete="name"></div>
+      <div class="field"><label>Mobile Number</label><div class="mob"><select name="country-code" aria-label="Country code"><option>🇮🇳 +91</option><option>🇦🇪 +971</option><option>🇺🇸 +1</option><option>🇬🇧 +44</option><option>🇸🇬 +65</option><option>🇸🇦 +966</option><option>Other</option></select><input name="mobile" required inputmode="tel" pattern="[0-9 ]{7,15}" placeholder="Mobile number" autocomplete="tel"></div></div></div>
+      <div class="frow"><div class="field"><label>Email</label><input name="email" type="email" placeholder="you@email.com" autocomplete="email"></div>
+      <div class="field"><label>Interested In</label><select name="configuration"><option>4 BHK – 5,500 sq. ft.</option><option>5 BHK – 8,000 sq. ft.</option><option>Not sure yet</option></select></div></div>
+      <div class="field"><label>Message</label><textarea name="message" placeholder="Preferred time for a call or site visit (optional)"></textarea></div>
+      <label class="consent" style="opacity:.8"><input type="checkbox" required checked> I authorise company representatives to call, SMS, email or WhatsApp me about this project and its offers. This consent overrides any registration for DNC/NDNC.</label>
+      <button class="submit" type="submit">Submit Now <span>→</span></button>
+    </form>
+    <div class="thanks"><b>Thank you</b>A Billionrise advisor will call you shortly.</div>
+  </div></div>
+</div></div></section>
 
 <!-- FOOTER -->
 <footer><div class="wrap">
@@ -685,20 +787,38 @@ footer li a:hover{color:#fff}
   /* reveal */
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
   $$('.rv').forEach(e=>io.observe(e));
-  /* amenities carousel */
-  const tr=$('#track');$('#amNext').onclick=()=>tr.scrollBy({left:tr.clientWidth*.6,behavior:'smooth'});$('#amPrev').onclick=()=>tr.scrollBy({left:-tr.clientWidth*.6,behavior:'smooth'});
+  /* amenities carousel (active card + counter) */
+  const tr=$('#track'),SL=[...tr.querySelectorAll('.slide')];let ai=0;
+  function am(i){ai=(i+SL.length)%SL.length;SL.forEach((x,k)=>x.classList.toggle('on',k===ai));$('#amCount').textContent=String(ai+1).padStart(2,'0')+' / '+String(SL.length).padStart(2,'0');
+    setTimeout(()=>tr.scrollTo({left:SL[ai].offsetLeft-tr.offsetLeft,behavior:'smooth'}),80)}
+  $('#amNext').onclick=()=>am(ai+1);$('#amPrev').onclick=()=>am(ai-1);SL.forEach((x,k)=>x.onclick=()=>am(k));
   /* plans tabs */
   $$('#planTabs button').forEach(b=>b.onclick=()=>{$$('#planTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#planName').textContent=b.dataset.p});
   /* gallery */
   $$('#galTh button').forEach(b=>b.onclick=()=>{$$('#galTh button').forEach(x=>x.classList.toggle('on',x===b));const g=$('#galImg');g.style.opacity=0;setTimeout(()=>{g.src=b.dataset.src;g.style.opacity=1},250)});
-  /* location */
-  const L={road:['Golf Course Road','MG Road (Mehrauli–Gurgaon Road)','NH-48 (Delhi–Jaipur Highway)','Sohna Road & Golf Course Extension'],
-    metro:['MG Road Metro Station (Yellow Line)','Rapid Metro connectivity via DLF Phase areas','Easy cab & auto access'],
-    biz:['DLF Cyber City','Udyog Vihar','Golf Course Road corporate corridor'],
-    shop:['DLF Galleria Market','Ambience Mall','DLF CyberHub dining & leisure','MGF Metropolitan & Sahara Mall'],
-    air:['Indira Gandhi International Airport via NH-48','Quick access to Delhi via MG Road & NH-48']};
-  function loc(k,b){$$('#locTabs button').forEach(x=>x.classList.toggle('on',x===b));$('#locH').textContent=b.textContent;$('#locUl').innerHTML=L[k].map(i=>'<li>'+i+'</li>').join('')}
-  $$('#locTabs button').forEach(b=>b.onclick=()=>loc(b.dataset.k,b));loc('road',$('#locTabs button'));
+  /* location (numbered, L&T) */
+  const L=[['Road Connectivity',['Golf Course Road','MG Road (Mehrauli–Gurgaon Road)','NH-48 (Delhi–Jaipur Highway)','Sohna Road & Golf Course Extension Road']],
+    ['Public Transportation',['Sector 28 Rapid Metro Station','MG Road Metro Station (Yellow Line)','Easy access to cabs and city buses']],
+    ['Proximity to Business Hubs',['DLF Cyber City','DLF CyberHub','Udyog Vihar','Golf Course Road corporate corridor']],
+    ['Air Travel',['Indira Gandhi International Airport via NH-48']],
+    ['Nearby Landmarks',['DLF Galleria Market','Leisure Valley Park','Ambience Mall']],
+    ['Social & Commercial',['DLF Galleria Market','DLF CyberHub dining & leisure','Banks, cafés and daily conveniences']],
+    ['Educational Institutes',['The Shri Ram School','Lancers International School','Delhi Public School']],
+    ['Shopping Centres',['Ambience Mall','DLF Galleria','MGF Metropolitan Mall','DLF CyberHub']],
+    ['Hospitals',['Medanta – The Medicity','Fortis Memorial Research Institute','Artemis Hospital']]];
+  const lt=$('#locTabs');lt.innerHTML=L.map((x,i)=>'<button'+(i?'':' class="on"')+' data-i="'+i+'">'+x[0]+'</button>').join('');
+  function loc(i){$$('#locTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));$('#locH').textContent=L[i][0];$('#locC').textContent=String(i+1).padStart(2,'0')+' / '+String(L.length).padStart(2,'0');
+    $('#locUl').innerHTML=L[i][1].map((t,k)=>'<li><span>'+String(k+1).padStart(2,'0')+'</span>'+t+'</li>').join('')}
+  $$('#locTabs button').forEach(b=>b.onclick=()=>loc(+b.dataset.i));loc(0);
+  /* lifestyle slider */
+  const LI=$$('.life img'),LD=$$('#lifeD i'),LH=['Fresh air, open spaces and complete comfort','A resort holiday, right at home','An arrival worthy of the address','The social heart of the community'];let li=0,lt2;
+  function life(d){li=(li+d+LI.length)%LI.length;LI.forEach((x,k)=>x.classList.toggle('on',k===li));LD.forEach((x,k)=>x.classList.toggle('on',k===li));const h=$('#lifeH');h.style.opacity=0;setTimeout(()=>{h.textContent=LH[li];h.style.opacity=1},300)}
+  $('#lifeN').onclick=()=>{clearInterval(lt2);life(1)};$('#lifeP').onclick=()=>{clearInterval(lt2);life(-1)};
+  if(!shot)lt2=setInterval(()=>life(1),5000);
+  /* gallery arrows */
+  const GB=[...$$('#galTh button')];let gi=0;function gal(i){gi=(i+GB.length)%GB.length;GB[gi].click();$('#galC').textContent=(gi+1)+' of '+GB.length}
+  GB.forEach((b,i)=>b.addEventListener('click',()=>{gi=i;$('#galC').textContent=(i+1)+' of '+GB.length}));
+  $('#galP').onclick=()=>gal(gi-1);$('#galN').onclick=()=>gal(gi+1);
   /* faq */
   const F=[['What is the starting price of DLF The Virmont?','Residences start at approximately ₹25 Cr* for a 4 BHK (≈ 5,500 sq. ft.*). 5 BHK residences of ≈ 8,000 sq. ft.* start at approximately ₹36.36 Cr*. Prices are indicative and exclusive of other charges.'],
     ['Where is DLF The Virmont located?','Sector 28, DLF Phase IV, Gurugram — close to Golf Course Road, MG Road, DLF Cyber City, DLF Galleria and NH-48.'],
@@ -710,7 +830,7 @@ footer li a:hover{color:#fff}
   $('#faqList').innerHTML=F.map(([q,a])=>'<div class="qa"><button>'+q+'<span>+</span></button><div class="a">'+a+'</div></div>').join('');
   $$('.qa button').forEach(b=>b.onclick=()=>b.parentNode.classList.toggle('open'));
   /* modal */
-  const M=$('#modal'),T={interest:['Register Your Interest','Share your details and our team will connect with you shortly.'],brochure:['Download Brochure','Get the official brochure on WhatsApp and email.'],visit:['Book a Site Visit','Choose a time that suits you — we will arrange a private visit.'],price:['Request Price Sheet','Get the latest price sheet and payment plan.'],plan:['View Floor Plans','Get the site plan and 4 & 5 BHK floor plans.'],details:['Request Project Details','Receive complete project details from our advisor.']};
+  const M=$('#modal'),T={advisor:['Connect with Our Advisor','A Billionrise advisor will call you back at your preferred time.'],location:['Nearby Landmarks','Get the location map and travel times from DLF The Virmont.'],interest:['Register Your Interest','Share your details and our team will connect with you shortly.'],brochure:['Download Brochure','Get the official brochure on WhatsApp and email.'],visit:['Book a Site Visit','Choose a time that suits you — we will arrange a private visit.'],price:['Request Price Sheet','Get the latest price sheet and payment plan.'],plan:['View Floor Plans','Get the site plan and 4 & 5 BHK floor plans.'],details:['Request Project Details','Receive complete project details from our advisor.']};
   function open(k){const t=T[k]||T.interest;$('#mTitle').textContent=t[0];$('#mSub').textContent=t[1];$('#mIntent').value=k;M.classList.add('open');sessionStorage.setItem('vm_pop','1')}
   $$('[data-open]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(a.dataset.open)}));
   M.addEventListener('click',e=>{if(e.target===M||e.target.closest('[data-close]'))M.classList.remove('open')});
