@@ -291,7 +291,7 @@ footer li a:hover{color:#fff}
   .hdr,.hdr.solid{padding:10px 12px}.hdr .wrap{padding:6px 6px 6px 8px}.hdr-cta .pill{display:none}.brand svg{width:40px;height:40px;padding:9px}.brand small{font-size:8px;letter-spacing:.24em}
   .brand b{font-size:17px}
   .stage{height:620px;max-height:none}
-  .stage .sb,.stage .sf{object-position:var(--opm)}
+  .stage .layer{object-position:var(--opm,62% 70%)}
   .giant{top:118px;left:16px;font-size:22vw;z-index:5;text-shadow:0 10px 40px rgba(0,0,0,.35)}
   .giant-kick{left:20px;top:94px;font-size:10px}
   .hero-copy{left:20px;right:20px;bottom:28px}
@@ -449,24 +449,8 @@ footer li a:hover{color:#fff}
   .icons{grid-template-columns:repeat(2,1fr)}
 }
 
-/* hero image slider */
-.stage .sb,.stage .sf{object-position:var(--op);opacity:0;transform:scale(1.06);transition:opacity 1.3s ease,transform 8s ease}
-.stage .sb{z-index:1}.stage .sf{z-index:3}
-.stage .sb.on,.stage .sf.on{opacity:1;transform:scale(1)}
-.stage .sb[data-s="0"]{z-index:0}
-.hnav{position:absolute;right:452px;bottom:56px;z-index:6;width:250px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.hn-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
-.hn-c b{font-family:var(--cond);font-weight:400;font-size:26px;letter-spacing:.02em}
-.hn-bars{display:flex;gap:6px;margin:12px 0 14px}
-.hn-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);position:relative;overflow:hidden;cursor:pointer}
-.hn-bars i.on:after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:hnp 6s linear forwards}
-.hn-bars i.done{background:rgba(255,255,255,.85)}
-@keyframes hnp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.hn-btns{display:flex;gap:8px}
-.hn-btns button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);backdrop-filter:blur(8px);color:#fff;font-size:20px;line-height:1;transition:.3s}
-.hn-btns button:hover{background:#fff;color:var(--ink)}
-@media (max-width:1100px){.hnav{right:400px;width:200px}}
-@media (max-width:820px){.hnav{right:20px;left:auto;bottom:auto;top:calc(118px + 22vw * .86 + 18px);width:140px}.hn-top .hn-l{display:none}.hn-btns{display:none}.hn-bars{margin:8px 0 0}.hn-top{justify-content:flex-end}.hn-c b{font-size:20px}}
+.stage .layer{object-position:var(--op,50% 85%)}
+.stage .fgl{z-index:3}
 
 /* ===== LOCATION v2 ===== */
 .locx{background:#1C1814;color:#fff;position:relative;overflow:hidden}
@@ -541,25 +525,12 @@ footer.fx{background:#3A312A;color:rgba(255,255,255,.78);padding:70px 0 26px;fon
 <!-- HERO -->
 <section class="hero" id="home" style="padding:0">
   <div class="stage">
-    <img class="layer sb on" data-s="0" style="--op:50% 85%;--opm:62% 70%" fetchpriority="high" src="img/hero-day.webp" srcset="img/hero-day-sm.webp 1280w, img/hero-day.webp 2560w" sizes="100vw" alt="DLF The Virmont towers, Sector 28 Gurugram (artistic impression)">
-    <img class="layer sb" data-s="4" style="--op:50% 55%;--opm:40% 50%" data-src="img/x-club.webp" data-srcset="img/x-club-sm.webp 960w, img/x-club.webp 1920w" sizes="100vw" alt="DLF The Virmont – Clubhouse Exterior (artistic impression)">
-    <img class="layer sb" data-s="2" style="--op:50% 40%;--opm:50% 50%" data-src="img/x-entrance.webp" data-srcset="img/x-entrance-sm.webp 960w, img/x-entrance.webp 1920w" sizes="100vw" alt="DLF The Virmont – Grand Arrival (artistic impression)">
-    <img class="layer sb" data-s="3" style="--op:50% 40%;--opm:70% 50%" data-src="img/x-gardens.webp" data-srcset="img/x-gardens-sm.webp 960w, img/x-gardens.webp 1920w" sizes="100vw" alt="DLF The Virmont – Landscaped Greens (artistic impression)">
-    <img class="layer sb" data-s="1" style="--op:50% 40%;--opm:62% 50%" data-src="img/x-towers2.webp" data-srcset="img/x-towers2-sm.webp 960w, img/x-towers2.webp 1920w" sizes="100vw" alt="DLF The Virmont – Tower Close-up (artistic impression)">
+    <img class="layer" style="--op:50% 85%;--opm:62% 70%" fetchpriority="high" src="img/hero-day.webp" srcset="img/hero-day-sm.webp 1280w, img/hero-day.webp 2560w" sizes="100vw" alt="DLF The Virmont towers, Sector 28 Gurugram (artistic impression)">
     <div class="giant" aria-hidden="true">Virmont</div>
-    <img class="layer sf on" data-s="0" style="--op:50% 85%;--opm:62% 70%" src="img/hero-day-fg.webp" srcset="img/hero-day-fg-sm.webp 1280w, img/hero-day-fg.webp 2560w" sizes="100vw" alt="">
-    <img class="layer sf" data-s="4" style="--op:50% 55%;--opm:40% 50%" data-src="img/x-club-fg.webp" data-srcset="img/x-club-fg-sm.webp 960w, img/x-club-fg.webp 1920w" sizes="100vw" alt="">
-    <img class="layer sf" data-s="2" style="--op:50% 40%;--opm:50% 50%" data-src="img/x-entrance-fg.webp" data-srcset="img/x-entrance-fg-sm.webp 960w, img/x-entrance-fg.webp 1920w" sizes="100vw" alt="">
-    <img class="layer sf" data-s="3" style="--op:50% 40%;--opm:70% 50%" data-src="img/x-gardens-fg.webp" data-srcset="img/x-gardens-fg-sm.webp 960w, img/x-gardens-fg.webp 1920w" sizes="100vw" alt="">
-    <img class="layer sf" data-s="1" style="--op:50% 40%;--opm:62% 50%" data-src="img/x-towers2-fg.webp" data-srcset="img/x-towers2-fg-sm.webp 960w, img/x-towers2-fg.webp 1920w" sizes="100vw" alt="">
+    <img class="layer fgl" style="--op:50% 85%;--opm:62% 70%" src="img/hero-day-fg.webp" srcset="img/hero-day-fg-sm.webp 1280w, img/hero-day-fg.webp 2560w" sizes="100vw" alt="">
     <div class="shade"></div>
     <div class="giant-kick">DLF Phase IV · Sector 28 · Gurugram</div>
 
-    <div class="hnav" aria-label="Hero images">
-      <div class="hn-top"><span class="hn-c"><b id="hnI">01</b> / 05</span><span class="hn-l" id="hnL">The Residences</span></div>
-      <div class="hn-bars" id="hnB"><i class="on"></i><i></i><i></i><i></i><i></i></div>
-      <div class="hn-btns"><button id="hnP" aria-label="Previous image">&#8249;</button><button id="hnN" aria-label="Next image">&#8250;</button></div>
-    </div>
     <div class="hero-copy">
       <span class="loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>New Launch · Sector 28</span>
       <h1>DLF <em>The Virmont</em></h1>
@@ -880,17 +851,6 @@ footer.fx{background:#3A312A;color:rgba(255,255,255,.78);padding:70px 0 26px;fon
   const secs=[...$$('.nav a')].map(a=>document.querySelector(a.getAttribute('href')));
   addEventListener('scroll',()=>{let cur=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<200)cur=i});$$('.nav a').forEach((a,i)=>a.classList.toggle('on',i===cur))},{passive:true});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  /* hero image slider */
-  const stg=$('.stage'),HS=[...$$('.sb,.sf')],HB=[...$$('#hnB i')],HL=['The Residences','Tower Close-up','Grand Arrival','Landscaped Greens','Clubhouse Exterior'];let hi=0,ht=0;
-  function loadHS(){HS.forEach(i=>{if(i.dataset.src){i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src;delete i.dataset.srcset}})}
-  if(document.readyState==='complete')loadHS();else addEventListener('load',()=>setTimeout(loadHS,300));
-  function hset(i){hi=(i+5)%5;if(hi)loadHS();HS.forEach(x=>x.classList.toggle('on',+x.dataset.s===hi));
-    HB.forEach((b,k)=>{b.classList.remove('on');b.classList.toggle('done',k<hi);if(k===hi){void b.offsetWidth;b.classList.add('on')}});
-    $('#hnI').textContent='0'+(hi+1);$('#hnL').textContent=HL[hi];}
-  function hplay(){clearInterval(ht);if(!reduce&&!shot)ht=setInterval(()=>{if(!document.hidden)hset(hi+1)},6000)}
-  $('#hnN').onclick=()=>{hset(hi+1);hplay()};$('#hnP').onclick=()=>{hset(hi-1);hplay()};HB.forEach((b,k)=>b.onclick=()=>{hset(k);hplay()});
-  if(params.get('slide'))hset(+params.get('slide'));hplay();
-  if(reduce||shot)HB.forEach(b=>b.style.setProperty('animation','none'));
   /* footer read more */
   $('#fxMore').onclick=()=>{const d=$('#fxDisc');d.classList.toggle('open');$('#fxMore').textContent=d.classList.contains('open')?'Read Less':'Read More'};
   /* residence type switcher */
